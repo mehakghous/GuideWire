@@ -539,14 +539,14 @@ def main() -> int:
     from ..cloud import SupabaseCloud
     from ..discovery import default_fit_provider, find_tutorials
     from ..pipeline import default_video_provider
-    from ..remote import answer_factory, connection, discovery_functions
+    from ..remote import answer_factory, connection, discovery_functions, fit_checker
     app = QApplication(sys.argv)
     app.setStyleSheet(STYLE)
     gateway = connection()                                  # the AI service when configured: no provider key on this computer; else the keys in .env (development)
     if gateway is not None:
         search, metadata = discovery_functions(gateway)
         ask_factory, video_factory = answer_factory(gateway), None
-        discover = lambda goal, app, limit=3, exclude=(), check=True: find_tutorials(goal, app, limit=limit, exclude=exclude, search=search, metadata=metadata)      # noqa: E731
+        discover = lambda goal, app, limit=3, exclude=(), check=True: find_tutorials(goal, app, limit=limit, exclude=exclude, search=search, metadata=metadata, fit_checker=fit_checker(gateway) if check else None)      # noqa: E731
     else:
         ask_factory, video_factory = default_model_factory, default_video_provider
         discover = lambda goal, app, limit=3, exclude=(), check=True: find_tutorials(goal, app, limit=limit, exclude=exclude, fit_provider=default_fit_provider if check else None)      # noqa: E731

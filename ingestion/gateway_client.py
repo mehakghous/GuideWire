@@ -93,6 +93,12 @@ class GatewayClient:
         r = self._call(lambda: self._need_get()("/v1/youtube/metadata", params={"video_id": video_id}, headers=self._headers()))
         return r.json()
 
+    def fit(self, goal: str, app: str | None, level: str | None, videos: list[dict]) -> list[dict]:
+        """The fit check (ingestion.fit_check.Fit as dicts, in the order of `videos`: [{video_id, duration_s}], at most three)."""
+        body = {"goal": goal[:300], "app": app, "level": level, "videos": videos[:3]}
+        r = self._call(lambda: self._post("/v1/fit", json=body, headers=self._headers()))
+        return list(r.json().get("fits", []))
+
     def videos(self, ids: list[str]) -> list[dict]:
         """Metadata of up to 50 videos in one call (the shape of ingestion.youtube.api.videos_metadata)."""
         r = self._call(lambda: self._need_get()("/v1/youtube/videos", params={"ids": ",".join(ids[:50])}, headers=self._headers()))

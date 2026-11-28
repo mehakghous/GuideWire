@@ -159,7 +159,7 @@ def _dedupe(sug: list[Suggestion], exclude: set[str]) -> list[Suggestion]:
 
 
 def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: bool = True, search=None, metadata=None,
-                   cache_path: Path | None = CACHE_PATH, now=time.time, fit_provider=None, exclude=()) -> DiscoveryResult:
+                   cache_path: Path | None = CACHE_PATH, now=time.time, fit_provider=None, exclude=(), fit_checker=None) -> DiscoveryResult:
     """Never raises: every problem comes back as a message. `limit` is at most how many suggestions (up to MAX_LIMIT); fewer come back when fewer are relevant. `exclude`: video ids or links not to suggest again."""
     limit = max(1, min(int(limit or 3), MAX_LIMIT))
     skip = {x for x in (_vid(v) for v in exclude) if x}
@@ -210,12 +210,16 @@ def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: b
     if rd is None:
         rd = discover_rigging(goal, app=g.app, limit=limit, local=load_index(), exclude=skip)
     recs, caveat = rd.recommendations, CAVEAT
-    if source == "live" and fit_provider is not None and recs:                  # D2: a model watches the first two minutes of each suggestion
+    if source == "live" and (fit_provider is not None or fit_checker is not None) and recs:                  # D2: a model watches the first two minutes of each suggestion
         try:
-            from ingestion.fit_check import apply_fit_checks
+            from ingestion.fit_check import apply_fit_checks, apply_fits
             before = len(recs)
-            provider = fit_provider() if callable(fit_provider) and not hasattr(fit_provider, "generate_json") else fit_provider
-            recs, _fits = apply_fit_checks(recs, provider, goal, g.app, "beginner" if _BEGINNER.search(goal) else None, drop_wrong_app=True)
+            level = "beginner" if _BEGINNER.search(goal) else None
+            if fit_checker is not None:                                         # made by the AI gateway: no model key on this computer
+                recs = apply_fits(recs, fit_checker(recs, goal, g.app, level), g.app, level, drop_wrong_app=True)
+            else:
+                provider = fit_provider() if callable(fit_provider) and not hasattr(fit_provider, "generate_json") else fit_provider
+                recs, _fits = apply_fit_checks(recs, provider, goal, g.app, level, drop_wrong_app=True)
             if len(recs) < before:
                 dropped = before - len(recs)
                 notes.append(f"{dropped} suggestion(s) were left out because the video itself shows a different application.")

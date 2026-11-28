@@ -56,6 +56,17 @@ def video_metadata(client: GatewayClient, video_id: str):
     return SimpleNamespace(privacy_status=r.get("privacy") or "public", title=r.get("title"), duration_s=r.get("duration_s"))
 
 
+def fit_checker(client: GatewayClient):
+    """`fit_checker(recs, goal, app, level)` -> list of Fit, one per recommendation (at most three), made by the gateway: the model watches the first two minutes of each video there."""
+    from ingestion.fit_check import Fit
+
+    def check(recs, goal: str, app: str | None, level: str | None, top: int = 3) -> list:
+        head = list(recs[:top])
+        rows = client.fit(goal, app, level, [{"video_id": r.url, "duration_s": r.duration_s} for r in head])
+        return [Fit(**{**row, "clip": tuple(row.get("clip", (0, 0)))}) for row in rows]
+    return check
+
+
 def discovery_functions(client: GatewayClient):
     """(search, metadata) for app.discovery, answered by the gateway's YouTube endpoints (same shapes as ingestion.youtube.api.search_videos and videos_metadata)."""
     return (lambda query, n: client.search(query, n)), client.videos

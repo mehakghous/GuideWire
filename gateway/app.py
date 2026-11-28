@@ -11,6 +11,7 @@ import hashlib
 import os
 import threading
 import time
+from types import SimpleNamespace
 from collections import defaultdict, deque
 from dataclasses import asdict
 from typing import Callable
@@ -22,6 +23,7 @@ from ingestion.starter_plan import starter_bundle
 from ingestion.answer_model import ModelAnswerer, changes_progress, default_manual, session_from_tutorial
 from ingestion.budget import BudgetedProvider, BudgetExceeded
 from ingestion.extract import GAP_PASS_APPS, ExtractionError, default_prompt_version, extract_from_text, extract_from_video, fill_gaps, recommended_video_prompt_version
+from ingestion.fit_check import check_fit
 from ingestion.followup import respond
 from ingestion.providers.base import ProviderError, QuotaError
 from ingestion.router import route
@@ -41,6 +43,19 @@ class ExtractIn(BaseModel):
     duration_s: float | None = Field(default=None, ge=0)
     title_hint: str | None = Field(default=None, max_length=200)
     group: bool = True                                                        # give the steps display groups (one more model call)
+
+
+class FitVideoIn(BaseModel):
+    video_id: str = Field(min_length=11, max_length=120)               # an id or a YouTube link
+    duration_s: float | None = Field(default=None, ge=0)
+
+
+class FitIn(BaseModel):
+    """Does each video fit what the learner asked for? The model watches the first two minutes of each (one paid call per video, at most three)."""
+    goal: str = Field(min_length=1, max_length=300)
+    app: str | None = Field(default=None, max_length=20)
+    level: str | None = Field(default=None, max_length=20)
+    videos: list[FitVideoIn] = Field(min_length=1, max_length=3)
 
 
 class TutorialStepIn(BaseModel):
@@ -230,6 +245,27 @@ def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = No
             raise HTTPException(502, f"YouTube metadata failed: {type(e).__name__}")
         d = asdict(m)
         return {k: d[k] for k in ("video_id", "title", "duration_s", "chapters", "license", "embeddable")}
+
+    @app.post("/v1/fit")
+    def fit(body: FitIn, uid: str = Depends(user)):
+        try:
+            ids = [parse_video_id(v.video_id) for v in body.videos]
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        out = []
+        if not slots.acquire(blocking=False):
+            raise HTTPException(503, "gateway is busy, retry shortly")
+        try:
+            provider = provider_factory()
+            for vid, v in zip(ids, body.videos):
+                charge(uid)
+                f = check_fit(provider, SimpleNamespace(url=f"https://www.youtube.com/watch?v={vid}", duration_s=v.duration_s), body.goal, body.app, body.level)
+                if not f.checked:                            # the reason names the failure (for the gateway's log); the learner only needs to know it was not checked
+                    f.reason = "the check could not be made"
+                out.append(asdict(f))
+        finally:
+            slots.release()
+        return {"fits": out}
 
     @app.get("/v1/youtube/videos")
     def videos(ids: str, uid: str = Depends(user)):

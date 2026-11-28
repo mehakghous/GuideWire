@@ -113,3 +113,47 @@ def test_tutorial_brief_carries_the_current_step():
     brief = remote.tutorial_brief(sess)
     assert brief["current"] == "s2" and [s["id"] for s in brief["steps"]] == ["s1", "s2"] and brief["steps"][0]["how_to"] == ["do it"]
     assert remote.tutorial_brief(Session(app="blender")) is None
+
+
+# ---- the fit check (audit H-2): the model watches the first two minutes on the gateway, not on the learner's computer
+FIT_OK = {"app_shown": "blender", "covers": "yes", "level": "beginner", "teaches": "Sets up an IK leg.", "problem": ""}
+FIT_WRONG = {"app_shown": "maya", "covers": "no", "level": "beginner", "teaches": "Maya rigging.", "problem": "different application"}
+
+
+def test_fit_through_the_gateway_one_paid_call_per_video():
+    c, prov = client_for([FIT_OK, FIT_WRONG])
+    rows = c.fit("rig a leg", "blender", None, [{"video_id": VID, "duration_s": 600}, {"video_id": "dQw4w9WgXcQ"}])
+    assert [r["app_shown"] for r in rows] == ["blender", "maya"] and len(prov.calls) == 2
+
+
+def test_fit_is_capped_and_counts_against_the_daily_limit():
+    c, prov = client_for([FIT_OK] * 6, paid_per_day=1)
+    with pytest.raises(QuotaError):
+        c.fit("rig a leg", "blender", None, [{"video_id": VID}, {"video_id": "dQw4w9WgXcQ"}])
+    assert len(prov.calls) == 1
+
+
+def test_fit_rejects_other_hosts():
+    c, prov = client_for()
+    with pytest.raises(ProviderError):
+        c.fit("x", "blender", None, [{"video_id": "https://evil.example/watch?v=34FBeC9mktE"}])
+    assert prov.calls == []
+
+
+def test_a_failed_check_does_not_leak_the_reason():
+    c, _ = client_for([ProviderError("HTTP 500 secret detail")])
+    rows = c.fit("rig a leg", "blender", None, [{"video_id": VID}])
+    assert rows[0]["checked"] is False and "secret" not in rows[0]["reason"]
+
+
+def test_discovery_with_the_gateway_fit_drops_a_wrong_application_video_and_keeps_a_right_one():
+    from app import discovery
+    from ingestion.fit_check import Fit
+    c, _ = client_for()
+    search = lambda q, n: [{"video_id": VID, "title": "Rig a leg with IK in Blender", "channel": "c"}]            # noqa: E731
+    meta = lambda ids: [{"id": VID, "url": URL, "title": "Rig a leg with IK in Blender", "channel": "c", "duration_s": 700, "licence": "youtube", "chapters": 0, "chapter_titles": [], "description_head": "", "captions_flag": True, "privacy": "public", "embeddable": True}]    # noqa: E731
+    for shown, kept in (("maya", False), ("blender", True)):
+        c.fit = lambda goal, app, level, videos, shown=shown: [{**Fit(True, shown, "yes").__dict__, "clip": (0, 120)}] * len(videos)
+        r = discovery.find_tutorials("rig a leg with ik", "blender", search=search, metadata=meta, cache_path=None, fit_checker=remote.fit_checker(c))
+        assert bool(r.suggestions) is kept
+        assert any("different application" in n for n in r.notes) is (not kept)

@@ -10,6 +10,7 @@ from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QScrollArea, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from .. import key_alternatives
+from ..ask import StepPosition
 from ..accounts import AccountError, AccountNotice, Accounts, User
 from ..db import Database
 from ..pipeline import _YOUTUBE, APPS, request_steps
@@ -1114,14 +1115,19 @@ class SessionScreen(QWidget):
             self.answer.setText("This tutorial could not be read for a question. Try the Ask screen from Home.")
             return
         pos = e.position or e.paused_at
-        goal = e.steps[pos - 1][1].goal if pos else ""
-        context = f"I am on step {pos} of this tutorial: {goal}. {text}" if pos else text
+        statuses = e.statuses()
+        where = StepPosition(current=pos, done=tuple(i for i, s in enumerate(statuses, 1) if s == "done"), skipped=tuple(i for i, s in enumerate(statuses, 1) if s == "skipped"),
+                             screen_note=self._screen_note())
         use_model = bool(self.ai_allowed and self.asker.model_available)
         self.question_button.setEnabled(False)
         self.answer.setText("Thinking..." if use_model else "")
         app, asker = self._app, self.asker
         from .workers import run_call
-        run_call(self, lambda _s: asker.ask(context, app, tutorial=steps, title=title, url=url, use_model=use_model), self._answered, sync=self.sync)
+        run_call(self, lambda _s: asker.ask(text, app, tutorial=steps, title=title, url=url, use_model=use_model, position=where), self._answered, sync=self.sync)
+
+    def _screen_note(self) -> str:
+        """What GuideWire last saw on the learner's screen, in the words the session shows, for answers that need it ("why is nothing highlighted?"). Empty when it is not watching."""
+        return self.watch_label.text().strip() if self.watching else ""
 
     def _answered(self, result) -> None:
         self.question_button.setEnabled(True)

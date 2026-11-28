@@ -144,6 +144,8 @@ def tutorial_block(session: Session | None) -> str:
         head += f", version stated in the extraction: {sl.app_version_tutorial} (a model's reading, not confirmed)"
     head += f". {len(sl.steps)} steps. The learner is on {session.current or 'the first step'}."
     lines = [head]
+    if session.screen_note:
+        lines.append(f"WHAT GUIDEWIRE LAST SAW ON THE LEARNER'S SCREEN (a note, not proof): {session.screen_note[:300]}")
     for s in sl.steps:
         t = ""
         if s.video_start_s is not None:

@@ -96,8 +96,8 @@ def group_steps(sl: StepList, provider, max_attempts: int = 2) -> StepList:
         ask = prompt if not last else prompt + "\n\nYour previous answer broke these rules, fix them:\n- " + "\n- ".join(last[:5])
         try:
             raw = provider.generate_json(system=SYSTEM, prompt=ask, schema=SCHEMA)
-        except Exception as e:                                         # an outage or a budget stop must not lose the steps
-            return sl.model_copy(update={"warnings": [*sl.warnings, f"grouping skipped: {type(e).__name__}"]})
+        except Exception:                                         # an outage or a budget stop must not lose the steps
+            return sl.model_copy(update={"warnings": [*sl.warnings, "grouping skipped: the model could not be reached or did not answer"]})
         groups, last = check_groups(sl, raw)
         if not last:
             return apply_groups(sl, groups)

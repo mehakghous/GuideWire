@@ -108,8 +108,8 @@ def repair_step(provider, step: Step, video_url: str, duration_s: float | None =
             provider.video_seconds = b - a
         try:
             res = provider.generate_json(system=SYSTEM, prompt=question(step, wrong, node_label, choices), schema=SCHEMA, video_url=f"{video_url}#t={int(a)},{int(b)}")
-        except Exception as e:                                       # quota, network, budget: the step stays flagged
-            out.append(Repair(step.id, wrong, node_label, None, reason=f"the second look could not be made ({type(e).__name__})"))
+        except Exception:                                       # quota, network, budget: the step stays flagged
+            out.append(Repair(step.id, wrong, node_label, None, reason="the second look could not be made"))
             continue
         label = (res or {}).get("label")
         seen = bool((res or {}).get("seen"))

@@ -15,6 +15,24 @@ def connection(env: dict[str, str] | None = None) -> GatewayClient | None:
     return GatewayClient.from_env(env)
 
 
+def use_login(client: GatewayClient, accounts, fallback_token: str = "") -> None:
+    """Send the learner's own Supabase access token to the gateway (renewed once on a 401) instead of a secret shared by every installation. `fallback_token` (GUIDEWIRE_GATEWAY_TOKEN) is for development only."""
+    def token() -> str:
+        cs = accounts.cloud_session
+        return cs.access_token if cs is not None else fallback_token
+
+    def refresh() -> bool:
+        cs = accounts.cloud_session
+        if cs is None or not accounts.cloud.configured:
+            return False
+        try:
+            accounts.cloud_session = accounts.cloud.refresh(cs)
+        except Exception:                                    # offline or the refresh token is no longer good: the learner must sign in again
+            return False
+        return True
+    client.set_auth(token, refresh)
+
+
 def tutorial_brief(session, *, video_url: str | None = None) -> dict | None:
     """The tutorial and where the learner is in it, as the gateway's TutorialIn expects (brief: the request is limited to 64 KB). None when no tutorial is loaded."""
     sl = getattr(session, "steps", None)

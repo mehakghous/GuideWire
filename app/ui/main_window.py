@@ -1,6 +1,7 @@
 """Main window: a stack of screens (Login, Home, Step Review, Session) and the navigation between them."""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -42,6 +43,9 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(900, 560)
         self.db = db
         self.accounts = Accounts(db, cloud)
+        if gateway is not None:
+            from ..remote import use_login
+            use_login(gateway, self.accounts, os.environ.get("GUIDEWIRE_GATEWAY_TOKEN", ""))      # the learner's own login is the gateway's key to them
         self.sync_service: SyncService | None = None
         self._sync_inline = sync                  # tests run the sync right here
         self.show_welcome = show_welcome

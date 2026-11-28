@@ -23,9 +23,10 @@ def client_for(responses=None, **kw):
                          "t1", get=lambda p, params=None, headers=None: http.get(p, params=params, headers=headers), sleep=lambda _s: None), prov
 
 
-def test_from_env_needs_both_url_and_token():
+def test_from_env_needs_the_url():
     assert GatewayClient.from_env({}) is None
-    assert GatewayClient.from_env({"GUIDEWIRE_GATEWAY_URL": "https://x.example"}) is None
+    assert GatewayClient.from_env({"GUIDEWIRE_GATEWAY_TOKEN": "t"}) is None                 # no URL, no gateway
+    assert GatewayClient.from_env({"GUIDEWIRE_GATEWAY_URL": "https://x.example"}) is not None      # the token is optional: the learner's login is used
     assert GatewayClient.from_env({"GUIDEWIRE_GATEWAY_URL": "https://x.example/", "GUIDEWIRE_GATEWAY_TOKEN": "t"}) is not None
 
 

@@ -107,7 +107,8 @@ def tokens_from_env() -> dict[str, str]:
 
 
 def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = None, yt_get=None, metadata_fetch: Callable = fetch_metadata, now: Callable[[], float] = time.time,
-               rate_per_min: int = 30, paid_per_day: int = 200, max_extractions: int = 4) -> FastAPI:
+               rate_per_min: int = 30, paid_per_day: int = 200, max_extractions: int = 4,
+               verify_token: Callable[[str], str | None] | None = None) -> FastAPI:
     app = FastAPI(title="GuideWire AI Gateway")
     tokens = tokens_from_env() if tokens is None else tokens
     recent: dict[str, deque] = defaultdict(deque)           # user -> request times in the last minute
@@ -119,7 +120,8 @@ def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = No
     slots = threading.BoundedSemaphore(max_extractions)         # slow provider calls must not use up every worker thread
 
     def user(authorization: str | None = Header(default=None)) -> str:
-        uid = tokens.get((authorization or "").removeprefix("Bearer ").strip())
+        token = (authorization or "").removeprefix("Bearer ").strip()
+        uid = tokens.get(token) or (verify_token(token) if verify_token and token else None)    # a fixed token (development) or the learner's Supabase login
         if not uid:
             raise HTTPException(401, "missing or invalid token")
         t = now()
@@ -305,4 +307,9 @@ def main() -> None:                                          # pragma: no cover
     import uvicorn
     from ingestion.providers.gemini import GeminiProvider
     # every request goes through the cost guard: content-hash cache, per-run and per-day dollar ceilings, cost log (ingestion/budget.py)
-    uvicorn.run(create_app(provider_factory=lambda: BudgetedProvider(GeminiProvider(), label="default")), host="127.0.0.1", port=8080)
+    from dotenv import load_dotenv
+
+    from .auth import SupabaseVerifier
+    load_dotenv()
+    verifier = SupabaseVerifier.from_env()          # SUPABASE_URL and SUPABASE_ANON_KEY: learners sign in with their own account; leave GATEWAY_TOKENS empty in production
+    uvicorn.run(create_app(provider_factory=lambda: BudgetedProvider(GeminiProvider(), label="default"), verify_token=verifier), host="127.0.0.1", port=8080)

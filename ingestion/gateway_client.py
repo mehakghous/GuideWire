@@ -16,7 +16,7 @@ from shared.step_record import StepList
 from .providers.base import ProviderError, QuotaError, ServiceError
 
 ENV_URL = "GUIDEWIRE_GATEWAY_URL"
-ENV_TOKEN = "GUIDEWIRE_GATEWAY_TOKEN"
+ENV_TOKEN = "GUIDEWIRE_GATEWAY_TOKEN"        # development only: a fixed token the gateway lists in GATEWAY_TOKENS
 _UNREACHABLE = "The GuideWire service could not be reached. Check your internet connection and try again."
 
 
@@ -28,10 +28,16 @@ def _detail(r: Any) -> str:
 
 
 class GatewayClient:
-    def __init__(self, post: Callable, token: str, *, get: Callable | None = None, attempts: int = 3, sleep: Callable[[float], None] = time.sleep):
+    def __init__(self, post: Callable, token: "str | Callable[[], str]", *, get: Callable | None = None, attempts: int = 3, sleep: Callable[[float], None] = time.sleep):
         """post(path, json=, headers=) -> response with .status_code/.json(); httpx.Client(base_url=...).post fits, so does a TestClient.
         get(path, params=, headers=) is the same for the two read-only YouTube endpoints."""
-        self._post, self._get, self._token, self._attempts, self._sleep = post, get, token, attempts, sleep
+        self._post, self._get, self._attempts, self._sleep = post, get, attempts, sleep
+        self._token: Callable[[], str] = token if callable(token) else (lambda: token)
+        self._refresh: Callable[[], bool] | None = None
+
+    def set_auth(self, token: Callable[[], str], refresh: Callable[[], bool] | None = None) -> None:
+        """Use the learner's own login: `token()` gives the current access token ("" when not signed in online); `refresh()` renews it after a 401 and says whether it could."""
+        self._token, self._refresh = token, refresh
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None, *, timeout_s: float = 240.0) -> "GatewayClient | None":
@@ -39,16 +45,20 @@ class GatewayClient:
         import httpx
         env = os.environ if env is None else env
         url, token = (env.get(ENV_URL) or "").strip().rstrip("/"), (env.get(ENV_TOKEN) or "").strip()
-        if not url or not token:
-            return None
+        if not url:
+            return None                                              # the token is optional: the learner's login is used when there is one (see set_auth)
         http = httpx.Client(base_url=url, timeout=timeout_s)
         return cls(http.post, token, get=http.get)
 
     def _headers(self, key: str | None = None) -> dict[str, str]:
-        return {"Authorization": f"Bearer {self._token}", **({"Idempotency-Key": key} if key else {})}
+        token = self._token()
+        if not token:
+            raise ServiceError("Sign in to your GuideWire account (online) to use the AI features.")
+        return {"Authorization": f"Bearer {token}", **({"Idempotency-Key": key} if key else {})}
 
     def _call(self, send: Callable[[], Any]) -> Any:
         """Send, retrying overload (503). Returns the 200 response; every other outcome is a plain ProviderError or QuotaError (never a raw HTTP or network error)."""
+        renewed = False
         for n in range(1, self._attempts + 1):
             try:
                 r = send()
@@ -60,6 +70,10 @@ class GatewayClient:
                 return r
             if r.status_code == 429:
                 raise QuotaError(_detail(r) or "quota")
+            if r.status_code == 401 and self._refresh is not None and not renewed:
+                renewed = True                                       # the access token may have just expired: renew it once and send again
+                if self._refresh():
+                    continue
             if r.status_code in (401, 403):
                 raise ServiceError("The GuideWire service did not accept this installation's sign-in. Update GuideWire or sign in again.")
             if r.status_code == 502:                                 # the gateway's own upstream failed: its detail is for the operator's log, not for the learner

@@ -103,12 +103,16 @@ def test_the_embedded_video_follows_the_step_and_stops_when_leaving(win, monkeyp
     assert p.calls[-1] == ("set", None, 0.0) or p.calls[-1][1] is None
 
 
-def test_when_the_probe_fails_there_is_no_player_and_the_browser_button_remains(win):
+def test_when_the_probe_fails_a_card_says_why_and_the_browser_button_remains(win):
     tid = _tutorial(win, [(10, 20, ())] * 4)
     win.open_session(tid)
     s = win.session
     s.start_button.click()
     s._player_probed("Qt WebEngine stops the program on this computer.")
-    assert s.player is None and not s.video_tile.isVisibleTo(s) and s.video_button.isVisibleTo(s)
-    s._player_probed(RuntimeError("probe crashed"))
-    assert s.player is None
+    assert s.player is not None and not s.player.showing_video and s.video_tile.isVisibleTo(s) and s.video_button.isVisibleTo(s)
+    assert "Qt WebEngine stops the program" in s.player.note.text() and s.player.open_button.isVisibleTo(s.player)     # a card that says why, and a way to watch
+    s.done_button.click()
+    opened = []
+    s.player.open_url = opened.append
+    s.player.open_button.click()
+    assert opened and "&t=" in opened[0]                                       # the card opens the video at the step now being read

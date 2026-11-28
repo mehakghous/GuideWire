@@ -1113,14 +1113,19 @@ class SessionScreen(QWidget):
         run_call(self, lambda _s: web_engine_problem(), self._player_probed, sync=self.sync)
 
     def _player_probed(self, problem) -> None:
-        if problem is not None or self.player is not None or self.engine is None:
-            return                                                          # an error, or a reason it cannot be used here: the browser link is the way to watch
+        """The probe has answered: None means the embedded player can run here. Anything else (a reason, or the probe itself failing) puts a plain card in the same place that says so and opens the video in the
+        browser at the step, so the learner always sees where the video is."""
+        if self.player is not None or self.engine is None:
+            return
+        works = problem is None
         try:
             from .player import VideoPlayer
-            self.player = VideoPlayer(web=True)
+            self.player = VideoPlayer(web=works)
         except Exception:
             self.player = None
             return
+        if not works:
+            self.player.problem = problem if isinstance(problem, str) else "it could not be tried here."
         self.video_tile.body.addWidget(self.player)
         self._show_in_player()
 
@@ -1132,12 +1137,15 @@ class SessionScreen(QWidget):
             self.video_tile.setVisible(False)
             return
         r = trusted_range(self._video_step())
-        self.player.set_video(vid, e.source_url, 0.0 if r is None else r[0])
-        self.video_tile.setVisible(self.player.showing_video)
+        self.player.set_video(vid, self._video_url() or e.source_url, 0.0 if r is None else r[0])
+        self.video_tile.setVisible(True)                                    # the player, or the card that says why there is none and opens the browser
 
     def _sync_player(self) -> None:
         """The video follows the step being read: when the step changes, or the learner clicks another step, it jumps to that step's start. A step with no trustworthy time leaves the video where it is."""
-        if self.player is None or not self.player.showing_video:
+        if self.player is None:
+            return
+        if not self.player.showing_video:
+            self.player.url = self._video_url() or self.player.url             # the card's button opens the video at the step being read
             return
         r = trusted_range(self._video_step())
         key = (self._video_step() and self._video_step().id, None if r is None else r[0])

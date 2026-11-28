@@ -19,6 +19,8 @@ import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .problems import kind
+
 APPS = ("blender", "maya", "houdini")
 CACHE_PATH = Path(__file__).resolve().parents[1] / "local_data" / "discovery_cache.json"
 CACHE_TTL_S = 24 * 3600
@@ -131,10 +133,9 @@ def nothing_found_message(failure: Exception | None = None, no_key: bool = False
     small built-in list was looked at, and saying "nothing matches that well" would blame the learner's words for a problem that is not theirs."""
     small = "so only GuideWire's small built-in list was searched, and it has nothing for this."
     if failure is not None:
-        text = f"{type(failure).__name__} {failure}".lower()
-        if "quota" in text or "403" in text or "ratelimit" in text:
+        if kind(failure) == "quota" or "403" in str(failure):
             return f"YouTube's daily search limit seems to be used up (it resets every day), {small} Try again tomorrow, or paste a video link into New Tutorial."
-        return f"GuideWire could not reach the YouTube search just now ({type(failure).__name__}), {small} Check your internet connection and try again in a moment."
+        return f"GuideWire could not reach the YouTube search just now, {small} Check your internet connection and try again in a moment."
     if no_key:
         return f"No YouTube search key is set on this computer (YOUTUBE_API_KEY in the .env file), {small}"
     if dropped:
@@ -171,8 +172,8 @@ def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: b
         return DiscoveryResult(message="Describe what you want to learn, for example: I am a beginner and want to rig a leg with IK in Maya.")
     try:
         g = parse_goal(goal, app)
-    except Exception as e:
-        return DiscoveryResult(message=f"I could not read that request ({type(e).__name__}). Try rewording it.")
+    except Exception:
+        return DiscoveryResult(message="I could not read that request. Try rewording it.")
     if g.needs_app:
         return DiscoveryResult(message="Which application do you use: Blender, Maya or Houdini? Tutorials differ completely between them. Pick one, or name it in your request.")
     if g.clarification:
@@ -202,7 +203,7 @@ def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: b
             source = "live"
         except Exception as e:                                      # no quota, no network, a bad key: say so and fall back
             failure = e
-            notes.append(f"The live YouTube search is not available right now ({type(e).__name__}); these come from GuideWire's small local list instead.")
+            notes.append("The live YouTube search is not available right now; these come from GuideWire's small local list instead.")
     elif live:
         no_key = True
         notes.append("No YouTube search key is set on this computer (YOUTUBE_API_KEY in .env), so these come from GuideWire's small local list.")
@@ -219,8 +220,8 @@ def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: b
                 dropped = before - len(recs)
                 notes.append(f"{dropped} suggestion(s) were left out because the video itself shows a different application.")
             caveat = "Each suggestion was also checked against the first two minutes of its video (not the whole video), so check it fits before you use it."
-        except Exception as e:                                                  # no key, no budget, no network: keep the title-only ranking and say so
-            notes.append(f"The check against the videos themselves was not possible ({type(e).__name__}); these are ranked from titles only.")
+        except Exception:                                                  # no key, no budget, no network: keep the title-only ranking and say so
+            notes.append("The check against the videos themselves was not possible right now; these are ranked from titles only.")
     sug = _dedupe([_suggestion(r) for r in recs], skip)[:limit]
     notes = [*notes, *rd.notes, caveat]
     msg = "" if sug else nothing_found_message(failure, no_key, dropped)

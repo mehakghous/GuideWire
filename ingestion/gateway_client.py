@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from shared.step_record import StepList
 
-from .providers.base import ProviderError, QuotaError
+from .providers.base import ProviderError, QuotaError, ServiceError
 
 ENV_URL = "GUIDEWIRE_GATEWAY_URL"
 ENV_TOKEN = "GUIDEWIRE_GATEWAY_TOKEN"
@@ -55,20 +55,20 @@ class GatewayClient:
             except (ProviderError, QuotaError):
                 raise
             except Exception as e:                                   # no network, DNS, timeout: the learner needs one sentence, not the class name
-                raise ProviderError(_UNREACHABLE) from e
+                raise ServiceError(_UNREACHABLE) from e
             if r.status_code == 200:
                 return r
             if r.status_code == 429:
                 raise QuotaError(_detail(r) or "quota")
             if r.status_code in (401, 403):
-                raise ProviderError("The GuideWire service did not accept this installation's sign-in. Update GuideWire or sign in again.")
+                raise ServiceError("The GuideWire service did not accept this installation's sign-in. Update GuideWire or sign in again.")
             if r.status_code == 502:                                 # the gateway's own upstream failed: its detail is for the operator's log, not for the learner
-                raise ProviderError("The GuideWire service could not look that up right now. Try again in a minute.")
+                raise ServiceError("The GuideWire service could not look that up right now. Try again in a minute.")
             if r.status_code != 503:
                 raise ProviderError(f"gateway HTTP {r.status_code}: {_detail(r)}")
             if n < self._attempts:
                 self._sleep(2 ** n)
-        raise ProviderError("the AI service is overloaded: paste the written steps instead")
+        raise ServiceError("The AI service is busy right now. Try again in a minute, or paste the written steps instead.")
 
     def extract(self, *, video_url: str | None = None, text: str | None = None, **opts) -> StepList:
         key = str(uuid.uuid4())

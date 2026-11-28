@@ -8,6 +8,8 @@ and nothing is sent anywhere.
 """
 from __future__ import annotations
 
+from .problems import plain
+
 import re
 from dataclasses import dataclass, field
 
@@ -52,10 +54,10 @@ def _gateway_steps(gateway, url: str, vid: str, app: str, duration: float | None
     say("The AI is watching the video. This takes about one to two minutes...")
     try:
         sl = gateway.extract(video_url=f"https://www.youtube.com/watch?v={vid}", app=app, duration_s=duration, title_hint=title)
-    except QuotaError:
-        return PipelineResult(None, "You have used today's share of video reading. Try again tomorrow, or paste the written steps instead.")
+    except QuotaError as e:
+        return PipelineResult(None, plain(e, "read the video"))
     except ProviderError as e:
-        return PipelineResult(None, str(e))
+        return PipelineResult(None, plain(e, "read the video"))
     notes = [f"Drafted automatically by {sl.model_id} ({sl.prompt_version}) from the video; review the steps before you use them."]
     if not any(s.group_id for s in sl.steps):
         notes.append("The steps could not be grouped; they are shown one by one.")
@@ -112,9 +114,10 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
                 say("Checking the parameter names against Houdini...")
                 repair_labels(provider, sl, vid, duration)                     # one look per step whose label Houdini does not have on that node; never raises
     except ExtractionError as e:
-        return PipelineResult(None, f"The AI could not turn that video into valid steps ({str(e)[:160]}). Try another video.")
+        plain(e, "read the video")  # logs the detail
+        return PipelineResult(None, "The AI could not turn that video into valid steps. Try another video.")
     except Exception as e:                                   # quota, network, budget stop
-        return PipelineResult(None, f"The video could not be read right now ({type(e).__name__}). Try again in a minute.")
+        return PipelineResult(None, plain(e, "read the video"))
     if title and not sl.title:
         sl = sl.model_copy(update={"title": title})
     notes = [f"Drafted automatically by {sl.model_id} ({sl.prompt_version}) from the video; review the steps before you use them."]
@@ -140,7 +143,8 @@ def request_steps(text: str, app: str = "blender", *, duration_s: float | None =
     try:
         b = route(text, app=app, duration_s=duration_s)
     except ValueError as e:                              # for example malformed JSON or an invalid step list
-        return PipelineResult(None, f"Could not read that input: {e}")
+        plain(e, "read that input")  # logs the detail
+        return PipelineResult(None, "That text could not be read as a list of steps. Check it and try again.")
     notes = [*b.assumptions, *b.caveats, *b.questions]
     if b.steps is not None and b.steps.steps:
         return PipelineResult(b.steps, f"{len(b.steps.steps)} steps found.", notes, b.route, b.api_calls, b.network_calls)

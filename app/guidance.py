@@ -82,7 +82,7 @@ class GuidanceController:
             observed = dict(self.vision.observe() or {})
             guidance = self.vision.ground(target) if target else None
         except Exception as e:                                   # vision is best effort: it must never break a session
-            return Snapshot(step_id, error=UNAVAILABLE.format(why=str(e) or type(e).__name__), fatal=_is_fatal(e))
+            return Snapshot(step_id, error=UNAVAILABLE.format(why="it stopped working"), fatal=_is_fatal(e))
         return Snapshot(step_id, observed, guidance)
 
     def apply(self, snap: Snapshot) -> Outcome:

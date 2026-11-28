@@ -240,8 +240,8 @@ class VisionBridge:
         except ImportError as e:                         # the OCR packages are missing: this fails the first time the screen is read, not when the service is made
             self._failed[app] = explain(e)
             return Look(target, window_rect=window, problem=self._failed[app], problem_state="unavailable")
-        except Exception as e:                           # a vision failure must never break the session
-            return Look(target, window_rect=window, problem=f"Screen guidance hit a problem ({type(e).__name__}); use Done when you have finished the step.", keys=step_state.keys_text(step))
+        except Exception:                           # a vision failure must never break the session
+            return Look(target, window_rect=window, problem="Screen guidance hit a problem; use Done when you have finished the step.", keys=step_state.keys_text(step))
         t_end = time.perf_counter()
         self.stats.looks += 1
         self.stats.ms_look += (t_look - t_start) * 1000

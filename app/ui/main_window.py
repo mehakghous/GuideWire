@@ -11,6 +11,7 @@ from .. import demo_content
 from ..accounts import Accounts, User
 from ..ask import Asker
 from ..db import Database
+from ..problems import plain
 from ..session_engine import EngineError, SessionEngine
 from ..step_editor import StepEditor
 from ..sync import Report, Result, SyncService
@@ -259,7 +260,7 @@ class MainWindow(QMainWindow):
         try:
             tid = self.db.save_tutorial(self.user.id, final, steps, source_type=steps.source_type, source_url=url or None)
         except Exception as e:                                                  # the steps are not lost: the chat says it and the card offers to save them again
-            self.ask_screen.guide_not_saved(f"{type(e).__name__}")
+            self.ask_screen.guide_not_saved(plain(e, "save the tutorial"))
             return
         self.ask_screen.guide_saved(tid, final)
 
@@ -373,7 +374,7 @@ class MainWindow(QMainWindow):
         if svc is not self.sync_service:                       # the learner logged out meanwhile: nothing to apply
             return
         if isinstance(result, Exception):
-            result = Result(error=f"Sync failed ({type(result).__name__}).")
+            result = Result(error=plain(result, "sync your account"))
         if result.session is not None:
             self.accounts.cloud_session = result.session
         self._last_report = svc.finish(plan, result)

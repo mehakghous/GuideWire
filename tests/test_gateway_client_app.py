@@ -6,7 +6,7 @@ from app import remote
 from app.pipeline import video_steps
 from gateway.app import create_app
 from ingestion.gateway_client import GatewayClient
-from ingestion.providers.base import ProviderError, QuotaError
+from ingestion.providers.base import ProviderError, QuotaError, ServiceError
 from ingestion.providers.fake import ScriptedProvider
 
 GOOD = {"steps": [{"goal": "Press Tab to enter Edit Mode", "confidence": 0.9, "support": "narrated", "evidence": ["press tab"]}]}
@@ -92,8 +92,8 @@ def test_video_steps_gateway_quota_and_error_are_plain():
     c.videos = lambda ids: META
     c.extract = lambda **k: (_ for _ in ()).throw(QuotaError("daily cap"))
     assert "tomorrow" in video_steps(URL, "blender", gateway=c).message
-    c.extract = lambda **k: (_ for _ in ()).throw(ProviderError("the AI service is overloaded: paste the written steps instead"))
-    assert "overloaded" in video_steps(URL, "blender", gateway=c).message
+    c.extract = lambda **k: (_ for _ in ()).throw(ServiceError("The AI service is busy right now. Try again in a minute."))
+    assert "busy" in video_steps(URL, "blender", gateway=c).message
 
 
 def test_private_video_is_refused_before_any_paid_call():

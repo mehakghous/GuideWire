@@ -25,6 +25,7 @@ from shared.step_record import StepList
 from ..ask import Asker
 from ..chat_context import ChatContext, Video
 from ..pipeline import APPS
+from ..problems import plain
 from .bento import Tile, page_grid
 from .workers import run_call
 
@@ -761,7 +762,7 @@ class AskScreen(QWidget):
             self._thinking = None
         failed = isinstance(result, Exception)
         if failed:
-            who, text, steps, shown = "GuideWire", f"Sorry, that failed ({type(result).__name__}). Try again.", None, []
+            who, text, steps, shown = "GuideWire", plain(result, "answer that"), None, []
             videos, guide = [], None
         else:
             who, text, steps = "GuideWire" + (" (AI)" if result.used_model else ""), result.headline or result.text, result.steps
@@ -805,7 +806,7 @@ class AskScreen(QWidget):
 
     def guide_not_saved(self, why: str) -> None:
         card, self._card_saving = self._card_saving, None
-        self._add_bubble("GuideWire", f"I made the steps but could not save them as a tutorial ({why}). They are still here in the chat: press Save as tutorial on the card to try again.", user=False)
+        self._add_bubble("GuideWire", f"I made the steps but could not save them as a tutorial. {why} They are still here in the chat: press Save as tutorial on the card to try again.", user=False)
         if card is not None:
             card.set_saved(None)
 

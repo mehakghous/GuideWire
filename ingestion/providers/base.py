@@ -7,6 +7,14 @@ from typing import Any, Protocol
 class ProviderError(RuntimeError):
     """The provider failed (network, quota, refusal, unparseable output)."""
 
+    plain = False                  # True: the message was written for the learner and may be shown as it is (see ServiceError); False: it is for the log
+
+
+class ServiceError(ProviderError):
+    """A failure of GuideWire's own AI service, with a message written for the learner (no status codes, no class names)."""
+
+    plain = True
+
 
 class OverloadError(ProviderError):
     """The provider is out of capacity (HTTP 408/5xx or a network failure) and kept failing after the bounded retries. Retry LATER; nothing was charged and the request itself was fine."""

@@ -38,7 +38,9 @@ def kind(e: BaseException | None) -> str:
 def plain(e: BaseException | None, doing: str = "do that") -> str:
     """One sentence for the learner. `doing` finishes "Something went wrong while trying to ...": "search for tutorials", "read the video"."""
     if e is not None:
-        log.warning("failed while trying to %s: %s: %s", doing, type(e).__name__, str(e)[:300], exc_info=e if kind(e) == "other" else None)
+        log.warning("failed while trying to %s: %s: %s", doing, type(e).__name__, str(e)[:300])
+        if log.isEnabledFor(logging.DEBUG):                                  # the full traceback only when someone asks for it (set GUIDEWIRE_LOG=DEBUG)
+            log.debug("traceback for the failure above", exc_info=e)
     k = kind(e)
     if k == "quota":
         return QUOTA

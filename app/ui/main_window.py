@@ -1,7 +1,6 @@
 """Main window: a stack of screens (Login, Home, Step Review, Session) and the navigation between them."""
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -536,13 +535,13 @@ def _make_bridge():
 
 
 def main() -> int:
+    from ..problems import configure_logging
+    configure_logging()
     from ..ask import default_model_factory
     from ..cloud import SupabaseCloud
     from ..discovery import default_fit_provider, find_tutorials
     from ..pipeline import default_video_provider
     from ..remote import answer_factory, connection, discovery_functions
-    import logging
-    logging.basicConfig(level=os.environ.get("GUIDEWIRE_LOG", "WARNING").upper(), format="%(levelname)s %(name)s: %(message)s")      # GUIDEWIRE_LOG=DEBUG adds the full tracebacks
     app = QApplication(sys.argv)
     app.setStyleSheet(STYLE)
     gateway = connection()                                  # the AI service when configured: no provider key on this computer; else the keys in .env (development)

@@ -3,6 +3,7 @@ The detail goes to the log (`guidewire.problems`), where whoever supports GuideW
 from __future__ import annotations
 
 import logging
+import os
 import socket
 
 log = logging.getLogger("guidewire.problems")
@@ -49,3 +50,8 @@ def plain(e: BaseException | None, doing: str = "do that") -> str:
     if k == "service":
         return str(e)
     return f"Something went wrong while trying to {doing}. Try again in a moment."
+
+
+def configure_logging() -> None:
+    """Failures are logged as one line each; GUIDEWIRE_LOG=DEBUG adds the full tracebacks."""
+    logging.basicConfig(level=os.environ.get("GUIDEWIRE_LOG", "WARNING").upper(), format="%(levelname)s %(name)s: %(message)s")

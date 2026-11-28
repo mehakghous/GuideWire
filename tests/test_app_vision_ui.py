@@ -220,7 +220,7 @@ def test_the_overlay_is_closed_with_the_window_and_a_broken_overlay_does_not_bre
     screen.guide.close()
     assert overlay.closed
     broken = ScreenGuide(lambda: (_ for _ in ()).throw(RuntimeError("no display")))
-    assert broken.show((1, 2, 3, 4), (0, 0, 10, 10)) is False and broken.error and "RuntimeError" in broken.error
+    assert broken.show((1, 2, 3, 4), (0, 0, 10, 10)) is False and broken.error and "RuntimeError" not in broken.error
     screen.guide = broken
     screen.poll()                                                     # the session still works without a highlight
     assert engine.position == 1

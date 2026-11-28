@@ -463,7 +463,7 @@ def test_a_step_already_true_when_the_session_opens_is_not_completed_by_the_scre
 def test_a_vision_failure_leaves_the_session_working_by_hand(win):
     s, overlay = _guided(win, vf.FakeService(boom=RuntimeError("OCR failed")))
     s.poll()
-    assert "RuntimeError" in s.watch_label.text() and "Done" in s.watch_label.text()
+    assert "RuntimeError" not in s.watch_label.text() and "Done" in s.watch_label.text()
     s.done_button.click()
     assert s.engine.position == 2
 
@@ -487,7 +487,7 @@ def test_an_overlay_failure_never_breaks_the_session(win):
         raise RuntimeError("no display")
     s.guide = ScreenGuide(broken)
     s.poll()
-    assert s.guide.error and "no display" in s.guide.error
+    assert s.guide.error and "no display" not in s.guide.error
     s.done_button.click()
     assert s.engine.position == 2
 

@@ -17,6 +17,7 @@ from ..prerequisites import check as unmet_prerequisites
 from ..prerequisites import prerequisites
 from ..session_engine import ACTIVE, FINISHED, NOT_STARTED, PAUSED, EngineError, SessionEngine
 from ..step_checks import checkability
+from ..step_timing import range_text, trusted_range
 from ..video_link import watch_url
 from ..step_editor import EditError, StepEditor
 from ..vision_bridge import overlaps
@@ -811,6 +812,11 @@ class SessionScreen(QWidget):
         self.question_tile.body.addLayout(q_row)
         self.question_tile.body.addWidget(self.answer, 1)
         grid.addWidget(self.question_tile, 5, 0, 1, 3)
+        self.video_tile = Tile("The video")                      # the embedded player is put in here only after this computer has shown it can run one (see _attach_player)
+        self.video_tile.setVisible(False)
+        self.player = None
+        self._player_at = None
+        grid.addWidget(self.video_tile, 6, 0, 1, 3)
         self._grid, self._steps_tile, self._narrow = grid, steps_tile, False
         self._main_tiles, self._pair = (step_tile, self.prereq_tile, guide), (progress_tile, controls)
         self.step_tile.setMinimumHeight(210)
@@ -850,10 +856,12 @@ class SessionScreen(QWidget):
         if narrow:
             self._grid.addWidget(self._steps_tile, 5, 0, 1, 3)
             self._grid.addWidget(self.question_tile, 6, 0, 1, 3)       # the question box goes below the steps list
+            self._grid.addWidget(self.video_tile, 7, 0, 1, 3)
             self._grid.setColumnStretch(2, 0)
         else:
             self._grid.addWidget(self._steps_tile, 1, 2, 4, 1)
             self._grid.addWidget(self.question_tile, 5, 0, 1, 3)
+            self._grid.addWidget(self.video_tile, 6, 0, 1, 3)
             self._grid.setColumnStretch(2, 4)
 
     # ---- screen guidance
@@ -913,6 +921,10 @@ class SessionScreen(QWidget):
         self.guide.clear()
         if self.panel is not None:
             self.panel.hide()
+        if self.player is not None:
+            self.player.set_video(None, None)                  # leaving the session must stop the video's sound
+            self._player_at = None
+            self.video_tile.setVisible(False)
 
     def close_guides(self) -> None:
         """The overlay and the instruction box must not outlive the window."""
@@ -1085,19 +1097,78 @@ class SessionScreen(QWidget):
         return None if self.engine is None else self.engine.db.get_session(self.engine.session_id)["tutorial_id"]
 
     # ---- the tutorial's video, and questions about the step
+    def _attach_player(self) -> None:
+        """Show the tutorial's video beside its steps when this computer can run the embedded player. Whether it can is found out in a separate process first (Qt WebEngine has closed the program on some
+        computers), off the window's thread, and only then is the player made; when it cannot, the button that opens the video in the browser at this step stays the way to watch."""
+        e = self.engine
+        from .player import video_id_of
+        vid = video_id_of(None if e is None else e.source_url)
+        self.video_tile.setVisible(self.player is not None and vid is not None)
+        if self.sync or e is None or vid is None:
+            return                                                          # tests never start a web engine
+        if self.player is not None:
+            self._show_in_player()
+            return
+        from .player import web_engine_problem
+        run_call(self, lambda _s: web_engine_problem(), self._player_probed, sync=self.sync)
+
+    def _player_probed(self, problem) -> None:
+        if problem is not None or self.player is not None or self.engine is None:
+            return                                                          # an error, or a reason it cannot be used here: the browser link is the way to watch
+        try:
+            from .player import VideoPlayer
+            self.player = VideoPlayer(web=True)
+        except Exception:
+            self.player = None
+            return
+        self.video_tile.body.addWidget(self.player)
+        self._show_in_player()
+
+    def _show_in_player(self) -> None:
+        from .player import video_id_of
+        e = self.engine
+        vid = video_id_of(None if e is None else e.source_url)
+        if self.player is None or e is None or vid is None:
+            self.video_tile.setVisible(False)
+            return
+        r = trusted_range(self._video_step())
+        self.player.set_video(vid, e.source_url, 0.0 if r is None else r[0])
+        self.video_tile.setVisible(self.player.showing_video)
+
+    def _sync_player(self) -> None:
+        """The video follows the step being read: when the step changes, or the learner clicks another step, it jumps to that step's start. A step with no trustworthy time leaves the video where it is."""
+        if self.player is None or not self.player.showing_video:
+            return
+        r = trusted_range(self._video_step())
+        key = (self._video_step() and self._video_step().id, None if r is None else r[0])
+        if r is not None and key != getattr(self, "_player_at", None):
+            self._player_at = key
+            self.player.seek(r[0])
+
     def watch_video(self) -> None:
         """Open the tutorial's video at the moment this step is shown in it (in the web browser; GuideWire only opens a normal web link)."""
         url = self._video_url()
         if url:
             self.open_url(url)
 
+    def _video_step(self):
+        """The step the video should show: the one being read (when the learner is looking at another step), else the one they are on."""
+        e = self.engine
+        if e is None:
+            return None
+        pos = self.viewing or e.position or e.paused_at
+        return e.steps[pos - 1][1] if pos else None
+
     def _video_url(self) -> str | None:
         e = self.engine
         if e is None:
             return None
-        pos = e.position or e.paused_at
-        step = e.steps[pos - 1][1] if pos else None
-        return watch_url(e.source_url, None if step is None else step.video_start_s)
+        r = trusted_range(self._video_step())
+        return watch_url(e.source_url, None if r is None else r[0])        # no trustworthy time: the video opens at the start, never at an invented moment
+
+    def _video_label(self) -> str:
+        when = range_text(self._video_step())
+        return f"Watch this step in the video ({when})" if when else "Open the video (this step has no reliable time in it)"
 
     def ask_question(self) -> None:
         """Answer a question about the tutorial, knowing which step the learner is on. The AI model is only used if the learner allows it (Privacy)."""
@@ -1164,6 +1235,7 @@ class SessionScreen(QWidget):
         self._profile_off = not guidance
         self.watch_label.setText(self._off_text())
         self.refresh()
+        self._attach_player()
 
     def _leave(self) -> None:
         self.stop_guidance()
@@ -1270,6 +1342,9 @@ class SessionScreen(QWidget):
     def _detail_for(step, viewed: bool = False, mode: str | None = None) -> str:
         """What someone following the step needs: how to do it, how to tell it worked, and whether GuideWire can check it. The validator's notes (where a step's expected state came from, vocabulary warnings) are for the editor and stay on the Review screen."""
         parts: list[str] = []
+        when = range_text(step)
+        if when:
+            parts.append(f"In the video: {when}")
         if step.why:
             parts.append("Why\n" + step.why)
         if step.how_to:
@@ -1335,6 +1410,8 @@ class SessionScreen(QWidget):
         self.pause_button.setEnabled(active and (self.paused or self.watching))
         self.pause_button.setToolTip(self.PAUSE_TIP if self.pause_button.isEnabled() or not active else "Pausing holds GuideWire's watching. It is not watching your screen now, so the step already waits for you.")
         self.video_button.setVisible(e.state == ACTIVE and self._video_url() is not None)
+        self.video_button.setText(self._video_label())
+        self._sync_player()
         self.question_button.setEnabled(True)
         self._sync_timer()
         self._refresh_panel()

@@ -1,6 +1,7 @@
 """Main window: a stack of screens (Login, Home, Step Review, Session) and the navigation between them."""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 

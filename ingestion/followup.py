@@ -255,7 +255,7 @@ def respond(session: Session, text: str, *, kb=None, tutorials: list[dict] | Non
         if op:
             parts.append(op.explanation)
         else:
-            parts.append("The source does not say why this step is needed, and it is not an operation I can look up, so I will not guess.")
+            parts.append("The tutorial does not say why this step is needed.")
         for d in step.depends_on:
             ds = session.step(d)
             parts.append(f"It depends on {d} ({ds.goal}), which put Blender in the state this step needs." if ds else "")
@@ -274,7 +274,7 @@ def respond(session: Session, text: str, *, kb=None, tutorials: list[dict] | Non
             parts.append("Shortcut: " + ", ".join(s.title() for s in op.shortcuts) + ".")
         if not parts:
             return _mk(session, text, intent, step, kind="needs_state", questions=["Which Blender version are you using, and what does your screen show?"],
-                       explanations=[ex("My sources do not give a location for this step, so I will not guess one.")])
+                       explanations=[ex("The tutorial does not say where this is. Watch the video at this step to see where he clicks.")])
         return _mk(session, text, intent, step, sources=srcs, explanations=[ex(" ".join(parts))], caveats=["Menu names are from the current manual; check them against your version."])
     if intent == "shortcut_alt":
         if op and op.shortcuts:
@@ -284,10 +284,10 @@ def respond(session: Session, text: str, *, kb=None, tutorials: list[dict] | Non
             if op.menu_paths:
                 t += " Without the keyboard: " + "; ".join(op.menu_paths) + "."
             return _mk(session, text, intent, step, sources=srcs, explanations=[ex(t)])
-        return _mk(session, text, intent, step, explanations=[ex("No keyboard shortcut is documented for this step in my sources.")])
+        return _mk(session, text, intent, step, explanations=[ex("The tutorial does not mention a keyboard shortcut for this step.")])
     if intent == "other_way":
         ways = list(dict.fromkeys(step.alternatives + ([f"menu: {m}" for m in op.menu_paths] if op else []) + ([f"shortcut: {s.title()}" for s in op.shortcuts] if op else [])))
-        t = "Documented ways: " + "; ".join(ways) + "." if ways else "No alternative is documented for this step in my sources; I will not invent one."
+        t = "Documented ways: " + "; ".join(ways) + "." if ways else "The tutorial shows one way to do this step, and I have no other way written down for it."
         return _mk(session, text, intent, step, sources=srcs, explanations=[ex(t)])
     if intent == "other_one":
         opts = "; ".join(f"{s.id}: {s.goal}" for s in session.steps.steps if s.id != step.id and session.status[s.id] != "done")[:300]
@@ -302,7 +302,7 @@ def respond(session: Session, text: str, *, kb=None, tutorials: list[dict] | Non
         elif op and op.prerequisites:
             parts.append("This step needs: " + " ".join(p.text for p in op.prerequisites) + (" " + _state_note(session.observed) if session.observed else " I cannot tell whether that holds."))
         else:
-            parts.append("I do not have a documented prerequisite for this step.")
+            parts.append("I have nothing written down that this step needs first.")
         if op and op.menu_paths:
             parts.append("It is found in: " + "; ".join(op.menu_paths) + ".")
         q = ["Which Blender version are you using?"] + ([] if session.observed else ["Which mode are you in, and what is selected?"])

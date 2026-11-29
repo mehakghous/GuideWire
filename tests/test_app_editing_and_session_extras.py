@@ -210,8 +210,8 @@ class FakeAsker:
     def __init__(self):
         self.calls = []
 
-    def ask(self, text, app, *, tutorial=None, title=None, url=None, use_model=False):
-        self.calls.append(dict(text=text, app=app, title=title, url=url, use_model=use_model, steps=len(tutorial.steps) if tutorial else None))
+    def ask(self, text, app, *, tutorial=None, title=None, url=None, use_model=False, position=None):
+        self.calls.append(dict(text=text, app=app, title=title, url=url, use_model=use_model, steps=len(tutorial.steps) if tutorial else None, position=position))
         return AskResult("Because Edit Mode needs the mesh selected.", None, "model", use_model)
 
 
@@ -226,7 +226,7 @@ def test_a_question_in_a_session_knows_the_step_and_shows_the_answer(win):
     s.question.setText("why do I press Tab?")
     s.question_button.click()
     call = asker.calls[0]
-    assert "step 2" in call["text"] and "why do I press Tab?" in call["text"] and call["steps"] == 4 and call["url"].startswith("https://www.youtube.com")
+    assert call["text"] == "why do I press Tab?" and call["position"].current == 2 and call["position"].done == (1,) and call["steps"] == 4 and call["url"].startswith("https://www.youtube.com")
     assert call["use_model"] is True and s.answer.text().startswith("Because Edit Mode") and s.question.text() == "" and s.question_button.isEnabled()
 
 
@@ -240,6 +240,23 @@ def test_the_ai_choice_in_privacy_decides_whether_the_model_is_used_for_a_sessio
     win.session.question.setText("what next?")
     win.session.ask_question()
     assert asker.calls[0]["use_model"] is False
+
+
+def test_a_question_never_completes_skips_or_moves_a_step(win):
+    from app.ask import COMMAND_REPLY, Asker
+    tid = _tutorial_with_video(win)
+    win.session.asker = Asker()
+    win.open_session(tid)
+    s = win.session
+    s.start_button.click()
+    s.done_button.click()
+    before = (s.engine.position, s.engine.statuses(), s.engine.state)
+    for text in ("done", "skip it", "next step", "go to step 4"):
+        s.question.setText(text)
+        s.question_button.click()
+        assert s.answer.text() == COMMAND_REPLY
+    assert (s.engine.position, s.engine.statuses(), s.engine.state) == before
+    assert s._screen_note() == ""                                        # not watching the screen: no note is sent
 
 
 def test_questions_work_without_a_session_step_and_say_so_when_unavailable(win):

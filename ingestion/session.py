@@ -44,6 +44,7 @@ class Session:
     version: str | None = None
     app: str = "blender"                    # blender | maya | houdini: which application the user is working in
     observed: dict | None = None
+    screen_note: str | None = None          # what GuideWire last saw on the learner's screen, in plain words (set by the app while a session is watched): context for answers, never evidence the rules act on
     tutorial: dict | None = None            # id, title, url, version_hint, source_type: carried from the selected tutorial
     steps: StepList | None = None
     status: dict[str, Status] = field(default_factory=dict)
@@ -72,6 +73,7 @@ class Session:
         self.tutorial = tutorial or {"title": sl.title, "source_type": sl.source_type, "version_hint": None}
         self.status = {s.id: "pending" for s in self.steps.steps}
         self.status_by, self.turns, self.corrections = {}, deque(maxlen=MAX_TURNS), []
+        self.screen_note = None
         self.current = self.steps.steps[0].id
         self.active, self.task = True, task
         if version:

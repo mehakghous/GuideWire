@@ -98,4 +98,4 @@ def test_the_chat_scripts_run_offline_and_give_the_answers_the_guide_describes(c
     assert "Starter plan for rigging a character in Maya" in out and "Joint Capture" not in out and "Smooth Bind" in out and "pole vector" in out.lower()
     assert main(["chat", "--script", str(ROOT / "demo" / "chat_tutorial.txt")]) == 0
     out = capsys.readouterr().out
-    assert "Loaded 18 steps" in out and "The source does not say why this step is needed" in out and "Marked s01 done" in out
+    assert "Loaded 18 steps" in out and "The tutorial does not say why this step is needed" in out and "Marked s01 done" in out

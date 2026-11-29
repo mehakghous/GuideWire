@@ -118,6 +118,7 @@ class VideoPlayer(QWidget):
         self.url: str | None = None
         self.paused = False
         self.view = None
+        self.problem: str | None = None                                    # why the embedded player cannot run here, when the caller already found out (saves another probe)
         self.open_url = lambda url: QDesktopServices.openUrl(QUrl(url))
         self.note = QLabel("")
         self.note.setObjectName("empty")
@@ -161,7 +162,7 @@ class VideoPlayer(QWidget):
             self.stack.setCurrentWidget(self.placeholder)
             return
         if self.view is None:
-            self.note.setText(f"The embedded player cannot be used here: {web_engine_problem() or 'it was switched off'} The video can be watched in the browser.")
+            self.note.setText(f"The embedded player cannot be used here: {self.problem or web_engine_problem() or 'it was switched off'} The video can be watched in the browser.")
             self.open_button.setVisible(bool(url))
             self.stack.setCurrentWidget(self.placeholder)
             return

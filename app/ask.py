@@ -189,6 +189,13 @@ class Asker:
             return AskResult(COMMAND_REPLY, None, "session_command", False)
         self.position = position
         say = on_status or (lambda _m: None)
+        if position is not None and position.current is not None and tutorial is not None and not use_model:
+            from .step_help import answer as step_answer
+            from .step_help import kind_of
+            kind = kind_of(text)
+            got = step_answer(kind, tutorial, position.current) if kind else None
+            if got is not None:                                                   # the model is off: answer from the step itself, in plain words
+                return AskResult(got, None, "step_help", False)
         ctx = self.context
         pending, ctx.pending = ctx.pending, ""                                    # a "which one?" question is answered by the next message only
         try:

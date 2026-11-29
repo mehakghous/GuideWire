@@ -47,6 +47,12 @@ How to answer:
 13. Versions: never say or imply that steps, menus or tools written for one version of the application work the same in another version, unless an ENTRY or MANUAL passage says so. Say which version the tutorial shows (when the context gives it), that menus and names can differ in a newer or older version, and that the learner should check the release notes or the manual page for their version.
 14. "Why" questions about the tutorial ("why did he change the solver", "why do we clear the parent"): if the tutorial steps do not give a reason, say plainly that the tutorial does not give a reason (in_tutorial "no"); you may then add a reason from general knowledge, clearly labelled as general knowledge and not as something the instructor said.
 
+15. Questions about the CURRENT STEP ("why", "what does he say", "what does this do", "how do I know it worked", "what did I do before", "what is next") are answered FIRST from the CURRENT STEP block: its why, how, check, instructor quotes, previous and next step. Quote the instructor only from the quotes given, and give the time. If a part the learner ASKED about says NONE or NO REASON (for example they asked why, and there is no reason), say that in the first sentence ("The tutorial does not say why."); only then add what is generally true, in a second sentence that begins "In general,". Do not mention a missing reason, or any other missing part, when the learner did not ask about it.
+16. Never state which version of the application the tutorial or the learner uses unless the TUTORIAL line or the learner's message gives it, and then say "appears to be". Never write a version number from memory.
+17. "Is there another way" and "is there a shortcut": use "other ways" and the how line first. If the context gives none, say plainly: "The tutorial shows one way: <what the step does>." You may add ONE well-known alternative only when you are certain it exists in that application, labelled "In general,". Never list several keys or menus from memory.
+18. "Nothing happened" or "it did not work": name what the step needs (the how line and the previous step's result), what the learner should see (the check line), and ask for ONE thing: what their screen shows or the exact message. Do not guess a version.
+19. "I'm lost" or a very short vague message: say which step they are on and what it asks, in one sentence, and the next step's goal in a second.
+
 Return JSON only."""
 
 SCHEMA = {
@@ -63,6 +69,8 @@ SCHEMA = {
     },
     "required": ["answer", "grounding", "source_ids", "step_ids", "confidence", "in_tutorial", "clarifying_question", "wants_steps"],
 }
+
+_SAYS_NOT_IN_TUTORIAL = re.compile(r"\b(not in the (tutorial|video|steps)|does(?: not|n't) (say|give|cover|explain|show|mention)|do(?: not|n't) (say|give|cover|explain|show))\b", re.I)
 
 # intents that CHANGE the session (done, skipped, jumped, resumed, next): the rule-based follow-up logic handles them, never the model
 STATE_INTENTS = frozenset({"done_stmt", "already_done_q", "skip", "resume", "goto", "task_change", "next", "continue", "timestamp"})
@@ -155,7 +163,42 @@ def tutorial_block(session: Session | None) -> str:
         done = session.status.get(s.id)
         mark = f" ({done})" if done and done != "pending" else ""
         lines.append(f"  {s.id}{t}{mark}: {s.goal}" + (f" | how: {how[:170]}" if how else ""))
+    cur = session.step(session.current) if session.current else None
+    if cur is not None:
+        lines.append(_step_detail(session, cur))
     return "\n".join(lines)
+
+
+def _step_detail(session: Session, st) -> str:
+    """Everything the tutorial gives about the step the learner is on, so "why", "what did he say", "how do I know it worked" are answered from the video's own content and not from memory.
+    A reason the tutorial does not give is said to be missing, so the model cannot pass its own reason off as the instructor's."""
+    sl = session.steps
+    i = session.index(st.id)
+    prev_s = sl.steps[i - 1] if i > 0 else None
+    next_s = sl.steps[i + 1] if i + 1 < len(sl.steps) else None
+    t = ""
+    if st.video_start_s is not None:
+        t = f" ({int(st.video_start_s) // 60}:{int(st.video_start_s) % 60:02d}" + (f" to {int(st.video_end_s) // 60}:{int(st.video_end_s) % 60:02d}" if st.video_end_s is not None else "") + " in the video)"
+    out = [f"CURRENT STEP {st.id}{t}: {st.goal}"]
+    out.append("  why (as the tutorial gives it): " + (st.why if st.why else "THE TUTORIAL GIVES NO REASON FOR THIS STEP"))
+    if st.how_to:
+        out.append("  how: " + " | ".join(f"{h.text} [{h.support}]" for h in st.how_to[:6]))
+    if st.check:
+        out.append("  how the learner can tell it worked: " + " | ".join(h.text for h in st.check[:4]))
+    if st.result:
+        out.append(f"  result: {st.result}")
+    if st.common_mistakes:
+        out.append("  common mistakes: " + " | ".join(st.common_mistakes[:4]))
+    out.append("  other ways the tutorial or notes give: " + (" | ".join(st.alternatives[:4]) if st.alternatives else "NONE"))
+    if st.evidence:
+        out.append("  what the instructor said (quotes): " + " | ".join(f'"{q[:160]}"' for q in st.evidence[:3]))
+    if st.visual_evidence:
+        out.append(f"  what is on screen: {st.visual_evidence[:200]}")
+    if prev_s is not None:
+        out.append(f"  previous step {prev_s.id}: {prev_s.goal}")
+    if next_s is not None:
+        out.append(f"  next step {next_s.id}: {next_s.goal}")
+    return "\n".join(out)
 
 
 def build_prompt(question: str, app: str, session: Session | None, manual=None, kb: Knowledge | None = None) -> tuple[str, str, list[Entry]]:
@@ -238,6 +281,8 @@ class ModelAnswerer:
                 for sid in sorted({x for grp in (e.outline, e.facts, e.verify, e.mistakes) for s in grp for x in s.sources})[:2]:
                     src = kb.sources[sid]
                     refs.append(SourceRef(kind="manual" if src["tier"] == "official" else "forum", title=src["title"], url=src.get("url")))
+        if answer and raw.get("in_tutorial") == "no" and not _SAYS_NOT_IN_TUTORIAL.search(answer):
+            answer = "The tutorial does not cover this. " + answer              # the model was told to say it first; when it did not, the app does, so a reason of its own is never read as the instructor's
         clarifying = bool(ask) and (conf == "low" or not answer)
         bundle = AnswerBundle(
             kind="clarification" if clarifying else "concept", route="clarify" if clarifying else "model",

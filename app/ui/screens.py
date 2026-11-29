@@ -1570,6 +1570,7 @@ class NewTutorialScreen(QWidget):
         if link and not self.ai_allowed:
             self.message.setText("The AI model is turned off in Privacy, so a video link cannot be turned into steps. Paste the instructions as text instead, or turn it on in Privacy.")
             return
+        self._link = link.group(0) if link else None                  # remembered for the tutorial that is saved from the review screen
         if link and self.video_runner is not None:
             self.create_button.setEnabled(False)
             self.message.setText("Starting...")
@@ -1589,4 +1590,4 @@ class NewTutorialScreen(QWidget):
         if result.steps is None:
             return
         title = self.title.text().strip() or result.steps.title or "Untitled tutorial"
-        self.created.emit(StepEditor(result.steps, title=title))
+        self.created.emit(StepEditor(result.steps, title=title, source_url=getattr(self, "_link", None)))

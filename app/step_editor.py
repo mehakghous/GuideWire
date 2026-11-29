@@ -27,8 +27,9 @@ class EditError(Exception):
 
 
 class StepEditor:
-    def __init__(self, steps: StepList, *, tutorial_id: int | None = None, title: str | None = None):
+    def __init__(self, steps: StepList, *, tutorial_id: int | None = None, title: str | None = None, source_url: str | None = None):
         self.steps = steps.model_copy(deep=True)
+        self.source_url = source_url                          # the video the steps were made from: kept so the session can show it (it was lost when a tutorial was saved from the review screen)
         self.tutorial_id = tutorial_id
         self.title = title or steps.title or "Untitled tutorial"
         self.dirty = False
@@ -48,7 +49,7 @@ class StepEditor:
             raise KeyError(f"tutorial {tutorial_id} not found for this user")
         stored = db.get_steps(tutorial_id)
         sl = StepList(source_type=row["source_type"], app=row["app"], title=row["title"], steps=[s for _, s in stored])
-        return cls(sl, tutorial_id=tutorial_id, title=row["title"])
+        return cls(sl, tutorial_id=tutorial_id, title=row["title"], source_url=row["source_url"])
 
     # ---- reading
     def __len__(self) -> int:
@@ -196,7 +197,7 @@ class StepEditor:
             raise EditError("A tutorial needs at least one step.")
         if any(not s.goal.strip() for s in self.steps.steps):
             raise EditError("Every step needs some text.")
-        self.tutorial_id = db.save_tutorial(user_id, self.title, self.steps, source_type=self.steps.source_type, tutorial_id=self.tutorial_id)
+        self.tutorial_id = db.save_tutorial(user_id, self.title, self.steps, source_type=self.steps.source_type, source_url=self.source_url, tutorial_id=self.tutorial_id)
         self.dirty = False
         self._history.clear()                                       # what is saved is saved: undo goes back to here, not past it
         return self.tutorial_id

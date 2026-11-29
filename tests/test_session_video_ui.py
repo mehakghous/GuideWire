@@ -116,3 +116,29 @@ def test_when_the_probe_fails_a_card_says_why_and_the_browser_button_remains(win
     s.player.open_url = opened.append
     s.player.open_button.click()
     assert opened and "&t=" in opened[0]                                       # the card opens the video at the step now being read
+
+
+def test_the_video_tile_always_says_what_is_going_on(win, monkeypatch):
+    import app.ui.screens as screens
+    # a tutorial with no link: the tile is there and says so
+    ed = StepEditor.from_json_file(SAMPLE)
+    local = win.db.save_tutorial(win.user.id, "Typed", ed.steps, source_type="manual")
+    win.show_home()
+    win.open_session(local)
+    s = win.session
+    assert s.video_tile.isVisibleTo(s) and "no video link" in s.video_note.text()
+    s.back_button.click()
+    # a tutorial with a link, on a computer where the player is being checked: the tile says it is checking, and the check is started
+    started = []
+    monkeypatch.setattr(screens, "run_call", lambda owner, fn, done, on_status=None, sync=False: started.append(done))
+    tid = _tutorial(win, [(10, 20, ())] * 4)
+    win.open_session(tid)
+    s.sync = False
+    s._attach_player()
+    assert started and s.video_tile.isVisibleTo(s) and "Checking whether the video player works" in s.video_note.text()
+    # the player could not be made: the tile says so and points at the button that opens the browser
+    import app.ui.player as player_module
+    monkeypatch.setattr(player_module, "VideoPlayer", lambda web=True: (_ for _ in ()).throw(RuntimeError("no web view")))
+    s.player = None
+    s._player_probed(None)
+    assert s.video_tile.isVisibleTo(s) and "could not be started" in s.video_note.text() and "RuntimeError" not in s.video_note.text()

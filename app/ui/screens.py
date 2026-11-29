@@ -800,23 +800,27 @@ class SessionScreen(QWidget):
         steps_tile.body.addWidget(self.steps_list, 1)
         grid.addWidget(head, 0, 0, 1, 3)
         grid.addWidget(step_tile, 1, 0, 1, 2)
-        grid.addWidget(self.prereq_tile, 2, 0, 1, 2)
-        grid.addWidget(progress_tile, 3, 0)
-        grid.addWidget(controls, 3, 1)
-        grid.addWidget(guide, 4, 0, 1, 2)
-        grid.addWidget(steps_tile, 1, 2, 4, 1)
+        grid.addWidget(self.prereq_tile, 3, 0, 1, 2)
+        grid.addWidget(progress_tile, 4, 0)
+        grid.addWidget(controls, 4, 1)
+        grid.addWidget(guide, 5, 0, 1, 2)
+        grid.addWidget(steps_tile, 1, 2, 5, 1)
         self.question_tile = Tile("Ask about this step")
         q_row = QHBoxLayout()
         q_row.addWidget(self.question, 1)
         q_row.addWidget(self.question_button)
         self.question_tile.body.addLayout(q_row)
         self.question_tile.body.addWidget(self.answer, 1)
-        grid.addWidget(self.question_tile, 5, 0, 1, 3)
+        grid.addWidget(self.question_tile, 6, 0, 1, 3)
         self.video_tile = Tile("The video")                      # the embedded player is put in here only after this computer has shown it can run one (see _attach_player)
         self.video_tile.setVisible(False)
+        self.video_note = QLabel("")                              # what the tile says while there is no player: no link, checking, or could not start
+        self.video_note.setObjectName("empty")
+        self.video_note.setWordWrap(True)
+        self.video_tile.body.addWidget(self.video_note)
         self.player = None
         self._player_at = None
-        grid.addWidget(self.video_tile, 6, 0, 1, 3)
+        grid.addWidget(self.video_tile, 2, 0, 1, 2)                 # right under the step it belongs to, where it is seen without scrolling
         self._grid, self._steps_tile, self._narrow = grid, steps_tile, False
         self._main_tiles, self._pair = (step_tile, self.prereq_tile, guide), (progress_tile, controls)
         self.step_tile.setMinimumHeight(210)
@@ -854,14 +858,14 @@ class SessionScreen(QWidget):
         self._narrow = narrow
         self._grid.removeWidget(self._steps_tile)
         if narrow:
-            self._grid.addWidget(self._steps_tile, 5, 0, 1, 3)
-            self._grid.addWidget(self.question_tile, 6, 0, 1, 3)       # the question box goes below the steps list
-            self._grid.addWidget(self.video_tile, 7, 0, 1, 3)
+            self._grid.addWidget(self._steps_tile, 6, 0, 1, 3)
+            self._grid.addWidget(self.question_tile, 7, 0, 1, 3)       # the question box goes below the steps list
+            self._grid.addWidget(self.video_tile, 2, 0, 1, 3)
             self._grid.setColumnStretch(2, 0)
         else:
-            self._grid.addWidget(self._steps_tile, 1, 2, 4, 1)
-            self._grid.addWidget(self.question_tile, 5, 0, 1, 3)
-            self._grid.addWidget(self.video_tile, 6, 0, 1, 3)
+            self._grid.addWidget(self._steps_tile, 1, 2, 5, 1)
+            self._grid.addWidget(self.question_tile, 6, 0, 1, 3)
+            self._grid.addWidget(self.video_tile, 2, 0, 1, 2)
             self._grid.setColumnStretch(2, 4)
 
     # ---- screen guidance
@@ -1103,14 +1107,28 @@ class SessionScreen(QWidget):
         e = self.engine
         from .player import video_id_of
         vid = video_id_of(None if e is None else e.source_url)
-        self.video_tile.setVisible(self.player is not None and vid is not None)
-        if self.sync or e is None or vid is None:
+        if e is None:
+            self.video_tile.setVisible(False)
+            return
+        if vid is None:                                                     # the tile is always there for a session, so its absence is never a mystery
+            self._say_in_video_tile("This tutorial has no video link, so there is no video to show. (A tutorial made from a YouTube link has one.)")
+            return
+        if self.sync:
+            self.video_tile.setVisible(False)
             return                                                          # tests never start a web engine
         if self.player is not None:
             self._show_in_player()
             return
+        self._say_in_video_tile("Checking whether the video player works on this computer...")
         from .player import web_engine_problem
         run_call(self, lambda _s: web_engine_problem(), self._player_probed, sync=self.sync)
+
+    def _say_in_video_tile(self, text: str) -> None:
+        self.video_note.setText(text)
+        self.video_note.setVisible(True)
+        if self.player is not None:
+            self.player.setVisible(False)
+        self.video_tile.setVisible(True)
 
     def _player_probed(self, problem) -> None:
         """The probe has answered: None means the embedded player can run here. Anything else (a reason, or the probe itself failing) puts a plain card in the same place that says so and opens the video in the
@@ -1121,8 +1139,11 @@ class SessionScreen(QWidget):
         try:
             from .player import VideoPlayer
             self.player = VideoPlayer(web=works)
-        except Exception:
+        except Exception as e:
             self.player = None
+            import logging
+            logging.getLogger("guidewire.problems").warning("the video player could not be started: %s: %s", type(e).__name__, e)      # the detail goes to the log
+            self._say_in_video_tile("The video player could not be started on this computer. Use the button above that watches this step in the video: it opens the browser at the right moment.")
             return
         if not works:
             self.player.problem = problem if isinstance(problem, str) else "it could not be tried here."
@@ -1138,6 +1159,8 @@ class SessionScreen(QWidget):
             return
         r = trusted_range(self._video_step())
         self.player.set_video(vid, self._video_url() or e.source_url, 0.0 if r is None else r[0])
+        self.video_note.setVisible(False)
+        self.player.setVisible(True)
         self.video_tile.setVisible(True)                                    # the player, or the card that says why there is none and opens the browser
 
     def _sync_player(self) -> None:

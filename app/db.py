@@ -216,6 +216,13 @@ class Database:
             self.mark_changed(user_id, "pref", "prefs")
 
     # ---- tutorials and steps
+    def set_source_url(self, user_id: int, tutorial_id: int, url: str) -> None:
+        """Attach the video a tutorial was made from (tutorials saved before the link was kept have none). Only the owner's tutorial is touched."""
+        with self.tx() as c:
+            if not c.execute("SELECT 1 FROM tutorial WHERE id = ? AND user_id = ?", (tutorial_id, user_id)).fetchone():
+                raise KeyError(f"tutorial {tutorial_id} not found for this user")
+            c.execute("UPDATE tutorial SET source_url = ?, updated_at = ? WHERE id = ?", (url, now(), tutorial_id))
+
     def save_tutorial(self, user_id: int, title: str, steps: StepList, *, source_type: str = "manual", source_url: str | None = None,
                       tutorial_id: int | None = None) -> int:
         """Create a tutorial, or replace the steps of an existing one (`tutorial_id`), in one transaction."""

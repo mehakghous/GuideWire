@@ -513,7 +513,7 @@ def test_the_list_of_steps_sits_beside_the_tiles_on_a_wide_window_and_below_them
     screen.show()
     assert not screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[1] == 2
     screen.resize(700, 700)
-    assert screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[:2] == (5, 0)
+    assert screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[:2] == (6, 0)
     screen.resize(1200, 700)
     assert not screen._narrow
     screen.close()

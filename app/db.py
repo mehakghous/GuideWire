@@ -227,7 +227,7 @@ class Database:
             else:
                 if not c.execute("SELECT 1 FROM tutorial WHERE id = ? AND user_id = ?", (tutorial_id, user_id)).fetchone():
                     raise KeyError(f"tutorial {tutorial_id} not found for this user")
-                c.execute("UPDATE tutorial SET title = ?, app = ?, updated_at = ? WHERE id = ?", (title, steps.app, now(), tutorial_id))
+                c.execute("UPDATE tutorial SET title = ?, app = ?, source_url = COALESCE(?, source_url), updated_at = ? WHERE id = ?", (title, steps.app, source_url, now(), tutorial_id))
                 c.execute("DELETE FROM step WHERE tutorial_id = ?", (tutorial_id,))
             for pos, step in enumerate(steps.steps, start=1):
                 c.execute("INSERT INTO step (tutorial_id, position, record) VALUES (?, ?, ?)", (tutorial_id, pos, step.model_dump_json()))

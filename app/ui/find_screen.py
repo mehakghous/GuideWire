@@ -20,6 +20,7 @@ from .. import thumbnails
 from ..db import Database
 from ..discovery import DiscoveryResult, Suggestion, friendly_note, friendly_notes
 from ..pipeline import APPS
+from ..problems import plain
 from .bento import HeroTile, Tile, header, page_grid, tidy_list
 from .workers import run_call
 
@@ -288,7 +289,7 @@ class FindScreen(QWidget):
             self.result = None
             self.results.clear()
             self.details.setHtml("")
-            self.message.setText(f"Sorry, the search failed ({type(result).__name__}). Try again.")
+            self.message.setText(plain(result, "search for tutorials"))
             return
         self._present(result)
         if self.db is not None and self.user_id is not None and goal and result.suggestions:

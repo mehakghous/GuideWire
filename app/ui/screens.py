@@ -15,6 +15,7 @@ from ..db import Database
 from ..pipeline import _YOUTUBE, APPS, request_steps
 from ..prerequisites import check as unmet_prerequisites
 from ..prerequisites import prerequisites
+from ..problems import plain
 from ..session_engine import ACTIVE, FINISHED, NOT_STARTED, PAUSED, EngineError, SessionEngine
 from ..step_checks import checkability
 from ..video_link import watch_url
@@ -1018,7 +1019,7 @@ class SessionScreen(QWidget):
         if self.paused:                                        # the learner paused while the screen was being read: that look must not highlight or complete anything
             return
         if isinstance(look, Exception):
-            self.watch_label.setText(f"Screen guidance hit a problem ({type(look).__name__}); use Done when you have finished the step.")
+            self.watch_label.setText(plain(look, "read the screen") + " Use Done when you have finished the step.")
             self.guide.clear()
             return
         e = self.engine
@@ -1126,7 +1127,7 @@ class SessionScreen(QWidget):
     def _answered(self, result) -> None:
         self.question_button.setEnabled(True)
         if isinstance(result, Exception):
-            self.answer.setText(f"Sorry, that failed ({type(result).__name__}). Try again.")
+            self.answer.setText(plain(result, "answer that"))
             return
         self.answer.setText(result.text)
         self.question.clear()
@@ -1582,7 +1583,7 @@ class NewTutorialScreen(QWidget):
     def _on_result(self, result) -> None:
         self.create_button.setEnabled(True)
         if isinstance(result, Exception):
-            self.message.setText(f"That did not work ({type(result).__name__}: {str(result)[:120]}).")
+            self.message.setText(plain(result, "make the steps"))
             return
         self.message.setText(result.message)
         self.notes.setText("\n".join(f"Note: {n}" for n in result.notes))

@@ -148,7 +148,7 @@ def test_a_missing_window_asks_the_learner_to_bring_the_application_forward(eng)
 
 def test_a_vision_failure_during_a_tick_is_reported_and_the_session_is_untouched(eng):
     t = bridge_with(FakeService(boom=RuntimeError("capture failed"))).tick(eng)
-    assert t.state == "error" and "RuntimeError" in t.message and "Done" in t.message and eng.position == 1
+    assert t.state == "error" and "RuntimeError" not in t.message and "Done" in t.message and eng.position == 1
 
 
 def test_no_active_step_is_idle(eng):

@@ -125,7 +125,7 @@ def test_a_snapshot_never_completes_a_step_it_was_not_computed_for(engine):
 def test_a_vision_failure_never_breaks_the_session(engine):
     c = GuidanceController(engine, FakeVision(boom=RuntimeError("no OCR")))
     out = c.apply(c.compute("s01", "Add > Mesh > Cube"))
-    assert "no OCR" in out.hint and not out.stop and engine.position == 1
+    assert "no OCR" not in out.hint and "Done" in out.hint and not out.stop and engine.position == 1
 
 
 def test_a_missing_component_stops_further_attempts(engine):

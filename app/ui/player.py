@@ -82,8 +82,8 @@ def _probe_in_a_separate_process(key: str) -> str | None:
     try:
         r = subprocess.run([sys.executable, "-c", _PROBE], capture_output=True, timeout=25)
         problem = None if (r.returncode == 0 and b"ok" in r.stdout) else f"Qt WebEngine stops the program on this computer (exit code {r.returncode}); the video opens in the browser instead."
-    except Exception as e:
-        problem = f"Qt WebEngine could not be tried here ({type(e).__name__}); the video opens in the browser instead."
+    except Exception:
+        problem = "The built-in video player could not be started here; the video opens in the browser instead."
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps({"key": key, "problem": problem}), encoding="utf-8")

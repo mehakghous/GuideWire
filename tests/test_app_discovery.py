@@ -78,7 +78,7 @@ def test_ask_sends_a_tutorial_request_to_discovery_only_when_it_is_connected_and
     assert out.route == "discovery" and f"Here are {len(r.suggestions)} tutorials" in out.text and out.steps is None and r.suggestions[0].url in out.text
     assert Asker().ask("recommend a tutorial for rigging a leg", "maya").route != "discovery"
     broken = Asker(discover=lambda g, a: (_ for _ in ()).throw(RuntimeError("x")))
-    assert "could not search" in broken.ask("recommend a video on ik", "maya").text
+    assert "search for tutorials" in broken.ask("recommend a video on ik", "maya").text
 
 
 @pytest.fixture
@@ -333,7 +333,7 @@ def test_when_the_youtube_search_cannot_run_the_empty_result_says_so_and_does_no
     r = discovery.find_tutorials("rig a leg with ik", "blender", search=quota, metadata=fake_meta, cache_path=None)
     assert not r.suggestions and "daily search limit" in r.message and "matches that well" not in r.message
     r = discovery.find_tutorials("rig a leg with ik", "blender", search=offline, metadata=fake_meta, cache_path=None)
-    assert not r.suggestions and "could not reach the YouTube search" in r.message and "OSError" in r.message and "internet connection" in r.message
+    assert not r.suggestions and "could not reach the YouTube search" in r.message and "OSError" not in r.message and "internet connection" in r.message
     monkeypatch.setattr(discovery, "live_functions", lambda: None)
     r = discovery.find_tutorials("rig a leg with ik", "blender", cache_path=None)
     assert not r.suggestions and "No YouTube search key" in r.message and "YOUTUBE_API_KEY" in r.message

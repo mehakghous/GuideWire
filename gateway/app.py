@@ -11,6 +11,7 @@ import hashlib
 import os
 import threading
 import time
+from types import SimpleNamespace
 from collections import defaultdict, deque
 from dataclasses import asdict
 from typing import Callable
@@ -21,7 +22,8 @@ from pydantic import BaseModel, Field
 from ingestion.starter_plan import starter_bundle
 from ingestion.answer_model import ModelAnswerer, changes_progress, default_manual, session_from_tutorial
 from ingestion.budget import BudgetedProvider, BudgetExceeded
-from ingestion.extract import ExtractionError, default_prompt_version, extract_from_text, extract_from_video, recommended_video_prompt_version
+from ingestion.extract import GAP_PASS_APPS, ExtractionError, default_prompt_version, extract_from_text, extract_from_video, fill_gaps, recommended_video_prompt_version
+from ingestion.fit_check import check_fit
 from ingestion.followup import respond
 from ingestion.providers.base import ProviderError, QuotaError
 from ingestion.router import route
@@ -40,6 +42,20 @@ class ExtractIn(BaseModel):
     app: str = "blender"
     duration_s: float | None = Field(default=None, ge=0)
     title_hint: str | None = Field(default=None, max_length=200)
+    group: bool = True                                                        # give the steps display groups (one more model call)
+
+
+class FitVideoIn(BaseModel):
+    video_id: str = Field(min_length=11, max_length=120)               # an id or a YouTube link
+    duration_s: float | None = Field(default=None, ge=0)
+
+
+class FitIn(BaseModel):
+    """Does each video fit what the learner asked for? The model watches the first two minutes of each (one paid call per video, at most three)."""
+    goal: str = Field(min_length=1, max_length=300)
+    app: str | None = Field(default=None, max_length=20)
+    level: str | None = Field(default=None, max_length=20)
+    videos: list[FitVideoIn] = Field(min_length=1, max_length=3)
 
 
 class TutorialStepIn(BaseModel):
@@ -67,13 +83,32 @@ class AnswerIn(BaseModel):
     history: list[str] = Field(default_factory=list, max_length=3)           # the learner's last messages, oldest first
 
 
+def read_video(provider, vid: str, body: "ExtractIn"):
+    """The same reading the app does locally (app.pipeline.video_steps), so a learner gets the same steps with or without the gateway: first pass, then the gap pass for the apps that use it,
+    then the parameter-label repair, then display groups. Every extra pass keeps the first pass's steps when it fails."""
+    version = recommended_video_prompt_version(body.app, True)
+    sl = extract_from_video(provider, vid, app=body.app, duration_s=body.duration_s, title_hint=body.title_hint, prompt_version=version)
+    if body.app in GAP_PASS_APPS:
+        sl = fill_gaps(provider, sl, vid, app=body.app, prompt_version=version, duration_s=body.duration_s, title_hint=body.title_hint)
+        if any("is not a parameter of" in f for s in sl.steps for f in s.flags):
+            from ingestion.label_repair import repair_labels
+            repair_labels(provider, sl, vid, body.duration_s)
+    if body.group:
+        from ingestion.grouping import group_steps
+        sl = group_steps(sl, provider)
+    if body.title_hint and not sl.title:
+        sl = sl.model_copy(update={"title": body.title_hint})
+    return sl
+
+
 def tokens_from_env() -> dict[str, str]:
     """GATEWAY_TOKENS='tokenA:userA,tokenB:userB'"""
     return dict(p.split(":", 1) for p in os.environ.get("GATEWAY_TOKENS", "").split(",") if ":" in p)
 
 
 def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = None, yt_get=None, metadata_fetch: Callable = fetch_metadata, now: Callable[[], float] = time.time,
-               rate_per_min: int = 30, paid_per_day: int = 200, max_extractions: int = 4) -> FastAPI:
+               rate_per_min: int = 30, paid_per_day: int = 200, max_extractions: int = 4,
+               verify_token: Callable[[str], str | None] | None = None) -> FastAPI:
     app = FastAPI(title="GuideWire AI Gateway")
     tokens = tokens_from_env() if tokens is None else tokens
     recent: dict[str, deque] = defaultdict(deque)           # user -> request times in the last minute
@@ -85,7 +120,8 @@ def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = No
     slots = threading.BoundedSemaphore(max_extractions)         # slow provider calls must not use up every worker thread
 
     def user(authorization: str | None = Header(default=None)) -> str:
-        uid = tokens.get((authorization or "").removeprefix("Bearer ").strip())
+        token = (authorization or "").removeprefix("Bearer ").strip()
+        uid = tokens.get(token) or (verify_token(token) if verify_token and token else None)    # a fixed token (development) or the learner's Supabase login
         if not uid:
             raise HTTPException(401, "missing or invalid token")
         t = now()
@@ -161,9 +197,7 @@ def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = No
                 provider = provider_factory()
                 if hasattr(provider, "video_seconds"):
                     provider.video_seconds = body.duration_s
-                sl = provider_call(lambda: extract_from_video(provider, vid, app=body.app, duration_s=body.duration_s, title_hint=body.title_hint,
-                                                      prompt_version=recommended_video_prompt_version(body.app))
-                                   if vid else extract_from_text(provider, body.text, app=body.app, prompt_version=default_prompt_version(body.app)))
+                sl = provider_call(lambda: read_video(provider, vid, body) if vid else extract_from_text(provider, body.text, app=body.app, prompt_version=default_prompt_version(body.app)))
             finally:
                 slots.release()
             out = sl.model_dump(mode="json")
@@ -214,6 +248,40 @@ def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = No
         d = asdict(m)
         return {k: d[k] for k in ("video_id", "title", "duration_s", "chapters", "license", "embeddable")}
 
+    @app.post("/v1/fit")
+    def fit(body: FitIn, uid: str = Depends(user)):
+        try:
+            ids = [parse_video_id(v.video_id) for v in body.videos]
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        out = []
+        if not slots.acquire(blocking=False):
+            raise HTTPException(503, "gateway is busy, retry shortly")
+        try:
+            provider = provider_factory()
+            for vid, v in zip(ids, body.videos):
+                charge(uid)
+                f = check_fit(provider, SimpleNamespace(url=f"https://www.youtube.com/watch?v={vid}", duration_s=v.duration_s), body.goal, body.app, body.level)
+                if not f.checked:                            # the reason names the failure (for the gateway's log); the learner only needs to know it was not checked
+                    f.reason = "the check could not be made"
+                out.append(asdict(f))
+        finally:
+            slots.release()
+        return {"fits": out}
+
+    @app.get("/v1/youtube/videos")
+    def videos(ids: str, uid: str = Depends(user)):
+        try:
+            wanted = [parse_video_id(i) for i in ids.split(",")[:50] if i.strip()]
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        if not wanted:
+            raise HTTPException(422, "send up to 50 video ids, separated by commas")
+        try:
+            return {"results": yt_api.videos_metadata(wanted, get=yt_get)}
+        except yt_api.YouTubeApiError as e:
+            raise HTTPException(502, str(e))
+
     @app.get("/v1/youtube/search")
     def search(q: str, limit: int = 10, uid: str = Depends(user)):
         if not q.strip() or len(q) > 200:
@@ -239,4 +307,9 @@ def main() -> None:                                          # pragma: no cover
     import uvicorn
     from ingestion.providers.gemini import GeminiProvider
     # every request goes through the cost guard: content-hash cache, per-run and per-day dollar ceilings, cost log (ingestion/budget.py)
-    uvicorn.run(create_app(provider_factory=lambda: BudgetedProvider(GeminiProvider(), label="default")), host="127.0.0.1", port=8080)
+    from dotenv import load_dotenv
+
+    from .auth import SupabaseVerifier
+    load_dotenv()
+    verifier = SupabaseVerifier.from_env()          # SUPABASE_URL and SUPABASE_ANON_KEY: learners sign in with their own account; leave GATEWAY_TOKENS empty in production
+    uvicorn.run(create_app(provider_factory=lambda: BudgetedProvider(GeminiProvider(), label="default"), verify_token=verifier), host="127.0.0.1", port=8080)

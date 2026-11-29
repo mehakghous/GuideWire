@@ -137,7 +137,7 @@ def test_a_failing_cloud_never_raises_into_the_app(tmp_path, sess):
     db, uid = device(tmp_path, "a")
     StepEditor.from_json_file(SAMPLE).save(db, uid)
     report = SyncService(db, Broken(), uid).sync_once(sess)
-    assert report.error.startswith("Sync failed") and "boom" not in report.error and SyncService(db, Broken(), uid).pending == 1
+    assert report.error.startswith("Something went wrong") and "boom" not in report.error and SyncService(db, Broken(), uid).pending == 1
 
 
 # ---------------------------------------------------------------- two devices

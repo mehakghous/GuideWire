@@ -120,13 +120,16 @@ def apply_fit_checks(recs: list[TutorialRecommendation], provider, goal_words: s
                      drop_wrong_app: bool = False) -> tuple[list[TutorialRecommendation], list[Fit]]:
     """Check the first `top` suggestions, adjust their scores, add the note, and re-sort. The rest keep their title ranking and are not checked.
     Returns (the new list, the fits of the checked ones in the OLD order). With `drop_wrong_app` a video whose clip clearly shows another application is left out of the list."""
+    fits = [check_fit(provider, r, goal_words, app, level, clip_s=clip_s) for r in recs[:top]]
+    return apply_fits(recs, fits, app, level, top=top, drop_wrong_app=drop_wrong_app), fits
+
+
+def apply_fits(recs: list[TutorialRecommendation], fits: list[Fit], app: str | None, level: str | None = None, *, top: int = 3, drop_wrong_app: bool = False) -> list[TutorialRecommendation]:
+    """The second half of apply_fit_checks, for fits that were made elsewhere (the AI gateway): `fits[i]` is the check of `recs[i]`."""
     head: list[TutorialRecommendation] = []
-    fits: list[Fit] = []
-    for r in recs[:top]:
-        f = check_fit(provider, r, goal_words, app, level, clip_s=clip_s)
-        fits.append(f)
+    for r, f in zip(recs[:top], fits):
         if drop_wrong_app and wrong_application(f, app):
             continue
         note = (r.note + " " if r.note else "") + describe(f, app, level)
         head.append(r.model_copy(update={"score": round(r.score + adjustment(f, app), 2), "note": note.strip()}))
-    return sorted(head, key=lambda r: r.score, reverse=True) + list(recs[top:]), fits
+    return sorted(head, key=lambda r: r.score, reverse=True) + list(recs[top:])

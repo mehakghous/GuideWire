@@ -885,8 +885,8 @@ def fill_gaps(provider: LLMProvider, sl: StepList, video_id: str, *, app: str, p
         try:
             part = _run(provider, prompt=prompt, video_url=f"{canonical_url(video_id)}#t={int(a0)},{int(b0)}", source_type="youtube", app=app, video_id=video_id,
                         video_duration_s=b0 - a0, prompt_version=prompt_version, on_attempt=on_attempt, allow_empty=True)
-        except Exception as e:                                       # quota, provider, or an answer that stayed invalid: keep the first pass as it is
-            notes.append(f"a second look at {_mmss(a0)} to {_mmss(b0)} could not be made ({type(e).__name__}); that stretch is as first extracted")
+        except Exception:                                       # quota, provider, or an answer that stayed invalid: keep the first pass as it is
+            notes.append(f"a second look at {_mmss(a0)} to {_mmss(b0)} could not be made; that stretch is as first extracted")
             continue
         found = 0
         for st in part.steps:

@@ -5,6 +5,7 @@ Login and Home work. Step Review and Session are placeholders for now (the edito
 from __future__ import annotations
 
 import html
+import time
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QScrollArea, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
@@ -624,6 +625,7 @@ class SessionScreen(QWidget):
     LOOK_ACTIVE_MS = 400               # looking while the learner works
     LOOK_IDLE_MS = 1500                # looking while they read or are away
     IDLE_AFTER_S = 2.0
+    LOOK_STUCK_S = 20.0                # a look that has not returned after this long is given up on, so the next one can start
     PAUSE_TIP = "Hold the session on this step: nothing is checked or highlighted until you press Resume, so you can read the step, look at the application, or go back."
 
     def __init__(self):
@@ -658,6 +660,8 @@ class SessionScreen(QWidget):
         self.sync = False                       # tests run the look inline and call poll() themselves
         self.guide = ScreenGuide()
         self._busy = False
+        self._busy_since = 0.0
+        self._look_id = 0
         self.timer = QTimer(self)
         self.timer.setInterval(self.LOOK_ACTIVE_MS)
         self.timer.timeout.connect(self.poll)
@@ -893,11 +897,22 @@ class SessionScreen(QWidget):
     def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().showEvent(event)
         self._window_minimized = False
+        self._resume_if_left_paused()
         self._sync_timer()
+
+    def _resume_if_left_paused(self) -> None:
+        """A session that was paused only because its window was hidden (leaving the screen saves the place by pausing) carries on when the window is shown again. Without this the watching stayed off after
+        the window had been minimized and restored, and only starting the session again brought the highlight back."""
+        e = self.engine
+        if e is not None and e.state == PAUSED and self.isVisible():
+            e.resume()
+            self.refresh()
 
     def set_window_minimized(self, on: bool) -> None:
         """The main window was minimized or restored. A minimized GuideWire keeps watching: the small guide box stays on screen."""
         self._window_minimized = on
+        if not on:
+            self._resume_if_left_paused()
         self._sync_timer()
 
     def _minimized(self) -> bool:
@@ -1007,17 +1022,21 @@ class SessionScreen(QWidget):
 
     def poll(self) -> None:
         """One look at the screen for the active step. The look runs off the window's thread; the judging (the database) stays on it."""
+        if self._busy and time.monotonic() - self._busy_since > self.LOOK_STUCK_S:
+            self._busy = False                         # a look that never came back (the screen reader hung): stop waiting for it, its late answer is ignored by the step check in _looked
         if not self.looking or self._busy:
             return
         step = self.engine.current_step()
         if step is None:
             return
         app = self._app
-        self._busy = True
-        run_call(self, lambda _s: self.bridge.look(step, app), lambda look, sid=step.id: self._looked(look, sid), sync=self.sync)
+        self._busy, self._busy_since = True, time.monotonic()
+        self._look_id += 1
+        run_call(self, lambda _s: self.bridge.look(step, app), lambda look, sid=step.id, lid=self._look_id: self._looked(look, sid, lid), sync=self.sync)
 
-    def _looked(self, look, step_id: str) -> None:
-        self._busy = False
+    def _looked(self, look, step_id: str, look_id: int | None = None) -> None:
+        if look_id is None or look_id == self._look_id:
+            self._busy = False                                 # (a late answer from a look that was given up on must not free the look that replaced it)
         if self.paused:                                        # the learner paused while the screen was being read: that look must not highlight or complete anything
             return
         if isinstance(look, Exception):

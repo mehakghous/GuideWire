@@ -126,7 +126,15 @@ def test_the_video_tile_always_says_what_is_going_on(win, monkeypatch):
     win.show_home()
     win.open_session(local)
     s = win.session
-    assert s.video_tile.isVisibleTo(s) and "no video link" in s.video_note.text()
+    assert s.video_tile.isVisibleTo(s) and "saved without its video link" in s.video_note.text() and s.link_box.isVisibleTo(s)
+    s.link_input.setText("https://example.com/not-youtube")
+    s.link_button.click()
+    assert "does not look like a YouTube link" in s.video_note.text() and s.engine.source_url is None
+    s.link_input.setText("https://www.youtube.com/watch?v=PctSMB-RGsM")
+    s.link_button.click()                                                                  # a tutorial saved before the link was kept gets it here
+    assert s.engine.source_url == "https://www.youtube.com/watch?v=PctSMB-RGsM" and not s.link_box.isVisibleTo(s)
+    s.start_button.click()
+    assert s.video_button.isVisibleTo(s)                                                   # and the button that opens the video at the step is there now
     s.back_button.click()
     # a tutorial with a link, on a computer where the player is being checked: the tile says it is checking, and the check is started
     started = []

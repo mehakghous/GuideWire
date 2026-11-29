@@ -818,6 +818,18 @@ class SessionScreen(QWidget):
         self.video_note.setObjectName("empty")
         self.video_note.setWordWrap(True)
         self.video_tile.body.addWidget(self.video_note)
+        self.link_box = QWidget()                                 # for a tutorial that was saved without its video link: paste it here
+        link_row = QHBoxLayout(self.link_box)
+        link_row.setContentsMargins(0, 0, 0, 0)
+        self.link_input = QLineEdit()
+        self.link_input.setPlaceholderText("Paste the YouTube link of this tutorial")
+        self.link_input.returnPressed.connect(self.save_video_link)
+        self.link_button = QPushButton("Add the video link")
+        self.link_button.clicked.connect(self.save_video_link)
+        link_row.addWidget(self.link_input, 1)
+        link_row.addWidget(self.link_button)
+        self.video_tile.body.addWidget(self.link_box)
+        self.link_box.setVisible(False)
         self.player = None
         self._player_at = None
         grid.addWidget(self.video_tile, 2, 0, 1, 2)                 # right under the step it belongs to, where it is seen without scrolling
@@ -1110,8 +1122,10 @@ class SessionScreen(QWidget):
         if e is None:
             self.video_tile.setVisible(False)
             return
+        self.link_box.setVisible(False)
         if vid is None:                                                     # the tile is always there for a session, so its absence is never a mystery
-            self._say_in_video_tile("This tutorial has no video link, so there is no video to show. (A tutorial made from a YouTube link has one.)")
+            self._say_in_video_tile("This tutorial was saved without its video link, so there is no video to show. If it was made from a YouTube video, paste that link to add it.")
+            self.link_box.setVisible(True)
             return
         if self.sync:
             self.video_tile.setVisible(False)
@@ -1122,6 +1136,26 @@ class SessionScreen(QWidget):
         self._say_in_video_tile("Checking whether the video player works on this computer...")
         from .player import web_engine_problem
         run_call(self, lambda _s: web_engine_problem(), self._player_probed, sync=self.sync)
+
+    def save_video_link(self) -> None:
+        """Attach the pasted YouTube link to this tutorial and show its video."""
+        from .player import video_id_of
+        e = self.engine
+        text = self.link_input.text().strip()
+        if e is None:
+            return
+        if video_id_of(text) is None:
+            self.video_note.setText("That does not look like a YouTube link. Paste the full address of the video, for example https://www.youtube.com/watch?v=...")
+            return
+        try:
+            e.db.set_source_url(e.user_id, e.tutorial_id, text)
+        except Exception:                                                   # the tutorial could not be updated: nothing changed, say so
+            self.video_note.setText("The link could not be saved. Try again.")
+            return
+        self.link_input.clear()
+        self.link_box.setVisible(False)
+        self._attach_player()
+        self.refresh()
 
     def _say_in_video_tile(self, text: str) -> None:
         self.video_note.setText(text)

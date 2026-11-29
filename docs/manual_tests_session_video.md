@@ -16,3 +16,9 @@ Setup: open a tutorial made from a YouTube video (History, or turn a video link 
 9. Watch for 30 minutes while following the steps: no crash.
 
 Not done yet: highlighting the current step while the video plays on its own (the player's clock is not read), and trying the player on other computers (the audit's three-machine check).
+
+## A tutorial saved without its video link (made before 2026-11-29)
+
+14. Open such a tutorial (for example one made with New tutorial earlier) and press Start. The video tile under the step says "This tutorial was saved without its video link..." and shows a box "Paste the YouTube link of this tutorial".
+15. Paste something that is not a YouTube link and press "Add the video link": the tile says it does not look like a YouTube link, nothing is saved.
+16. Paste the real link and press the button: the box disappears, the video appears in the tile, and "Watch this step in the video" shows. Leave the session and open it again: the link is still there.

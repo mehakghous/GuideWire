@@ -162,8 +162,9 @@ def test_a_look_that_finishes_after_the_learner_moved_on_is_ignored(env):
 
 
 def test_a_second_poll_while_one_is_running_is_skipped(env):
+    import time
     screen, _e, _svc, _o = env
-    screen._busy = True
+    screen._busy, screen._busy_since = True, time.monotonic()          # a look that has just started
     before = screen.watch_label.text()
     screen.poll()
     assert screen.watch_label.text() == before and not _svc.looks
@@ -608,3 +609,42 @@ def test_leaving_the_session_page_still_pauses_it_where_it_is(env):
     screen.show()
     screen.hideEvent(QHideEvent())
     assert engine.state == PAUSED and not screen.watching
+
+
+# ---- the highlight that never came back (2026-11-29)
+def test_a_window_that_was_hidden_and_shown_again_carries_on_watching(env):
+    """Hiding the page saves the place by pausing the session; showing the window again must resume it. Before, the watching stayed off and only starting the session again brought the highlight back."""
+    from PyQt6.QtGui import QHideEvent
+    from app.session_engine import ACTIVE, PAUSED
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.hideEvent(QHideEvent())                           # the application hides the page: paused, place saved
+    assert engine.state == PAUSED and not screen.watching
+    screen.hide()
+    screen.show()                                            # the window is shown again without a new load()
+    assert engine.state == ACTIVE and screen.watching
+
+
+def test_a_look_that_never_comes_back_does_not_stop_the_highlight_for_good(env, monkeypatch):
+    import app.ui.screens as screens
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.sync = True
+    screen._busy, screen._busy_since = True, 0.0             # a look that was started long ago and never answered
+    screen.poll()                                            # past the limit: given up on, a new look starts (and, in sync mode, completes)
+    assert screen._busy is False and screen._look_id == 1
+    screen._busy, screen._busy_since = True, screens.time.monotonic()
+    before = screen._look_id
+    screen.poll()                                            # a recent look is still waited for
+    assert screen._look_id == before
+
+
+def test_a_late_answer_does_not_free_the_look_that_replaced_it(env):
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen._busy, screen._look_id = True, 5                  # look 5 is in flight
+    from app.vision_bridge import Look
+    screen._looked(Look(None), engine.current_step().id, 4)  # look 4 (given up on earlier) answers late
+    assert screen._busy is True
+    screen._looked(Look(None), engine.current_step().id, 5)
+    assert screen._busy is False

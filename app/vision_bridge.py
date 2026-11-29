@@ -174,6 +174,8 @@ class VisionBridge:
         self.window_finder = window_finder or default_window_finder
         self._services: dict[str, Any] = {}
         self._failed: dict[str, str] = {}
+        self._failed_at: dict[str, float] = {}
+        self.retry_after_s = 30.0                     # a failed service is tried again after this long: a failure that was only a moment's trouble must not switch the highlight off for the whole run
         self._cache = GroundCache()
         self._entries: dict[str, dict] = {}
         self._rechecked: set[Any] = set()
@@ -190,12 +192,15 @@ class VisionBridge:
 
     def _service(self, app: str):
         if app in self._failed:
-            return None
+            if time.monotonic() - self._failed_at.get(app, 0.0) < self.retry_after_s:
+                return None
+            self._failed.pop(app, None)                  # time to try again
+            self._services.pop(app, None)
         if app not in self._services:
             try:
                 self._services[app] = self.factory(app)
             except Exception as e:                       # missing packages, not Windows, no display
-                self._failed[app] = explain(e)
+                self._failed[app], self._failed_at[app] = explain(e), time.monotonic()
                 return None
         return self._services[app]
 
@@ -203,6 +208,7 @@ class VisionBridge:
         """Forget a failure (after the learner installed the missing package, say) and everything located."""
         self._services.clear()
         self._failed.clear()
+        self._failed_at.clear()
         self._cache.forget()
         self._entries.clear()
         self._rechecked.clear()
@@ -238,7 +244,7 @@ class VisionBridge:
             entry = self._entries.setdefault(step.id, {k: observed[k] for k in ENTRY_KEYS if k in observed})
             state, observed = self._assess(step, svc, observed, ctx, props, attrs, wanted, entry)
         except ImportError as e:                         # the OCR packages are missing: this fails the first time the screen is read, not when the service is made
-            self._failed[app] = explain(e)
+            self._failed[app], self._failed_at[app] = explain(e), time.monotonic()
             return Look(target, window_rect=window, problem=self._failed[app], problem_state="unavailable")
         except Exception as e:                           # a vision failure must never break the session
             return Look(target, window_rect=window, problem=f"Screen guidance hit a problem ({type(e).__name__}); use Done when you have finished the step.", keys=step_state.keys_text(step))

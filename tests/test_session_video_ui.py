@@ -116,3 +116,28 @@ def test_when_the_probe_fails_a_card_says_why_and_the_browser_button_remains(win
     s.player.open_url = opened.append
     s.player.open_button.click()
     assert opened and "&t=" in opened[0]                                       # the card opens the video at the step now being read
+
+
+def test_when_the_player_cannot_run_the_card_opens_a_browser_page_that_follows_the_step(win):
+    import json
+    import urllib.request
+    tid = _tutorial(win, [(10, 20, ()), (75, 90, ()), (130, 140, ()), (200, 210, ())])
+    win.open_session(tid)
+    s = win.session
+    opened = []
+    s.open_url = opened.append
+    s.start_button.click()
+    s._player_probed("Qt WebEngine stops the program on this computer.")
+    assert "beside GuideWire" in s.player.open_button.text()
+    s.player.open_button.click()
+    assert len(opened) == 1 and opened[0].startswith("http://127.0.0.1:")
+
+    def state():
+        return json.loads(urllib.request.urlopen(opened[0] + "state", timeout=5).read())
+    assert state()["video"] == "abcdefghijk" and state()["seek"] == 10.0
+    s.done_button.click()
+    assert state()["seek"] == 75.0                                           # the page jumps to the new step's exact time
+    s._view(3)
+    assert state()["seek"] == 130.0                                          # and to a step the learner reads without moving
+    s.back_button.click()
+    assert s.companion is None                                               # leaving the session ends it

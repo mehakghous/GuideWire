@@ -16,3 +16,12 @@ Setup: open a tutorial made from a YouTube video (History, or turn a video link 
 9. Watch for 30 minutes while following the steps: no crash.
 
 Not done yet: highlighting the current step while the video plays on its own (the player's clock is not read), and trying the player on other computers (the audit's three-machine check).
+
+## When the embedded player cannot run (the video in your browser, kept at your step)
+
+On a computer where Qt WebEngine stops the program (the probe says so), the "The video" tile is a card instead of a player. Its button now opens the video in your normal browser on a page GuideWire controls.
+
+10. Press "Open the video beside GuideWire (it follows your step)". Your browser opens a tab titled "GuideWire video" at an address starting `http://127.0.0.1:` and the video is cued at the current step's time (press play yourself: browsers do not let a page start sound).
+11. Put the browser window beside Blender. Press Done in GuideWire: within a second the video jumps to the new step's time. Click another step in the list (without moving): the video jumps there. A step with no reliable time leaves it where it is.
+12. Leave the session (Back): the tab shows "The GuideWire session has ended. You can close this tab." and the address stops working a moment later.
+13. Copy the address into another computer's browser or change one character of the secret part: nothing loads (it answers only this computer, and only with the exact address).

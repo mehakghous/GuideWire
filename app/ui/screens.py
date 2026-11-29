@@ -815,6 +815,7 @@ class SessionScreen(QWidget):
         self.video_tile = Tile("The video")                      # the embedded player is put in here only after this computer has shown it can run one (see _attach_player)
         self.video_tile.setVisible(False)
         self.player = None
+        self.companion = None                                   # app.video_companion.VideoCompanion: the video in the browser, kept at the step (only when the embedded player cannot run)
         self._player_at = None
         grid.addWidget(self.video_tile, 6, 0, 1, 3)
         self._grid, self._steps_tile, self._narrow = grid, steps_tile, False
@@ -925,6 +926,9 @@ class SessionScreen(QWidget):
             self.player.set_video(None, None)                  # leaving the session must stop the video's sound
             self._player_at = None
             self.video_tile.setVisible(False)
+        if self.companion is not None:
+            self.companion.stop()                              # the page in the browser is told the session ended, then the local server stops
+            self.companion = None
 
     def close_guides(self) -> None:
         """The overlay and the instruction box must not outlive the window."""
@@ -934,6 +938,9 @@ class SessionScreen(QWidget):
         if self.panel is not None:
             self.panel.close()
             self.panel = None
+        if self.companion is not None:
+            self.companion.stop()
+            self.companion = None
 
     def stop_guidance(self) -> None:
         """Leave the screen clean (leaving the session, closing the app)."""
@@ -1126,8 +1133,24 @@ class SessionScreen(QWidget):
             return
         if not works:
             self.player.problem = problem if isinstance(problem, str) else "it could not be tried here."
+            self.player.open_button.setText("Open the video beside GuideWire (it follows your step)")
+            self.player.open_url = self._open_companion
         self.video_tile.body.addWidget(self.player)
         self._show_in_player()
+
+    def _open_companion(self, _url=None) -> None:
+        """Open the video in the browser on a page GuideWire controls, at the step being read; from then on the page jumps to each step's exact time."""
+        from ..video_companion import VideoCompanion
+        from .player import video_id_of
+        e = self.engine
+        vid = video_id_of(None if e is None else e.source_url)
+        if e is None or vid is None:
+            return
+        if self.companion is None:
+            self.companion = VideoCompanion()
+        r = trusted_range(self._video_step())
+        self.companion.set_video(vid, 0.0 if r is None else r[0])
+        self.open_url(self.companion.start())
 
     def _show_in_player(self) -> None:
         from .player import video_id_of
@@ -1146,6 +1169,11 @@ class SessionScreen(QWidget):
             return
         if not self.player.showing_video:
             self.player.url = self._video_url() or self.player.url             # the card's button opens the video at the step being read
+            r = trusted_range(self._video_step())
+            key = (self._video_step() and self._video_step().id, None if r is None else r[0])
+            if self.companion is not None and self.companion.running and r is not None and key != getattr(self, "_player_at", None):
+                self._player_at = key
+                self.companion.seek(r[0])                                      # the browser page jumps to this step's time
             return
         r = trusted_range(self._video_step())
         key = (self._video_step() and self._video_step().id, None if r is None else r[0])

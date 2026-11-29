@@ -539,6 +539,8 @@ def _make_bridge():
 
 
 def main() -> int:
+    from ..problems import configure_logging
+    configure_logging()
     from ..ask import default_model_factory
     from ..cloud import SupabaseCloud
     from ..discovery import default_fit_provider, find_tutorials

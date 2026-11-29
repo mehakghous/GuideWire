@@ -25,3 +25,18 @@ def test_the_detail_goes_to_the_log(caplog):
     with caplog.at_level(logging.WARNING, logger="guidewire.problems"):
         plain(ValueError("the detail"), "read the video")
     assert "ValueError" in caplog.text and "the detail" in caplog.text
+
+
+def test_vision_explanations_name_no_class_and_no_package_text():
+    from app import vision_bridge as vb
+    assert "NotImplementedError" not in vb.explain(NotImplementedError("x")) and "Done" in vb.explain(NotImplementedError("x"))
+    assert "cv2" not in vb.explain(ImportError("No module named 'cv2'")) and "requirements" in vb.explain(ImportError("No module named 'cv2'"))
+
+
+def test_a_factory_that_breaks_gives_a_plain_message_not_its_text():
+    from app.pipeline import video_steps
+
+    def broken():
+        raise KeyError("GEMINI_SECRET_FIELD")
+    out = video_steps("https://www.youtube.com/watch?v=34FBeC9mktE", "blender", provider_factory=broken, fetch_meta=lambda v: type("M", (), {"privacy_status": "public", "title": "t", "duration_s": 60})())
+    assert out.steps is None and "GEMINI_SECRET_FIELD" not in out.message and "KeyError" not in out.message

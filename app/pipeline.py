@@ -98,8 +98,10 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
         return _gateway_steps(gateway, url, vid, app, duration, title, say)
     try:
         provider = provider_factory()
-    except Exception as e:
+    except RuntimeError as e:                               # the factory's own message ("the AI model is not set up on this computer ...") is written for the person who sets it up
         return PipelineResult(None, str(e))
+    except Exception as e:
+        return PipelineResult(None, plain(e, "start the AI model"))
     if hasattr(provider, "video_seconds"):
         provider.video_seconds = duration
     say("The AI is watching the video. This takes about one to two minutes...")

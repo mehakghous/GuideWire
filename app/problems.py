@@ -3,6 +3,7 @@ The detail goes to the log (`guidewire.problems`), where whoever supports GuideW
 from __future__ import annotations
 
 import logging
+import os
 import socket
 
 log = logging.getLogger("guidewire.problems")
@@ -38,7 +39,9 @@ def kind(e: BaseException | None) -> str:
 def plain(e: BaseException | None, doing: str = "do that") -> str:
     """One sentence for the learner. `doing` finishes "Something went wrong while trying to ...": "search for tutorials", "read the video"."""
     if e is not None:
-        log.warning("failed while trying to %s: %s: %s", doing, type(e).__name__, str(e)[:300], exc_info=e if kind(e) == "other" else None)
+        log.warning("failed while trying to %s: %s: %s", doing, type(e).__name__, str(e)[:300])
+        if log.isEnabledFor(logging.DEBUG):                                  # the full traceback only when someone asks for it (set GUIDEWIRE_LOG=DEBUG)
+            log.debug("traceback for the failure above", exc_info=e)
     k = kind(e)
     if k == "quota":
         return QUOTA
@@ -47,3 +50,8 @@ def plain(e: BaseException | None, doing: str = "do that") -> str:
     if k == "service":
         return str(e)
     return f"Something went wrong while trying to {doing}. Try again in a moment."
+
+
+def configure_logging() -> None:
+    """Failures are logged as one line each; GUIDEWIRE_LOG=DEBUG adds the full tracebacks."""
+    logging.basicConfig(level=os.environ.get("GUIDEWIRE_LOG", "WARNING").upper(), format="%(levelname)s %(name)s: %(message)s")

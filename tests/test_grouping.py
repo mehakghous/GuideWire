@@ -89,4 +89,4 @@ def test_two_bad_answers_leave_the_list_ungrouped_with_a_warning_not_a_guess():
 
 def test_a_provider_failure_keeps_the_steps_and_says_so():
     out = group_steps(_sl(), ScriptedProvider([RuntimeError("down")]))
-    assert all(s.group_id is None for s in out.steps) and "grouping skipped: RuntimeError" in out.warnings[-1]
+    assert all(s.group_id is None for s in out.steps) and "grouping skipped" in out.warnings[-1] and "RuntimeError" not in out.warnings[-1]

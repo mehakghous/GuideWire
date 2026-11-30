@@ -162,7 +162,9 @@ def test_a_video_link_becomes_grouped_steps_and_opens_in_the_editor(win):
     win.review.list.setCurrentRow(0)
     assert "Part of: Create the leg joints" in win.review.detail.text()
     win.review.save_button.click()
-    assert len(win.db.list_tutorials(win.user.id)) == 1
+    saved = win.db.list_tutorials(win.user.id)
+    assert len(saved) == 1
+    assert saved[0]["source_url"] == "https://www.youtube.com/watch?v=AAAAAAAAAAA"                         # the link is kept: the session needs it to show the video
 
 
 def _good_provider_once():

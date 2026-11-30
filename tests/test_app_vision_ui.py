@@ -162,8 +162,9 @@ def test_a_look_that_finishes_after_the_learner_moved_on_is_ignored(env):
 
 
 def test_a_second_poll_while_one_is_running_is_skipped(env):
+    import time
     screen, _e, _svc, _o = env
-    screen._busy = True
+    screen._busy, screen._busy_since = True, time.monotonic()          # a look that has just started
     before = screen.watch_label.text()
     screen.poll()
     assert screen.watch_label.text() == before and not _svc.looks
@@ -512,7 +513,7 @@ def test_the_list_of_steps_sits_beside_the_tiles_on_a_wide_window_and_below_them
     screen.show()
     assert not screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[1] == 2
     screen.resize(700, 700)
-    assert screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[:2] == (5, 0)
+    assert screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[:2] == (6, 0)
     screen.resize(1200, 700)
     assert not screen._narrow
     screen.close()
@@ -635,3 +636,73 @@ def test_the_small_guide_writes_where_and_what_to_do_now_and_keeps_how_you_can_t
     p.set_content("GuideWire · step 2 of 5", "Switch to Edit Mode", [], "", route="Switch to Edit Mode", check=[])
     assert p.route.isHidden() and p.check_button.isHidden()                                     # nothing to say twice, nothing to check
     del qapp
+
+
+def test_minimizing_guidewire_does_not_pause_the_session_and_the_small_guide_stays(env):
+    """2026-11-28, learner report: the small guide vanished when GuideWire was minimized to open Blender, and never came back. The window system hides a minimized window before the main window has set the
+    "minimized" flag, so the hide was taken for leaving the session and the engine was paused (a paused engine is not watched, so the guide was hidden for good)."""
+    from PyQt6.QtGui import QHideEvent
+    from app.session_engine import ACTIVE
+    screen, engine, _svc, _o = env
+
+    class FromTheWindowSystem(QHideEvent):                  # what Qt sends to a window that was minimized: a spontaneous hide
+        def spontaneous(self) -> bool:
+            return True
+    screen.show()
+    screen.poll()
+    assert screen.panel is not None and not screen.panel.isHidden()
+    screen.hideEvent(FromTheWindowSystem())                  # arrives BEFORE set_window_minimized(True)
+    screen.set_window_minimized(True)
+    assert engine.state == ACTIVE and screen.watching
+    assert not screen.panel.isHidden()
+    screen.set_window_minimized(False)
+    assert engine.state == ACTIVE and screen.watching
+
+
+def test_leaving_the_session_page_still_pauses_it_where_it_is(env):
+    """The pause on leaving (the learner's progress is saved) is kept: the application itself hides the page, which is not a spontaneous hide."""
+    from PyQt6.QtGui import QHideEvent
+    from app.session_engine import PAUSED
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.hideEvent(QHideEvent())
+    assert engine.state == PAUSED and not screen.watching
+
+
+# ---- the highlight that never came back (2026-11-29)
+def test_a_window_that_was_hidden_and_shown_again_carries_on_watching(env):
+    """Hiding the page saves the place by pausing the session; showing the window again must resume it. Before, the watching stayed off and only starting the session again brought the highlight back."""
+    from PyQt6.QtGui import QHideEvent
+    from app.session_engine import ACTIVE, PAUSED
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.hideEvent(QHideEvent())                           # the application hides the page: paused, place saved
+    assert engine.state == PAUSED and not screen.watching
+    screen.hide()
+    screen.show()                                            # the window is shown again without a new load()
+    assert engine.state == ACTIVE and screen.watching
+
+
+def test_a_look_that_never_comes_back_does_not_stop_the_highlight_for_good(env, monkeypatch):
+    import app.ui.screens as screens
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.sync = True
+    screen._busy, screen._busy_since = True, 0.0             # a look that was started long ago and never answered
+    screen.poll()                                            # past the limit: given up on, a new look starts (and, in sync mode, completes)
+    assert screen._busy is False and screen._look_id == 1
+    screen._busy, screen._busy_since = True, screens.time.monotonic()
+    before = screen._look_id
+    screen.poll()                                            # a recent look is still waited for
+    assert screen._look_id == before
+
+
+def test_a_late_answer_does_not_free_the_look_that_replaced_it(env):
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen._busy, screen._look_id = True, 5                  # look 5 is in flight
+    from app.vision_bridge import Look
+    screen._looked(Look(None), engine.current_step().id, 4)  # look 4 (given up on earlier) answers late
+    assert screen._busy is True
+    screen._looked(Look(None), engine.current_step().id, 5)
+    assert screen._busy is False

@@ -1,50 +1,103 @@
-# Manual tests: Houdini highlights, Part A (Connect Houdini and the session path)
+# Manual tests: Houdini highlights (Parts A to D)
 
-Branch `ayesha/houdini-highlights-a`. Needs Houdini 22.0.466 (Apprentice is fine) and the GuideWire app on this computer. Plan: `docs/houdini_highlights_plan.md`.
+Plan: `docs/houdini_highlights_plan.md`. Branches: `ayesha/houdini-highlights-a`, `-b`, `-c` (each builds on the one before; D's script changes are on `-c`).
+Each test says **Do** (exact clicks and commands), **Expect** (what you should see) and **Why** (what it proves, so you know what a failure means). Write PASS or FAIL in the last column. A FAIL with a screenshot is more useful to me than a description.
 
-## What Part A does
-- **Connect Houdini** (a button on the session screen) writes one file, `Documents\houdini22.0\packages\guidewire.json`. Houdini reads it at startup and runs `vision/houdini_pkg/python3.13libs/pythonrc.py`, which starts GuideWire's read-only probe (127.0.0.1 only, random token). The probe writes `%LOCALAPPDATA%\GuideWire\probe.houdini.json`. Houdini's own settings are never edited. The same button reads **Disconnect Houdini** while the file is there and removes it.
-- Blender keeps `probe.json`; Houdini and Maya write `probe.<app>.json`, so Blender and Houdini can run together.
-- While Houdini is in front but the probe is not answering, the guide says why instead of the old "open it in front".
-- A box is drawn only with evidence. If the label of a parameter cannot be read, there is **no outline of the whole parameter pane**: words only. If another window (the Houdini Console, Start Here) lies over a node, there is no box on top of that window.
+## 0. Before you start (once)
 
-## Results already seen on the development computer (4 Dec 2026, Houdini 22.0.466, 1366x728, 100% scale)
-Run through the real vision service, with Houdini in front and nothing covering it. Capture: `runs/houdini_partA_live.png`.
-- The probe started by itself from the package file, with no typed commands. The first read can take ~15 s while Houdini loads.
-- Node `packfolder1`: box on the tile. Replace Method, Pack Output, Reload Names: a box on each row (about 14 px high, label to the pane's right edge). "Target Pattern" (not a label of Pack Folder): no box.
-- A parameter of a node that is not selected: no box, "Select the ... node first".
-- Tab in the network editor: the editor outlined, key named.
-- With Houdini's Console window over the network editor, the node's box is withheld (unit-tested; the earlier live run drew it over the Console, which is what this fixes).
-- **Not seen live:** the Start Here window being detected (it appeared once at the first start and not again). Unit-tested only.
+**What you need:** Windows, Houdini Apprentice 22.0.466, this repository with its `venv`.
 
-## Set-up for the tests
-1. Close Houdini. Start the app from the project folder (`venv\Scripts\python -m app`, or as you normally do).
-2. Make sure `Documents\houdini22.0\packages\guidewire.json` does **not** exist, and `%LOCALAPPDATA%\GuideWire\probe.houdini.json` does not exist.
-3. Have a Houdini tutorial in your list (any with `app = houdini`). For tests 5 to 8 have a scene with a Pack Folder node (`packfolder1`) in `/obj/geo1`, shown in the network editor, **and Houdini fully in front**.
-4. Start a session on the tutorial. Leave "Watch my screen" on.
+**0.1 Build the test scene** (a small Houdini file the tests rely on). In PowerShell:
+```powershell
+cd C:\dev\GuideWire
+& "C:\Program Files\Side Effects Software\Houdini 22.0.466\bin\hython.exe" scripts\make_houdini_test_scene.py
+```
+Expect: `saved C:\dev\GuideWire\local_data\houdini_test_scene.hip ['box1', 'packfolder1', 'skeleton1']`.
+Why: the steps below name `packfolder1`, `box1` and `skeleton1`. The scene is the same for everyone, so a failure is about GuideWire and not about your scene.
 
-## Tests
-| # | Do | Expect |
-|---|---|---|
-| 1 | Houdini closed. | The guide line says "Open Houdini in front so GuideWire can see it". No Connect button (the window is not there yet). |
-| 2 | Start Houdini (not connected yet). Bring it to the front. | Guide line: "GuideWire cannot see inside Houdini yet. Press Connect Houdini, then start Houdini." A **Connect Houdini** button shows. No box anywhere. |
-| 3 | Press **Connect Houdini**, answer **No** to the notice. | Nothing is written: `packages\guidewire.json` does not exist. The button stays. |
-| 4 | Press it again, answer **Yes**. | The line says "GuideWire is set to connect when Houdini starts. Start (or restart) Houdini." (or "Houdini is still starting" if a probe file exists). The file `Documents\houdini22.0\packages\guidewire.json` exists. The button now reads **Disconnect Houdini**. |
-| 5 | Close Houdini and start it again, typing nothing in it. Wait up to 30 seconds. | The connect line goes away and the step's normal hint shows. `probe.houdini.json` exists. Houdini's own preferences are as before (open `Documents\houdini22.0`: only the new `packages\guidewire.json` was added). |
-| 6 | Step "select the Pack Folder node" with the node on screen. | A box on that node's tile only. Select the node: the step completes. |
-| 7 | Step names a parameter of the selected node (for example Replace Method). Houdini in front. | A box on that row only. Zoom the Houdini UI or scroll so the row is out of the pane: no box, the guide says to scroll or open the folder; **never** an outline of the whole pane. |
-| 8 | Select a different node than the step names. | No box on a parameter; "Select the <node> node first". |
-| 9 | Step "press Tab in the network editor". | The network editor is outlined and the key is named in words. |
-| 10 | Drag another window (for example File Explorer) over the node's tile in Houdini, with the step still "select the node". | No box (words say another window covers it). Move the window away: the box returns within a second or two. |
-| 11 | Open Houdini's Console window over the network editor (Windows menu > Houdini Console) or let it open itself. | The same as 10 for nodes under it. |
-| 12 | Start Houdini fresh so the **Start Here** window shows (a new preferences folder, or "Show this window on startup" on). | While it is open: no box for node, parameter or Tab; the guide says "Close the Houdini Start Here window first". Close it: boxes work. If it does not show on your computer, write "not reproducible" and skip. |
-| 13 | Open Blender with its add-on and Houdini at the same time. | Both sessions highlight. Two files exist: `probe.json` and `probe.houdini.json`. Closing one does not break the other. |
-| 14 | If you have your own `pythonrc.py`, `123.py` or `456.py` in `Documents\houdini22.0` (`python3.13libs` or `scripts`), start Houdini. | Yours still run (GuideWire adds its own `pythonrc.py` beside them; it does not replace them). |
-| 15 | In the session press **Disconnect Houdini**, answer Yes. Restart Houdini. | `packages\guidewire.json` is gone; no `probe.houdini.json` after the restart; the session offers **Connect Houdini** again. |
-| 16 | While Houdini is busy (a heavy cook or a menu open), the guide may read nothing for a moment. | It says "Houdini is still starting" or keeps the last state; it never shows a wrong box. Houdini's Console does not fill with errors (a reader that gives up early is now ignored). |
+**0.2 Make the test account and tutorial:**
+```powershell
+venv\Scripts\python scripts\seed_houdini_highlights_test.py
+```
+Expect: `added: Houdini highlight test (4 steps)` and a login file `local_data\houdini_highlights_test_login.txt` (open it to read the email and password).
+Why: a separate database, so your own tutorials are untouched. The tutorial has 4 steps: (1) select `packfolder1`, (2) set Replace Method, (3) press Tab in the network editor, (4) create a Skeleton Blend node.
 
-## Known not done in Part A
-- Python 3.13 only (`python3.13libs`): another Houdini version needs its own folder.
-- The installed app (PyInstaller) path for `GUIDEWIRE_ROOT` is not handled yet.
-- The Start Here check is a window-title check, seen once and unit-tested; not repeated live.
-- Menus, shelf, the Tab menu's entries, other display scaling and a second monitor are Parts B and C.
+**0.3 Start the app with that database:**
+```powershell
+$env:GUIDEWIRE_DB = "C:\dev\GuideWire\local_data\houdini_highlights_test.sqlite"
+venv\Scripts\python -m app.ui.main_window
+```
+Log in with the email and password from the login file. In the list, click **Houdini highlight test (4 steps)**.
+
+**0.4 Make sure nothing is left from earlier:** close Houdini. Delete `Documents\houdini22.0\packages\guidewire.json` if it exists. Delete `%LOCALAPPDATA%\GuideWire\probe.houdini.json` if it exists.
+Why: test 3 needs the "not connected" state.
+
+**0.5 Screen layout (important).** GuideWire refuses to draw a box on a part of Houdini that another window lies over, and cannot read words under another window. So: keep Houdini **in front and fully visible**, and put GuideWire's window next to it or minimise it (the session has "Minimize GuideWire (the small guide stays on screen)"). Do not leave Chrome, Explorer or the Claude app over Houdini. This is a safety rule, not a bug; test 13 checks it.
+
+## Part A: Connect Houdini and the session path
+
+| # | Do | Expect | Why | Result |
+|---|---|---|---|---|
+| A1 | In the app press **Start session**, then **Start**. Houdini is closed. Leave "Watch my screen and highlight the next click" ticked. | The status line under "On your screen" says to open Houdini in front ("Open Houdini in front so GuideWire can see it"). No **Connect Houdini** button. | Before Houdini exists there is nothing to connect to, and the message must say that, not blame the connection. | |
+| A2 | Start Houdini (Windows Start menu > Houdini Apprentice). Click through its **Start Here** window if shown (close it). Bring Houdini to the front. | The status line changes to: "GuideWire cannot see inside Houdini yet. Press Connect Houdini, then start Houdini." and a **Connect Houdini** button appears. No box anywhere. | Houdini is open but its probe is not running: the guide must name that exact reason and offer the fix. | |
+| A3 | Press **Connect Houdini**. In the notice press **No**. | Nothing changes. Check in File Explorer: `Documents\houdini22.0\packages\guidewire.json` does **not** exist. | Nothing may be written to your Houdini preferences without a yes. | |
+| A4 | Press **Connect Houdini** again, press **Yes**. | Status line: "GuideWire is set to connect when Houdini starts. Start (or restart) Houdini." (or "Houdini is still starting" if a probe file exists). The file `Documents\houdini22.0\packages\guidewire.json` now exists (open it in Notepad: it names `C:/dev/GuideWire/vision/houdini_pkg`). The button now reads **Disconnect Houdini**. | The connect action wrote exactly one file, and the same button can undo it. | |
+| A5 | Close Houdini completely (File > Quit). Start it again from the Start menu and type nothing in it. Open `local_data\houdini_test_scene.hip` (File > Open). In the network editor (bottom right) double-click the **geo1** box. Click **packfolder1**. Wait up to 30 seconds. | The "cannot see inside" line and the Connect button go away. The file `%LOCALAPPDATA%\GuideWire\probe.houdini.json` exists. In Houdini's own folder `Documents\houdini22.0` only `packages\guidewire.json` was added by GuideWire. | Houdini started the probe by itself from the package file: no typed commands. The first read can take ~15 s while Houdini loads. | |
+| A6 | In the app, step 1 "Select the Pack Folder node" is active. Look at Houdini (in front). Click **packfolder1** if it is not selected. | A coloured box on the **packfolder1** tile in the network editor, and nothing else. When it is selected the step completes by itself ("Done" is not needed). | The node's rectangle comes from Houdini itself (exact), and the step completes only when Houdini reports the node selected. | |
+| A7 | Step 2 "Set Replace Method on Pack Folder" is active with **packfolder1** selected and the parameter pane showing **Pack Folder**. | A box on the **Replace Method** row of the parameter pane (the label to the right edge of the pane), not on the whole pane. | The row is found by reading the words in the parameter pane and matching them to Pack Folder's own list of labels. | |
+| A8 | Click empty space in the network editor so **no node** is selected (the parameter pane goes empty or shows /obj). | No box on Replace Method. The guide says to select the Pack Folder node first. | A parameter must never be boxed when its node is not the one shown. | |
+| A9 | Step 3 "Open the Tab menu" is active. | The network editor is outlined, with the words "Press Tab with the mouse over the network editor." | A pane is a declared place ("work here"), never a stand-in for a control that was not found. | |
+| A10 | Drag **File Explorer** (or any window) so it covers **packfolder1**'s tile. Select step 1 again (click it in the step list) if needed. | The box on the node disappears and the words say another window covers this part of Houdini. Move the window away: the box returns within a second or two. | GuideWire knows where the node is from Houdini, but a box over another window would point at the wrong thing. | |
+| A11 | Start Houdini fresh with a new empty preferences folder so **Start Here** shows (or, if you see it at a normal start, leave it open). | While it is open: no boxes; the guide says "Close the Houdini Start Here window first". Close it: boxes work. If Start Here never shows on your computer write "not reproducible". | Start Here covers the middle of Houdini at first starts. (Seen once as a window titled Start Here; the check is also unit-tested.) | |
+| A12 | Open **Blender** with the GuideWire add-on and Houdini at the same time, one session in each. | Both highlight. Two files exist in `%LOCALAPPDATA%\GuideWire`: `probe.json` and `probe.houdini.json`. | Each application has its own connection file, so one does not overwrite the other. | |
+| A13 | (Only if you have your own `pythonrc.py`, `123.py` or `456.py` in `Documents\houdini22.0\scripts` or `python3.13libs`.) Start Houdini. | Yours still run. | GuideWire adds its own `pythonrc.py` beside them and does not replace them. | |
+| A14 | In the session press **Disconnect Houdini**, press **Yes**. Close and restart Houdini. | `packages\guidewire.json` is gone. No `probe.houdini.json` after the restart. The guide offers **Connect Houdini** again. | Undo is complete and leaves Houdini as it was. | |
+
+## Part B: the Tab menu and parameter tabs
+
+Set-up: connect again (A4), restart Houdini, open the scene, double-click **geo1**, click empty space in the network editor.
+
+| # | Do | Expect | Why | Result |
+|---|---|---|---|---|
+| B1 | Step 4 "Create a Skeleton Blend node" is active. Hover the network editor (bottom right) and press **Tab**. Do not type anything yet. | A list of categories (Animation, Attribute, Character FX, ...) opens. No box on any category. The words ask you to find Skeleton Blend. | Categories are not the node the step means. A box on one would be a wrong box. | |
+| B2 | Type **Skeleton Blend** (the Tab menu searches as you type). A second list appears to the right ("Skeleton", "Skeleton Blend", "Skeleton Mirror", ...). | A box on the row that reads exactly **Skeleton Blend**: not on "Skeleton", not on "Skeleton Mirror", not on the text you typed. Words: "Click Skeleton Blend in the Tab menu (or press Enter)". | Whole rows are compared, so a longer name that contains the word is not mistaken for it. | |
+| B3 | Press **Escape** twice (closes the menu). Press **Tab**, click the category **Character FX**. | A submenu opens. If it lists the node, the box is on its row; if it does not, no box. | A submenu is a window of its own; the same rule applies to it. | |
+| B4 | Press Tab, type **Skeleton** only. | The box is on the row that reads exactly "Skeleton" in the results (the first row), and not on "Skeleton Blend". | Same rule in the other direction. | |
+| B5 | Press **Enter** to create the node. Step 4 completes (a Skeleton Blend node exists). | The box disappears and the step is marked done. | The step completes only when Houdini reports the node, not because the menu was opened. | |
+| B6 | (Needs a node whose parameters sit on tabs; many APEX nodes do. Create one, select it, and make sure the parameter pane shows its first tab. If you cannot find a node whose parameter is on a different tab than the one showing, write "not testable" and skip.) Use a step that sets a parameter that lives on another tab. | The guide says "Open the <tab name> tab (or section), then set <parameter>". No box on the pane or the tab. | The probe reports which tab holds a parameter; GuideWire cannot see which tab is open, so it says which, and draws nothing it cannot verify. | |
+
+Not built yet in Part B (so do not test): dragging a connection between two nodes (words only, the source node still gets its box), shelf buttons, main menus. In the recorded rigging tutorials these are rare (about 6% of actions are drags; menus and shelf almost none).
+
+## Part C: window and display conditions
+
+Set-up: connect, restart Houdini, open the scene, double-click **geo1**, select **packfolder1**, start session step 1 or 2 so a box shows.
+
+| # | Do | Expect | Why | Result |
+|---|---|---|---|---|
+| C1 | Un-maximise Houdini (the middle button at the top right), drag it to another part of the screen and drag its edges to make it smaller (about 800 x 640). | In each new position and size the box is still on the same node tile or parameter row, within about a second. | Boxes come from Houdini's reported positions plus the window position every time: nothing is remembered. | |
+| C2 | Maximise Houdini again. | Same. | | |
+| C3 | In the network editor scroll the mouse wheel to zoom in until **packfolder1** leaves the editor. | No box. The words say packfolder1 is not in the part of the network that is shown (create it or pan to it). Zoom out: the box returns. | A node off screen has nothing to point at: no box is better than a box in the wrong place. | |
+| C4 | Parameter pane: collapse or scroll it so **Replace Method** is out of sight. | No box on the pane. The guide says to scroll or open the folder. | Same rule. | |
+| C5 | **Display scaling 125%.** Windows Settings > System > Display > Scale: 125%. Sign out and in if Windows asks. Restart Houdini and GuideWire. Repeat A6, A7. | Boxes on the same targets (the tile, the row). If a box is off by more than a few pixels, take a screenshot. | The probe reports Houdini's logical pixels; GuideWire multiplies by the display scale. This is the test that the multiplication is right. | |
+| C6 | **Display scaling 150%.** Repeat C5 at 150%. | Same. | | |
+| C7 | **Second monitor.** Press Win+P > Extend. Drag Houdini onto the second monitor. Repeat A6, A7, B2. Then put the second monitor to the left of the first (Settings > Display > drag the screens) and repeat. | Boxes land on the right targets on either monitor, including when screen coordinates are negative (left of the main screen). | Window and monitor offsets are added to each rectangle. | |
+| C8 | Put Windows back to 100% and one screen when you finish. | | Leave the computer as you found it. | |
+
+Seen already on this computer (100%, one screen): the window moved and resized to 801 x 633 at x = 7: node box, parameter row box and the network-editor outline all landed correctly (`runs/houdini_partC_resized.png`). Scaling and a second monitor were **not** measured: they need your display settings.
+
+## Part D: the live suite and the decision to promote
+
+| # | Do | Expect | Why | Result |
+|---|---|---|---|---|
+| D1 | Houdini in front and fully uncovered, the scene open, **geo1** shown, **packfolder1** selected, the parameter pane showing Pack Folder. In PowerShell: `venv\Scripts\python scripts\houdini_live_check.py runs\houdini_live` | The last lines read `correct boxes 4, WRONG boxes 0, missed 0` (or higher "correct"). The script exits with 0. `runs\houdini_live\houdini_live.png` is saved. | The bar for promoting Houdini is **zero wrong boxes**: every box is compared with Houdini's own rectangles (nodes, panes) or with the words read in the parameter row. | |
+| D2 | Open `runs\houdini_live\houdini_live.png` and look at every coloured box (red nodes, orange panes, green parameter rows). | Each box sits on the thing its line in the output names. | A person confirms the comparison the script did. | |
+| D3 | With a window of another program over Houdini, run D1 again. | "capture not saved: a window of another program covers Houdini" and boxes withheld, `WRONG boxes 0`. | Failing safe: nothing wrong is drawn when the screen cannot be trusted. | |
+| D4 | Real session on the APEX FK demo tutorial (from **Add demo tutorials**) with the video of that tutorial playing next to it: follow the first 10 steps. For each step compare the box with what the video shows being clicked. | Boxes agree with the video, or there is no box and words. Write each step number where a box was wrong or missing. | The extraction text and the screen both matter: only the video shows what the author really did. | |
+| D5 | Repeat D4 on the APEX IK tutorial. | Same. | | |
+
+**Promotion rule:** `vision/apps.py` keeps Houdini as `validated=False` until A to D all pass on your computer. I have not changed it. (The Houdini path does not depend on that flag, but it is the honest label until D4 and D5 are done by hand.)
+
+## What I ran myself (so you know what is not new information)
+- Offline: all Houdini, bridge and vision tests pass; the full suite passed on the Part A code (1949 passed, 2 skipped) before Parts B and C were added.
+- Live on this computer's Houdini, through the real vision path: the probe starting by itself from the package file; boxes on `packfolder1` and the Replace Method, Pack Output and Reload Names rows; no box for a label the node does not have; the Tab menu entry (the red box on the "Skeleton Blend" row, `runs/houdini_tabmenu_boxed.png`); a moved and resized window.
+- **Not run live:** display scaling, a second monitor, zooming the network out of view, tab-name guidance on a real node with tabs, D4 and D5. Part D's clean full run could not be done in my session because my own tool's window lay over Houdini; the script fails safe in that case, as D3 expects.

@@ -142,3 +142,14 @@ Measure and fix with the probe's rectangles as ground truth: 125% and 150% scali
 - OCR on menus and shelves is the least precise part; if not confident, Part B ships the Tab menu, node and parameter work and leaves menus as words.
 - Package loading was confirmed live (4 Dec): the probe starts with no typed commands; the first read can take ~15 s while Houdini loads.
 - Extraction side (finer steps for Houdini) is separate; when tested: three runs on all three apps, no per-video tuning.
+
+## 9. Status (5 Dec 2026)
+
+| Part | Branch | Done | Not done |
+|---|---|---|---|
+| A | `ayesha/houdini-highlights-a` (3 commits) | Connect/Disconnect Houdini (package file, `python3.13libs/pythonrc.py`), one probe file per application, honest not-connected/starting states, no box over a covering window or the Start Here window, no whole-pane stand-in. Live on Houdini 22.0.466. | Python versions other than 3.13; installed-app root path; Start Here seen once, not repeated. |
+| B | `ayesha/houdini-highlights-b` (2 commits) | Tab menu: its own window is read (no longer masked) and the row that reads exactly the node is boxed (live). The probe reports each parameter's folder; a parameter on another tab says which tab, no box. | Drag-to-connect pairs (needs two targets in the guide; ~6% of recorded actions), shelf buttons and main menus (almost absent from the recorded rigging tutorials: re-measure before building). |
+| C | `ayesha/houdini-highlights-c` | Live: window moved and resized, boxes stayed correct. Unit: frame scale, probe scale. | 125%/150% scaling, second monitor, network zoomed out of view, parameter pane scrolled: need the learner's display settings; steps are in `docs/manual_tests_houdini_highlights.md`. |
+| D | on `-c` | `scripts/houdini_live_check.py` now judges each box against an independent source (probe tile, probe pane, words in the row), counts WRONG boxes and exits non-zero on any; `scripts/make_houdini_test_scene.py`, `scripts/seed_houdini_highlights_test.py`. | A clean full live run (my own tool's window lay over Houdini; the script correctly withheld boxes: 0 wrong); the two by-hand video sessions (D4, D5); `validated=True` stays False until those pass. |
+
+Measured data behind the Part B order (3,767 recorded Houdini actions): set a parameter 1299, select a node 812, press a key 540, click 393, Tab menu about 250, drag 236.

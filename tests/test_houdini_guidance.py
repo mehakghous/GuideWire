@@ -204,3 +204,13 @@ def test_a_parameter_on_another_tab_says_which_tab_and_draws_nothing():
     snap = dict(SNAP, parm=dict(SNAP["parm"], folders={"Reload Names": ["Settings", "Advanced"]}))
     r = gate(g.ground_target(ctx(snap, []), TargetRef(kind="parm", label="Reload Names", prop="Reload Names", id="packfolder", panel="Pack Folder")))
     assert not r.ok and r.result.rect is None and "Open the Settings > Advanced tab" in r.result.note
+
+
+# ---- display conditions (Part C): the words are read on a frame that is not the screen's size; the box must still be in SCREEN pixels
+def test_a_parameter_row_is_in_screen_pixels_when_the_frame_is_smaller():
+    for k in (0.5, 1.0, 0.75):                                                           # frame scale (a downscaled capture)
+        words = [Word(w.text, Rect(round(w.rect.x * k), round(w.rect.y * k), max(1, round(w.rect.w * k)), max(1, round(w.rect.h * k))), w.line) for w in WORDS]
+        geo = CaptureGeometry(Rect(0, 0, 1366, 728), round(1366 * k), round(728 * k))
+        c = g.GroundContext(None, None, geo, None, words, houdini=SNAP)
+        r = gate(g.ground_target(c, PARM))
+        assert r.ok and abs(r.result.rect.x - 992) <= 3 and abs(r.result.rect.y - 230) <= 4, (k, r.result.rect)           # the row of "Replace Method" at (992, 232) on the 1366x728 screen

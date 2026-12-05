@@ -24,7 +24,7 @@ def video_id_of(url: str | None) -> str | None:
 
 
 def page_html(video_id: str, start: float = 0.0) -> str:
-    """The small page that holds YouTube's IFrame player and two functions the window calls: gwSeek(seconds) and gwToggle()."""
+    """The small page that holds YouTube's IFrame player and functions the window calls: gwSeek(seconds), gwTime() and gwToggle()."""
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>html,body,#p{{margin:0;width:100%;height:100%;background:#1b1512;overflow:hidden}}</style></head>
 <body><div id="p"></div><script>
 var player = null, pending = {max(start, 0.0)};
@@ -34,6 +34,7 @@ function onYouTubeIframeAPIReady() {{
     events: {{onReady: function () {{ if (pending > 0) {{ player.seekTo(pending, true); }} }}}}}});
 }}
 function gwSeek(s) {{ if (player && player.seekTo) {{ player.seekTo(s, true); player.playVideo(); }} else {{ pending = s; }} }}
+function gwTime() {{ return (player && player.getCurrentTime) ? player.getCurrentTime() : null; }}
 function gwToggle() {{ if (!player || !player.getPlayerState) return; if (player.getPlayerState() == 1) {{ player.pauseVideo(); }} else {{ player.playVideo(); }} }}
 </script></body></html>"""
 
@@ -175,6 +176,13 @@ class VideoPlayer(QWidget):
             return
         self.paused = False
         self.view.page().runJavaScript(f"gwSeek({max(float(seconds), 0.0)})")
+
+    def current_time(self, callback) -> None:
+        """Ask the playing video where it is: callback(seconds), or callback(None) when no embedded video is playing."""
+        if not self.showing_video:
+            callback(None)
+            return
+        self.view.page().runJavaScript("gwTime()", lambda v: callback(float(v) if isinstance(v, (int, float)) else None))
 
     def toggle_pause(self) -> bool:
         """Pause or play; returns True when it is now paused."""

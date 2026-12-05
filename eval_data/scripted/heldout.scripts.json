@@ -1,0 +1,110 @@
+{
+ "script01": [
+  "object.join",
+  "select.elements",
+  "history.redo",
+  "transform.rotate",
+  "history.undo",
+  "mode.enter_edit",
+  "mesh.separate"
+ ],
+ "script02": [
+  "history.redo",
+  "select.elements",
+  "object.join",
+  "select.elements",
+  "transform.move",
+  "history.undo",
+  "select.elements"
+ ],
+ "script03": [
+  "transform.rotate",
+  "history.undo",
+  "mode.enter_object",
+  "transform.move",
+  "select.elements",
+  "select.object",
+  "mode.enter_object"
+ ],
+ "script04": [
+  "history.undo",
+  "history.redo",
+  "transform.rotate",
+  "select.elements",
+  "history.undo",
+  "transform.rotate",
+  "select.elements"
+ ],
+ "script05": [
+  "mesh.separate",
+  "transform.scale",
+  "select.elements",
+  "mode.enter_object",
+  "transform.scale",
+  "history.undo",
+  "transform.move"
+ ],
+ "script06": [
+  "select.elements",
+  "mode.enter_object",
+  "mesh.separate",
+  "object.join",
+  "mesh.separate",
+  "transform.rotate",
+  "mesh.separate"
+ ],
+ "script07": [
+  "transform.move",
+  "transform.scale",
+  "select.elements",
+  "transform.scale",
+  "mode.enter_object",
+  "transform.scale",
+  "mesh.separate"
+ ],
+ "script08": [
+  "transform.scale",
+  "mode.enter_edit",
+  "history.undo",
+  "select.elements",
+  "history.redo",
+  "mode.enter_object",
+  "transform.rotate"
+ ],
+ "script09": [
+  "mode.enter_edit",
+  "transform.rotate",
+  "mode.enter_edit",
+  "transform.move",
+  "object.join",
+  "select.object",
+  "mode.enter_edit"
+ ],
+ "script10": [
+  "transform.scale",
+  "select.object",
+  "transform.move",
+  "mode.enter_object",
+  "select.object",
+  "transform.scale",
+  "mesh.separate"
+ ],
+ "script11": [
+  "transform.rotate",
+  "mesh.separate",
+  "object.join",
+  "history.undo",
+  "select.object",
+  "history.undo",
+  "history.redo"
+ ],
+ "script12": [
+  "transform.move",
+  "select.object",
+  "history.redo",
+  "mesh.separate",
+  "mode.enter_edit",
+  "mode.enter_object",
+  "mode.enter_edit"
+ ]
+}

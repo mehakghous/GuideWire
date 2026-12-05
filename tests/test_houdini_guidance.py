@@ -198,3 +198,9 @@ def test_no_tab_menu_row_means_no_box_and_the_search_field_is_not_an_entry():
     assert not r.ok
     none = gate(g.ground_target(ctx(NO_SKELETON, [w for w in TAB_WORDS if w.rect.x < 1100]), ref))
     assert not none.ok
+
+
+def test_a_parameter_on_another_tab_says_which_tab_and_draws_nothing():
+    snap = dict(SNAP, parm=dict(SNAP["parm"], folders={"Reload Names": ["Settings", "Advanced"]}))
+    r = gate(g.ground_target(ctx(snap, []), TargetRef(kind="parm", label="Reload Names", prop="Reload Names", id="packfolder", panel="Pack Folder")))
+    assert not r.ok and r.result.rect is None and "Open the Settings > Advanced tab" in r.result.note

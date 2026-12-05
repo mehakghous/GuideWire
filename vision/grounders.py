@@ -723,5 +723,6 @@ def ground_houdini_parm(ctx: GroundContext, ref: TargetRef) -> Grounded:
                         f"Set {exact} here.", label=exact, complete=True)
     if len(hits) > 1:
         return Grounded("parm", AMBIGUOUS, None, 0.5, (f"'{exact}' was read {len(hits)} times in the pane",), f"Find {exact} in the parameter pane.", label=exact, ambiguous=True)
-    return Grounded("parm", NOT_OPEN, None, 0.6, (f"{exact} is a parameter of {parm.get('label')} but its label was not read in the pane",),
-                    f"{exact} is in the parameter pane: scroll it or open the folder that holds it.", label=exact)
+    folder = (parm.get("folders") or {}).get(exact)
+    where = f"Open the {' > '.join(folder)} tab (or section), then set {exact}." if folder else f"{exact} is in the parameter pane: scroll it or open the folder that holds it."
+    return Grounded("parm", NOT_OPEN, None, 0.6, (f"{exact} is a parameter of {parm.get('label')} but its label was not read in the pane",), where, label=exact)

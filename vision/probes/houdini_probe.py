@@ -95,6 +95,28 @@ def parm_labels(group) -> list[str]:
     return out
 
 
+def parm_folders(group) -> dict[str, list[str]]:
+    """For each parameter inside a folder (a tab or a collapsible section): the folder labels around it, outermost first. A parameter pane shows only one tab at a time, so a step that names a parameter on
+    another tab needs to say which tab to open."""
+    out: dict[str, list[str]] = {}
+
+    def walk(entries, path):
+        for e in entries:
+            try:
+                label = (e.label() or "").strip()
+            except Exception:
+                label = ""
+            if hasattr(e, "parmTemplates"):
+                try:
+                    walk(e.parmTemplates(), path + ([label] if label else []))
+                except Exception:
+                    pass
+            elif label and path and label not in out:
+                out[label] = path
+    walk(group.entries(), [])
+    return out
+
+
 def _type_name(tab) -> str:
     return str(tab.type()).rsplit(".", 1)[-1]
 
@@ -165,7 +187,7 @@ def ui_snapshot(hou, qt_rects: dict | None = None, dpr: float | None = None) -> 
                 if qt_rects.get("Parm"):
                     pane["rect"] = scaled(qt_rects["Parm"])
                 if node is not None and "parm" not in out:
-                    out["parm"] = {"node": node.path(), "type": node.type().name(), "label": node.type().description(), "labels": parm_labels(node.parmTemplateGroup()),
+                    out["parm"] = {"node": node.path(), "type": node.type().name(), "label": node.type().description(), "labels": parm_labels(node.parmTemplateGroup()), "folders": parm_folders(node.parmTemplateGroup()),
                                    **({"rect": pane["rect"]} if "rect" in pane else {})}
             elif kind == "SceneViewer":
                 if qt_rects.get("SceneViewer"):

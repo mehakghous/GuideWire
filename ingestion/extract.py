@@ -842,7 +842,8 @@ def extract_from_video_part(
 
     a, b = int(start_s), int(end_s)
     prompt = video_prompt(prompt_version, float(b - a), title_hint) + (
-        f"\nThis video is a clip, seconds {a} to {b} of a longer tutorial. Give every timestamp as MM:SS counted from the START OF THIS CLIP. "
+        f"
+This video is a clip, seconds {a} to {b} of a longer tutorial. Give every timestamp as MM:SS counted from the START OF THIS CLIP. "
         "Steps before or after the clip are not your concern; do not repeat an operation only because it is half visible at the very start or end of the clip.")
     sl = _run(provider, prompt=prompt, video_url=f"{canonical_url(video_id)}#t={a},{b}", source_type="youtube", app=app, video_id=video_id,
               video_duration_s=duration_s, prompt_version=prompt_version, on_attempt=on_attempt)

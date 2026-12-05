@@ -311,3 +311,27 @@ def test_the_video_can_be_shown_and_its_start_and_end_set_from_where_it_is_playi
     assert (s.part_from.text(), s.part_to.text()) == ("12:34", "1:02:05")
     s.back_button.click()
     assert not s.preview_box.isVisibleTo(s) and not s.player.showing_video
+
+
+def test_a_video_longer_than_the_limit_shows_the_player_to_pick_a_part_and_the_boxes_are_checked(win, monkeypatch):
+    import app.ui.player as player_module
+    from PyQt6.QtWidgets import QWidget
+
+    class Fake(QWidget):
+        def __init__(self, web=True):
+            super().__init__()
+            self.showing_video, self.problem = True, None
+
+        def set_video(self, vid, url, start=0.0):
+            pass
+    monkeypatch.setattr(player_module, "VideoPlayer", Fake)
+    s = win.new_tutorial
+    s.text.setPlainText("https://www.youtube.com/watch?v=AAAAAAAAAAA")
+    s.video_runner = lambda url, app, status, **part: video_steps(url, app, provider_factory=_good_provider_once(), fetch_meta=_meta(duration=48 * 60), on_status=status, **part)
+    s.create_button.click()
+    assert s.preview_box.isVisibleTo(s) and "48 minutes long" in s.preview_hint.text()
+    s.part_from.setText("10:00")
+    s.part_to.setText("40:00")
+    assert "too long" in s.part_summary.text() and s.part_summary.objectName() == "error"
+    s.part_to.setText("30:00")
+    assert "20.0 minutes" in s.part_summary.text() and s.part_summary.objectName() == "hint"

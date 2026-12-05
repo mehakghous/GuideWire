@@ -8,13 +8,13 @@ import html
 import time
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QScrollArea, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QGridLayout, QScrollArea, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from .. import key_alternatives
 from ..ask import StepPosition
 from ..accounts import AccountError, AccountNotice, Accounts, User
 from ..db import Database
-from ..pipeline import _YOUTUBE, APPS, request_steps
+from ..pipeline import _YOUTUBE, APPS, MAX_VIDEO_S, parse_clock, request_steps
 from ..prerequisites import check as unmet_prerequisites
 from ..prerequisites import prerequisites
 from ..session_engine import ACTIVE, FINISHED, NOT_STARTED, PAUSED, EngineError, SessionEngine
@@ -1735,17 +1735,31 @@ class NewTutorialScreen(QWidget):
         self.preview_button.clicked.connect(self.show_preview)
         self.start_button = QPushButton("Set start here")
         self.end_button = QPushButton("Set end here")
+        for btn in (self.start_button, self.end_button):
+            btn.setObjectName("teal")
         self.start_button.clicked.connect(lambda: self._set_time(self.part_from))
         self.end_button.clicked.connect(lambda: self._set_time(self.part_to))
-        self.preview_box = QWidget()
-        self.preview_layout = QVBoxLayout(self.preview_box)
-        self.preview_layout.setContentsMargins(0, 0, 0, 0)
-        row = QHBoxLayout()
-        row.addWidget(self.start_button)
-        row.addWidget(self.end_button)
-        row.addStretch()
-        self.preview_layout.addLayout(row)
+        self.preview_box = Tile("Pick the part of the video", variant="soft", shadow=False)       # no shadow: a tile that holds a web view must not have a graphics effect
+        self.preview_hint = QLabel(f"GuideWire reads up to {MAX_VIDEO_S // 60} minutes of a video at a time. Play the video, pause where the part starts and press Set start here; do the same for the end.")
+        self.preview_hint.setObjectName("tileHint")
+        self.preview_hint.setWordWrap(True)
+        self.part_summary = QLabel("")
+        self.part_summary.setWordWrap(True)
+        self.player_slot = QVBoxLayout()
+        times = QGridLayout()
+        for r, (label, box, btn) in enumerate((("From", self.part_from, self.start_button), ("To", self.part_to, self.end_button))):
+            times.addWidget(QLabel(label), r, 0)
+            box.setMinimumWidth(130)
+            times.addWidget(box, r, 1)
+            times.addWidget(btn, r, 2)
+        times.setColumnStretch(3, 1)
+        self.preview_box.body.addWidget(self.preview_hint)
+        self.preview_box.body.addLayout(self.player_slot)
+        self.preview_box.body.addLayout(times)
+        self.preview_box.body.addWidget(self.part_summary)
         self.preview_box.setVisible(False)
+        self.part_from.textChanged.connect(self._part_changed)
+        self.part_to.textChanged.connect(self._part_changed)
         self.text = QPlainTextEdit()
         self.text.setPlaceholderText("One instruction per line, e.g.\nPress Tab to enter Edit Mode\nSelect the cube\n\nor paste a timed transcript, or a YouTube link to a rigging tutorial")
         self.video_runner = None      # set by the main window: (url, app, on_status, start_s=, end_s=) -> PipelineResult; None = no AI model on this computer
@@ -1770,8 +1784,6 @@ class NewTutorialScreen(QWidget):
         form.setSpacing(10)
         form.addRow("Title", self.title)
         form.addRow("Application", self.app)
-        form.addRow("Video part: from", self.part_from)
-        form.addRow("Video part: to", self.part_to)
         details.body.addLayout(form)
         details.body.addStretch()
         tips = Tile("What you can paste", variant="mint")
@@ -1782,7 +1794,6 @@ class NewTutorialScreen(QWidget):
         tips.body.addStretch()
         paste = Tile("The tutorial")
         paste.body.addWidget(self.text, 1)
-        paste.body.addWidget(self.preview_box)
         paste.body.addWidget(self.message)
         paste.body.addWidget(self.notes)
         actions = QHBoxLayout()
@@ -1792,13 +1803,20 @@ class NewTutorialScreen(QWidget):
         paste.body.addLayout(actions)
         grid.addWidget(details, 1, 0)
         grid.addWidget(tips, 1, 1)
-        grid.addWidget(paste, 2, 0, 1, 2)
+        grid.addWidget(paste, 2, 0)
+        grid.addWidget(self.preview_box, 1, 1, 2, 1)             # the video takes the place of the tips (same cells), so nothing runs off the bottom of the window
+        self._tips, self._grid = tips, grid
         grid.setRowStretch(2, 1)
         grid.setColumnStretch(0, 3)
         grid.setColumnStretch(1, 2)
 
+    def _show_preview_box(self, on: bool) -> None:
+        self.preview_box.setVisible(on)
+        self._tips.setVisible(not on)
+        self._grid.setColumnStretch(1, 3 if on else 2)
+
     def _stop_preview(self) -> None:
-        self.preview_box.setVisible(False)
+        self._show_preview_box(False)
         if self.player is not None:
             self.player.set_video(None, None)                 # leaving the screen must stop the video's sound
 
@@ -1825,17 +1843,41 @@ class NewTutorialScreen(QWidget):
         try:
             if self.player is None:
                 self.player = VideoPlayer(web=problem is None)
-                self.preview_layout.insertWidget(0, self.player)
+                self.player_slot.addWidget(self.player)
             self.player.problem = problem if isinstance(problem, str) else None
             self.player.set_video(vid, self._preview_url)
         except Exception as e:
             self.message.setText(f"The video player could not be started ({type(e).__name__}): type the start and end times instead.")
             return
-        self.preview_box.setVisible(True)
+        self._show_preview_box(True)
+        self.part_from.setFocus()
         self.start_button.setEnabled(self.player.showing_video)
         self.end_button.setEnabled(self.player.showing_video)
-        self.message.setText("Play the video, pause where the part starts and press Set start here; do the same for the end." if self.player.showing_video
-                             else "The video cannot be played inside GuideWire here: watch it in the browser and type the start and end times.")
+        if not self.player.showing_video:
+            self.preview_hint.setText("The video cannot be played inside GuideWire on this computer: watch it in the browser and type the start and end times in the boxes below.")
+        self.message.setText("")
+        self._part_changed()
+
+    def _part_changed(self) -> None:
+        """Say what the From and To boxes add up to, in the words the Create button will act on (the same rules as the pipeline)."""
+        try:
+            a, b = parse_clock(self.part_from.text()), parse_clock(self.part_to.text())
+        except ValueError as e:
+            self.part_summary.setObjectName("error")
+            self.part_summary.setText(str(e))
+        else:
+            if a is None and b is None:
+                self.part_summary.setObjectName("hint")
+                self.part_summary.setText("No part chosen: the whole video is read.")
+            else:
+                a = a or 0.0
+                n = None if b is None else b - a
+                bad = n is not None and (n < 30 or n > MAX_VIDEO_S)
+                self.part_summary.setObjectName("error" if bad else "hint")
+                self.part_summary.setText("Choose an end for the part." if n is None else
+                                          f"Part: {int(a) // 60}:{int(a) % 60:02d} to {int(b) // 60}:{int(b) % 60:02d} ({n / 60:.1f} minutes)" + (" - too short, at least 30 seconds." if n < 30 else f" - too long, at most {MAX_VIDEO_S // 60} minutes." if n > MAX_VIDEO_S else "."))
+        self.part_summary.style().unpolish(self.part_summary)
+        self.part_summary.style().polish(self.part_summary)
 
     def _set_time(self, box: QLineEdit) -> None:
         def put(seconds) -> None:
@@ -1874,8 +1916,7 @@ class NewTutorialScreen(QWidget):
             self.notes.setText("")
             runner = self.video_runner
             try:
-                from ..pipeline import parse_clock
-                part = {k: v for k, v in (("start_s", parse_clock(self.part_from.text())), ("end_s", parse_clock(self.part_to.text()))) if v is not None}
+                part ={k: v for k, v in (("start_s", parse_clock(self.part_from.text())), ("end_s", parse_clock(self.part_to.text()))) if v is not None}
             except ValueError as e:
                 self.create_button.setEnabled(True)
                 self.message.setText(str(e))
@@ -1892,6 +1933,10 @@ class NewTutorialScreen(QWidget):
         self.message.setText(result.message)
         self.notes.setText("\n".join(f"Note: {n}" for n in result.notes))
         if result.steps is None:
+            if getattr(result, "needs_part", False):                       # a video longer than the limit: show it, so the part to read can be picked in it
+                self.preview_hint.setText(f"This video is {(result.video_s or 0) / 60:.0f} minutes long and GuideWire reads up to {MAX_VIDEO_S // 60} minutes at a time. "
+                                          "Play it, pause where the part starts and press Set start here; do the same for the end, then press Create steps again.")
+                self.show_preview()
             return
         title = self.title.text().strip() or result.steps.title or "Untitled tutorial"
         self.created.emit(StepEditor(result.steps, title=title, source_url=getattr(self, "_link", None)))

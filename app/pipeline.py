@@ -28,6 +28,8 @@ class PipelineResult:
     route: str = ""
     api_calls: int = 0
     network_calls: int = 0
+    needs_part: bool = False                             # the video is longer than one reading: the screen shows it so a part can be picked
+    video_s: float | None = None
 
 
 MAX_VIDEO_S = 25 * 60                                   # a longer video is refused: it would cost more and take too long for the app to wait
@@ -102,7 +104,7 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
         if b - a > MAX_VIDEO_S:
             return PipelineResult(None, f"That part is {(b - a) / 60:.0f} minutes long. GuideWire reads up to {MAX_VIDEO_S // 60} minutes at a time: make From and To closer together.")
     elif duration and duration > MAX_VIDEO_S:
-        return PipelineResult(None, f"That video is {duration / 60:.0f} minutes long and GuideWire reads up to {MAX_VIDEO_S // 60} minutes at a time. Fill in From and To (for example 10:00 to 30:00) to read one part of it.")
+        return PipelineResult(None, f"That video is {duration / 60:.0f} minutes long and GuideWire reads up to {MAX_VIDEO_S // 60} minutes at a time. Fill in From and To (for example 10:00 to 30:00) to read one part of it.", needs_part=True, video_s=float(duration))
     try:
         provider = provider_factory()
     except Exception as e:

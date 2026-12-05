@@ -15,8 +15,10 @@ from typing import Any
 PROTOCOL_VERSION = 1
 
 
-def _info_path() -> str:
-    return os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "GuideWire", "probe.json")
+def _info_path(app: str | None = None) -> str:
+    """Blender's add-on writes probe.json; the Maya and Houdini probes write probe.<app>.json so that two applications open together are both read."""
+    name = f"probe.{app}.json" if app in ("maya", "houdini") else "probe.json"
+    return os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "GuideWire", name)
 
 
 def _process_state(pid: int) -> tuple[bool | None, str]:
@@ -35,7 +37,7 @@ def probe_info(app: str | None = None, info_path: str | None = None) -> dict[str
     """The connection file the add-on wrote, or None when it is missing, for another application, or stale: probe.json outlives a Blender that crashed, and a reused process id must not be taken for it.
     The process named in it must still be running and, when its program name can be read, be the application's own."""
     try:
-        with open(info_path or _info_path(), encoding="utf-8") as f:
+        with open(info_path or _info_path(app), encoding="utf-8") as f:
             info = json.load(f)
     except (OSError, ValueError):
         return None

@@ -282,3 +282,32 @@ def test_a_long_video_can_be_read_one_part_at_a_time():
     assert r.steps is None and "at least 30 seconds" in r.message
     r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long, start_s=600, end_s=1200)
     assert r.steps is not None and any("10:00 to 20:00" in n for n in r.notes)
+
+
+def test_the_video_can_be_shown_and_its_start_and_end_set_from_where_it_is_playing(win, monkeypatch):
+    import app.ui.player as player_module
+    from PyQt6.QtWidgets import QWidget
+
+    class Fake(QWidget):
+        def __init__(self, web=True):
+            super().__init__()
+            self.now, self.showing_video, self.problem = 754.0, True, None
+
+        def set_video(self, vid, url, start=0.0):
+            self.showing_video = vid is not None
+
+        def current_time(self, cb):
+            cb(self.now if self.showing_video else None)
+    monkeypatch.setattr(player_module, "VideoPlayer", Fake)
+    s = win.new_tutorial
+    s.show_preview()
+    assert "Paste a YouTube link" in s.message.text() and not s.preview_box.isVisibleTo(s)
+    s.text.setPlainText("https://www.youtube.com/watch?v=AAAAAAAAAAA")
+    s.show_preview()
+    assert s.preview_box.isVisibleTo(s) and s.start_button.isEnabled()
+    s.start_button.click()
+    s.player.now = 3725.0
+    s.end_button.click()
+    assert (s.part_from.text(), s.part_to.text()) == ("12:34", "1:02:05")
+    s.back_button.click()
+    assert not s.preview_box.isVisibleTo(s) and not s.player.showing_video

@@ -1730,6 +1730,22 @@ class NewTutorialScreen(QWidget):
         self.part_from, self.part_to = QLineEdit(), QLineEdit()
         for box, hint in ((self.part_from, "start, e.g. 10:00"), (self.part_to, "end, e.g. 30:00")):
             box.setPlaceholderText(hint)
+        self.player = None            # the preview of the pasted video, made when it is first asked for
+        self.preview_button = QPushButton("Show the video to pick the part")
+        self.preview_button.clicked.connect(self.show_preview)
+        self.start_button = QPushButton("Set start here")
+        self.end_button = QPushButton("Set end here")
+        self.start_button.clicked.connect(lambda: self._set_time(self.part_from))
+        self.end_button.clicked.connect(lambda: self._set_time(self.part_to))
+        self.preview_box = QWidget()
+        self.preview_layout = QVBoxLayout(self.preview_box)
+        self.preview_layout.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        row.addWidget(self.start_button)
+        row.addWidget(self.end_button)
+        row.addStretch()
+        self.preview_layout.addLayout(row)
+        self.preview_box.setVisible(False)
         self.text = QPlainTextEdit()
         self.text.setPlaceholderText("One instruction per line, e.g.\nPress Tab to enter Edit Mode\nSelect the cube\n\nor paste a timed transcript, or a YouTube link to a rigging tutorial")
         self.video_runner = None      # set by the main window: (url, app, on_status, start_s=, end_s=) -> PipelineResult; None = no AI model on this computer
@@ -1742,6 +1758,7 @@ class NewTutorialScreen(QWidget):
         self.create_button = QPushButton("Create steps")
         self.back_button = QPushButton("Back")
         self.create_button.clicked.connect(self.create)
+        self.back_button.clicked.connect(self._stop_preview)
         self.back_button.clicked.connect(self.back.emit)
         self.message.setObjectName("hint")
         self.notes.setObjectName("hint")
@@ -1765,9 +1782,11 @@ class NewTutorialScreen(QWidget):
         tips.body.addStretch()
         paste = Tile("The tutorial")
         paste.body.addWidget(self.text, 1)
+        paste.body.addWidget(self.preview_box)
         paste.body.addWidget(self.message)
         paste.body.addWidget(self.notes)
         actions = QHBoxLayout()
+        actions.addWidget(self.preview_button)
         actions.addStretch()
         actions.addWidget(self.create_button)
         paste.body.addLayout(actions)
@@ -1777,6 +1796,56 @@ class NewTutorialScreen(QWidget):
         grid.setRowStretch(2, 1)
         grid.setColumnStretch(0, 3)
         grid.setColumnStretch(1, 2)
+
+    def _stop_preview(self) -> None:
+        self.preview_box.setVisible(False)
+        if self.player is not None:
+            self.player.set_video(None, None)                 # leaving the screen must stop the video's sound
+
+    def show_preview(self) -> None:
+        """Show the pasted video here, so its start and end can be picked by playing it. Whether the embedded player can run on this computer is found out first (Qt WebEngine has closed the program on
+        some computers); when it cannot, the same box says so and the times are typed."""
+        link = _YOUTUBE.search(self.text.toPlainText())
+        if not link:
+            self.message.setText("Paste a YouTube link first, then press this button.")
+            return
+        self._preview_url = link.group(0)
+        if self.player is not None:
+            self._preview_ready(None)
+            return
+        self.message.setText("Checking whether the video player works on this computer...")
+        from .player import web_engine_problem
+        run_call(self, lambda _s: web_engine_problem(), self._preview_ready, sync=self.sync)
+
+    def _preview_ready(self, problem) -> None:
+        from .player import VideoPlayer, video_id_of
+        if isinstance(problem, Exception):
+            problem = f"{type(problem).__name__}"
+        vid = video_id_of(self._preview_url)
+        try:
+            if self.player is None:
+                self.player = VideoPlayer(web=problem is None)
+                self.preview_layout.insertWidget(0, self.player)
+            self.player.problem = problem if isinstance(problem, str) else None
+            self.player.set_video(vid, self._preview_url)
+        except Exception as e:
+            self.message.setText(f"The video player could not be started ({type(e).__name__}): type the start and end times instead.")
+            return
+        self.preview_box.setVisible(True)
+        self.start_button.setEnabled(self.player.showing_video)
+        self.end_button.setEnabled(self.player.showing_video)
+        self.message.setText("Play the video, pause where the part starts and press Set start here; do the same for the end." if self.player.showing_video
+                             else "The video cannot be played inside GuideWire here: watch it in the browser and type the start and end times.")
+
+    def _set_time(self, box: QLineEdit) -> None:
+        def put(seconds) -> None:
+            if seconds is None:
+                self.message.setText("The video is not playing yet: start it, then try again.")
+                return
+            t = int(seconds)
+            box.setText(f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}" if t >= 3600 else f"{t // 60}:{t % 60:02d}")
+        if self.player is not None:
+            self.player.current_time(put)
 
     def prefill(self, text: str, app: str | None = None) -> None:
         self.text.setPlainText(text)
@@ -1788,6 +1857,7 @@ class NewTutorialScreen(QWidget):
         self.text.clear()
         self.part_from.clear()
         self.part_to.clear()
+        self._stop_preview()
         self.message.setText("")
         self.notes.setText("")
 

@@ -39,3 +39,16 @@ def test_rigging_apps_use_feature_ids_and_the_route_returns_them():
     assert len(ids) > 100 and ids == sorted(ids) and describe("maya", ids[0])
     text, dur = layout(["Let's create an IK handle on the leg.", "Okay."])
     assert all(isinstance(o, str) and o.split("-")[0].isalpha() for o, _ in produced(text, dur, "maya"))
+
+
+def test_author_phrases_name_real_features_and_route_without_stealing_sourced_ones():
+    import json
+    from pathlib import Path
+    from ingestion.features import load_catalog
+    from ingestion.terms import _author_phrases, suggest_feature
+    data = json.loads((Path(__file__).resolve().parents[1] / "knowledge" / "feature_phrases.json").read_text(encoding="utf-8"))
+    assert data["tier"] == "author" and all(load_catalog().get(f) for f in data["features"])
+    assert set(_author_phrases()) == set(data["features"]) and all(_author_phrases().values())
+    assert suggest_feature("do the reverse foot setup on the leg", "maya") == "IKFK-08"
+    assert suggest_feature("apply an euler filter", "maya") is None          # two features share this phrase: no guess
+    assert suggest_feature("pick the second one", "maya") is None

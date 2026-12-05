@@ -1,0 +1,110 @@
+{
+ "script01": [
+  "EXPT-03",
+  "TEST-05",
+  "MOCP-03",
+  "SKEL-06",
+  "AUTO-05",
+  "SKIN-08",
+  "EXPT-08"
+ ],
+ "script02": [
+  "FACE-02",
+  "IKFK-08",
+  "SKIN-04",
+  "EXPT-08",
+  "LOCO-02",
+  "SECM-04",
+  "CLNP-01"
+ ],
+ "script03": [
+  "GAME-05",
+  "EXPT-03",
+  "CURV-03",
+  "CLNP-05",
+  "SECM-05",
+  "TEST-04",
+  "MOCP-05"
+ ],
+ "script04": [
+  "EXPT-03",
+  "SKEL-07",
+  "LOCO-01",
+  "GAME-01",
+  "PREP-02",
+  "PREP-07",
+  "EXPT-07"
+ ],
+ "script05": [
+  "BSHP-04",
+  "SECM-02",
+  "SKEL-06",
+  "LAYR-02",
+  "EXPT-08",
+  "CNST-06",
+  "LOCO-02"
+ ],
+ "script06": [
+  "IKFK-03",
+  "PATH-03",
+  "ORNT-04",
+  "FACE-04",
+  "PREP-07",
+  "CLNP-02",
+  "PREP-02"
+ ],
+ "script07": [
+  "PREP-06",
+  "ANIM-02",
+  "SKEL-05",
+  "FACE-01",
+  "TEST-03",
+  "CNST-02",
+  "LOCO-06"
+ ],
+ "script08": [
+  "ANIM-06",
+  "ORNT-01",
+  "MOCP-04",
+  "ANIM-03",
+  "IKFK-02",
+  "XAPP-06",
+  "CURV-01"
+ ],
+ "script09": [
+  "AUTO-01",
+  "SECM-02",
+  "CURV-08",
+  "IKFK-06",
+  "BSHP-04",
+  "CTRL-09",
+  "PREP-02"
+ ],
+ "script10": [
+  "MOCP-04",
+  "SKIN-01",
+  "CURV-04",
+  "SKIN-07",
+  "SKIN-10",
+  "LAYR-04",
+  "CURV-08"
+ ],
+ "script11": [
+  "TEST-02",
+  "ANIM-02",
+  "CLNP-04",
+  "BSHP-04",
+  "AUTO-01",
+  "LOCO-06",
+  "TEST-03"
+ ],
+ "script12": [
+  "SECM-05",
+  "CTRL-01",
+  "SKEL-04",
+  "CTRL-06",
+  "CURV-07",
+  "EXPT-05",
+  "XAPP-02"
+ ]
+}

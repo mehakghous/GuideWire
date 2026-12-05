@@ -1,0 +1,110 @@
+{
+ "script01": [
+  "Now let's clean up our retargeting artifacts by fixing any joint offsets and locking down the feet properly.",
+  "Enable bendy and segmented limbs here to get smooth twist distribution and nice soft deformations when flexing.",
+  "Turn on onion skinning in the viewport so we can clearly see the surrounding poses while posing.",
+  "Keep in mind any licensing or distribution constraints if you plan to share or publish your asset across different Houdini editions.",
+  "Let's run a keyframe reduction to simplify the animation curves while preserving the overall motion.",
+  "Before we publish this rig, let's run through our validation checklist to make sure there are no broken links or missing parameters.",
+  "Finally, add point, orient, and scale constraints so this control partially inherits specific transform channels from its target."
+ ],
+ "script02": [
+  "First, let's establish a live mocap stream so we can preview incoming performance data directly on our rig in real time.",
+  "Next, go ahead and sculpt those corrective target shapes, using the mirror tool to quickly symmetrise your adjustments across both sides.",
+  "To clean up pinched areas without tedious weight painting, let's drop down a Delta Mush deformer to smooth out the skinning.",
+  "Now we'll package up this whole setup into a digital asset so it can be easily shared and reused across different scenes.",
+  "Let's set up event and notification hooks to automatically detect scene changes and keep our scripts in sync.",
+  "Before wrapping up, run through our final animation QA checklist to verify the frame range, check for unkeyed channels, and confirm proper node naming.",
+  "Finally, let's trigger a ragdoll physics-assisted pose to give the character a believable physical reaction to the impact."
+ ],
+ "script03": [
+  "Let's start by organizing our scene hierarchy, separating our rig root, mesh group, and control objects into clean, consistently named display layers.",
+  "Next, set up your combination and in-between blendshapes to smoothly handle how different target shapes interact.",
+  "Keep an eye on your game skeleton budget here, ensuring joint counts and max skin influences stay within engine limits.",
+  "Now, apply a parent constraint so the child object tracks the driver's full transform seamlessly.",
+  "We'll export the animation data and validate the interchange to ensure everything transfers cleanly between software.",
+  "Build a low-resolution proxy mesh for your animation rig so animators can work fluidly without loading heavy high-poly geometry.",
+  "Finally, configure pose-driven corrective shapes to clean up deformation issues around tricky joints like elbows and shoulders."
+ ],
+ "script04": [
+  "First, let's map out Houdini's specific rigging terminology so it aligns with standard industry concepts you might already know.",
+  "Now we'll bind our FK controls directly to the skeleton joints so the control transforms drive them.",
+  "Next, let's set up an eye look-at target and wire the eyelids to follow along smoothly as the eye rotates.",
+  "To clean up deformation artifacts on extreme bends like elbows and shoulders, we'll build pose-driven corrective shapes.",
+  "Turn on onion skinning in the viewport display settings so you can easily view ghosted overlays of your surrounding poses.",
+  "Keep in mind any licensing or distribution constraints if you plan to share these assets across different Houdini editions.",
+  "Finally, we'll assemble the facial joint rig, connecting controls to drive the jaw, eyes, and tongue transforms."
+ ],
+ "script05": [
+  "First, let's extend our interface by building custom tools and UI panels tailored for this workflow.",
+  "Next, run a rig compatibility check so we can catch any features that won't transfer over cleanly.",
+  "Now we'll clean up the channel parameters\u2014locking, hiding, and setting limits to keep the rig safe from breaking.",
+  "Let's inspect the inverse kinematics and resolve common issues like joint flipping, popping, or bad pole vectors.",
+  "Take a moment to clean up the scene hierarchy by grouping the rig root, meshes, and controls with clear display layers.",
+  "We can also set up a custom picker panel so animators can easily select and manipulate control objects.",
+  "Finally, let me show you how to trace through the rig logic network to locate and debug any faulty wire connections."
+ ],
+ "script06": [
+  "First, let's create custom curve controls with standard sizes and distinct colors so animators have clear, easy-to-use handles.",
+  "Next, we'll set up a transition between these clips to get a smooth, seamless blend from one action to the next.",
+  "Now we need to normalize our axes, units, and rotation orders to keep coordinates completely consistent across the rig.",
+  "Let me show you how to use time-warping to retime this animation without having to manually adjust any keyframes.",
+  "Here, we'll configure a weighted multi-target constraint to blend influence across several driver objects simultaneously.",
+  "Now go ahead and export just the skeleton animation data, keeping it separate from the character mesh.",
+  "Finally, orient the joints so their local aim and up axes point uniformly down the bone for reliable, predictable rotation behavior."
+ ],
+ "script07": [
+  "First, let's set up point, orient, and scale constraints to enable partial transform inheritance on our rig.",
+  "Next, we'll map the skeleton bone names across different software so the hierarchy transfers cleanly.",
+  "Now, hook up the control channel directly to the blendshape weights so your rig controls drive the target shapes automatically.",
+  "Let's take a quick look at terminology mapping to translate these app-specific parameters into standard rigging terms.",
+  "To fix volume loss around tricky joints like elbows or shoulders, we'll configure pose-driven corrective shapes.",
+  "Let's perform a round-trip validation by exporting the rig and re-importing it back in to compare the setup.",
+  "Finally, you can add or remove joint influences and re-bind the skin without wiping out your existing skin weights."
+ ],
+ "script08": [
+  "Let's profile the rig performance to check our playback speed and identify any evaluation bottlenecks.",
+  "Next, we'll layer on some secondary motion using spring dynamics to add natural overlap and follow-through.",
+  "Now we need to characterize the skeleton by defining the exact bone-to-bone correspondence between our rigs.",
+  "Let's construct the hand and finger skeleton, keeping consistent joint counts across each digit and offsetting the thumb properly.",
+  "Be sure to follow a clear naming convention for every joint, using side prefixes so downstream nodes can parse them reliably.",
+  "We can edit this motion capture data non-destructively by applying performance tweaks across different animation layers.",
+  "Finally, let's set up additive and override animation layers to refine specific poses on top of the base motion."
+ ],
+ "script09": [
+  "Make sure your skeleton hierarchy and bone naming match your target game engine's standards right from the start.",
+  "Next, use a time warp to tweak the animation timing non-destructively, saving you from having to re-key everything.",
+  "We'll want to separate the control rig from the deformation joints so we only export the actual deforming skeleton.",
+  "Let's run an automated QA check across the clip to automatically highlight any foot sliding or joint pops.",
+  "Now add an additive animation layer on top of your base track to make non-destructive tweaks.",
+  "Pose the character through a full range-of-motion test to catch any bad skin weighting around extreme joints.",
+  "Finally, transfer those capture weights over to your high-res or retopologized mesh to reuse all your hard work."
+ ],
+ "script10": [
+  "To prevent any unwanted foot sliding, let's set up foot locking controls to plant the feet firmly on the ground.",
+  "Next, use the Skeleton tool to build a connected joint chain, ensuring proper parenting and alignment along the leg.",
+  "Now we'll configure a reverse-foot rig, placing pivot controls at the heel, ball, and toe for smooth foot rolling.",
+  "Let's run a key reduction pass to remove excess keyframes while retaining the overall motion curve.",
+  "To make the rig animator-friendly, generate custom curve control shapes with uniform sizes and distinct display colors.",
+  "Be sure to export and save your skin weights to disk so you can safely reload them if you rebuild the rig.",
+  "Finally, clean up your node tree by organizing the rig root, mesh, and controls into clear groups with consistent naming."
+ ],
+ "script11": [
+  "Let's adjust the keyframe interpolation and tangent types here to refine the easing on this control.",
+  "Now we'll configure foot locks to ensure the feet remain planted firmly on the ground without sliding.",
+  "Next, enable bendy and segmented limbs so we get smooth twist distribution and soft deformations.",
+  "With the left side fully painted, let's mirror those skin weights over to the right side of the rig.",
+  "Time to organize our scene hierarchy, grouping the rig root, mesh, and controls into clear display layers.",
+  "We can run a batch automation script now to process these repetitive operations automatically.",
+  "Finally, apply an Euler filter across the rotation channels to fix any gimbal flips."
+ ],
+ "script12": [
+  "First, let's run a rig compatibility check to spot any custom features that won't transfer cleanly.",
+  "Next, perform the skeleton characterisation by mapping out the bone-to-bone correspondence between the two rigs.",
+  "We'll set up foot locking and planting now so we don't get any annoying foot sliding during animation playback.",
+  "Now import your external motion capture file and apply the animation directly to the prepped skeleton.",
+  "If you need to tweak the skeleton post-binding, add or remove influences here and re-bind without stripping your weight painting.",
+  "Make sure to clean up your joint hierarchy by naming every bone using a consistent, side-prefixed naming convention.",
+  "Finally, set up your combination and in-between blendshapes to fix any awkward shape collisions when targets overlap."
+ ]
+}

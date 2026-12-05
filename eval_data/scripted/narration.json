@@ -1,0 +1,110 @@
+{
+ "script01": [
+  "Let's start by pressing R to rotate our selection slightly.",
+  "Next, click on this object to select it.",
+  "Hit S on your keyboard to scale the mesh up a bit.",
+  "Now press P and choose Selection to separate this geometry into its own distinct object.",
+  "Tab into Edit Mode so we can work directly with the vertices.",
+  "Once you're done, hit Tab again to go back into Object Mode.",
+  "Finally, press Shift Ctrl Z to redo that last operation."
+ ],
+ "script02": [
+  "First, let's switch back to Object Mode by pressing Tab.",
+  "Now, give the selection a slight rotation to angle it properly.",
+  "Press Ctrl J to join these selected objects into one.",
+  "Tab back into Edit Mode so we can tweak the geometry.",
+  "Let's redo that last action using Shift Ctrl Z.",
+  "Go ahead and select the vertices, edges, or faces you want to edit.",
+  "Finally, jump into Edit Mode once more to finalize things."
+ ],
+ "script03": [
+  "Switch back into Object Mode using the Tab key.",
+  "Scale this up a bit to get the dimensions right.",
+  "Jump back over to Object Mode now.",
+  "Go ahead and select the mesh elements you want to adjust.",
+  "Head back into Object Mode once again.",
+  "Press Control Shift Z to redo that last action.",
+  "Now let's scale the selection to adjust its size."
+ ],
+ "script04": [
+  "Press Tab to jump into Edit Mode.",
+  "Next, select both shapes and press Ctrl J to join them into a single mesh.",
+  "Switch back over to Object Mode by pressing Tab again.",
+  "Go ahead and select the vertices, edges, or faces you want to work with.",
+  "Press P and choose Selection to separate the highlighted geometry into its own distinct object.",
+  "Now let's combine these objects together again using Ctrl J.",
+  "Finally, hit Tab to head back into Edit Mode."
+ ],
+ "script05": [
+  "First, select your objects and hit Control J to join them into a single mesh.",
+  "Now, press S and drag your mouse to scale the selection up slightly.",
+  "Tab into Edit Mode so we can start tweaking the geometry.",
+  "Go ahead and select these specific mesh elements on the surface.",
+  "Let's hop back into Edit Mode to make a few more adjustments.",
+  "Press Shift Control Z to redo the previous action you just reversed.",
+  "Finally, click to select the main object in your viewport."
+ ],
+ "script06": [
+  "First, let's grab our selection and move it slightly over to the side.",
+  "Next, press S to scale it up just a bit.",
+  "Now click to select this object right here.",
+  "Let's redo that last action using Shift Control Z.",
+  "Tab back into Object Mode so we can work with the whole mesh.",
+  "Select both parts and press Control J to join them into a single object.",
+  "Finally, grab the combined object and shift it into position."
+ ],
+ "script07": [
+  "Let's hit Shift Control Z to redo that last action.",
+  "Now press P and choose Selection to separate the highlighted geometry into its own object.",
+  "Click directly on the original object to select it.",
+  "Press Tab to head back into Object Mode.",
+  "With both objects selected, press Control J to join them into one.",
+  "Let's switch to Edit Mode and hit P once more to separate this geometry into a new object.",
+  "Now grab your selection tool and highlight the vertices, edges, or faces you want to edit next."
+ ],
+ "script08": [
+  "Let's rotate the selection a bit to get it into the right orientation.",
+  "Now, hit Tab to switch back into Object Mode.",
+  "Let's redo that last action using Shift Ctrl Z.",
+  "Head back out into Object Mode once again.",
+  "Select both objects and press Ctrl J to join them into a single mesh.",
+  "Tab back into Edit Mode so we can work on the geometry.",
+  "Finally, select these pieces and join them together."
+ ],
+ "script09": [
+  "First, let's select the mesh elements you want to work with, whether that's vertices, edges, or faces.",
+  "Actually, let me just undo that action real quick.",
+  "Now, press P to separate the selected geometry into its own independent object.",
+  "Let's redo that step to bring our separated object back.",
+  "Next, hit S on your keyboard to scale the selection up a bit.",
+  "Go ahead and press R to rotate the selected parts into place.",
+  "Finally, let's undo that rotation to return to the previous state."
+ ],
+ "script10": [
+  "First, let's press Ctrl J to join all the selected objects into a single mesh.",
+  "Actually, let's hit Ctrl Z to undo that last action.",
+  "Now press R and rotate the selection slightly so it aligns with our view.",
+  "Grab the selection with G and move it over to the side.",
+  "Tab into Edit mode and select these top vertices.",
+  "Let's switch back to Object mode and click on this target object to select it.",
+  "Now jump into Edit mode once again and grab these front edges."
+ ],
+ "script11": [
+  "Let's tab back out into Object Mode to see our changes in context.",
+  "Select both meshes and hit Control J to join them into a single object.",
+  "Press G to grab the selection and move it over to the side.",
+  "Actually, let's redo that move operation by pressing Control Shift Z.",
+  "On second thought, let's undo that last step with Control Z.",
+  "Now hit R and rotate the object slightly to get a better angle.",
+  "Let's hit Control Z to undo that rotation and bring it back."
+ ],
+ "script12": [
+  "Let's translate our selection over a bit using the G key.",
+  "With both meshes highlighted, press Control J to join them into a single object.",
+  "Now hit Tab to switch out of Edit Mode and back into Object Mode.",
+  "Let's redo that last action by pressing Shift Control Z.",
+  "Press S to scale the selection down slightly.",
+  "Click on this mesh to select it.",
+  "Finally, press R to rotate the selection into place."
+ ]
+}

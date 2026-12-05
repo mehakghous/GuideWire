@@ -595,6 +595,45 @@ def _same_node_label(a: str, b: str) -> bool:
     return bool(a and b) and _hkey(a).removeprefix("apex") == _hkey(b).removeprefix("apex")
 
 
+def _houdini_blocker(ctx: GroundContext, rect: Rect | None = None) -> str | None:
+    """Why nothing may be pointed at on Houdini's screen right now, or None: the Start Here window is open (words only), or, for a probe rectangle, another window lies over it (the probe knows where the
+    node is, but the capture does not show it, and a box over another window points at the wrong thing)."""
+    if (ctx.houdini or {}).get("start_here"):                 # the welcome window is an ordinary window titled "Start Here" (seen on 4 Dec 2026); the service reports it
+        return "Close the Houdini Start Here window first: it covers the screen."
+    if rect is not None:
+        for c in (ctx.houdini or {}).get("covered_by", []):
+            o = Rect(*c)
+            if rect.x < o.x + o.w and o.x < rect.x + rect.w and rect.y < o.y + o.h and o.y < rect.y + rect.h:
+                return "Another window covers this part of Houdini: move or close it."
+    return None
+
+
+def _tab_menu_entries(ctx: GroundContext, label: str) -> list[Rect]:
+    """The rows of Houdini's Tab menu that read exactly `label`, in screen pixels. The menu is a small window of Houdini's own (the service reports its rectangle); the first one (leftmost) holds the search
+    field and the categories, the next ones the results or a category's nodes (measured 5 Dec 2026: typing "Skeleton" listed "Skeleton", "Skeleton Blend", "Skeleton Mirror" ... in a second window). Whole
+    rows are compared, so "Skeleton Blend" is not "Skeleton", and the text typed in the search field is not an entry."""
+    popups = sorted(((tuple(p) for p in (ctx.houdini or {}).get("popups", []))), key=lambda p: p[0])[1:]
+    out: list[Rect] = []
+    for x, y, w, h in popups:
+        frame = ctx.screen_to_frame(Rect(x, y, w, h))
+        if frame is None:
+            continue
+        inside = [wd for wd in ctx.words if frame.x <= wd.rect.x + wd.rect.w / 2 <= frame.x + frame.w and frame.y <= wd.rect.y + wd.rect.h / 2 <= frame.y + frame.h]
+        rows: list[list] = []
+        for wd in sorted(inside, key=lambda wd: wd.rect.y):
+            if rows and abs(rows[-1][0].rect.y - wd.rect.y) <= 4:
+                rows[-1].append(wd)
+            else:
+                rows.append([wd])
+        for row in rows:
+            row.sort(key=lambda wd: wd.rect.x)
+            if _hkey(" ".join(wd.text for wd in row)) == _hkey(label):
+                top = min(wd.rect.y for wd in row)
+                bottom = max(wd.rect.y + wd.rect.h for wd in row)
+                out.append(ctx.frame_to_screen(Rect(frame.x + 3, top - 4, frame.w - 6, bottom - top + 8)))
+    return out
+
+
 def _houdini_nodes(ctx: GroundContext, ref: TargetRef) -> list[dict]:
     """The visible nodes the target means: by instance name when the step names one, else by type (label or type name)."""
     nodes = ((ctx.houdini or {}).get("network") or {}).get("nodes") or []
@@ -616,14 +655,25 @@ def ground_houdini_node(ctx: GroundContext, ref: TargetRef) -> Grounded:
     path = hou["network"].get("path", "")
     if len(hits) == 1:
         n = hits[0]
+        why = _houdini_blocker(ctx, _hrect(n["rect"]))
+        if why:
+            return Grounded("node", HIDDEN, None, 1.0, (why,), f"{why} Then {n['name']} ({n.get('label') or ref.label}) is the node to use.", label=n["name"])
         return Grounded("node", VISIBLE, _hrect(n["rect"]), 0.95, ("the Houdini probe reports the node's tile", f"the node {n['name']} is in {path}"),
                         f"This is {n['name']} ({n.get('label') or ref.label}).", label=n["name"], complete=True)
     if len(hits) > 1:
         return Grounded("node", AMBIGUOUS, None, 0.5, (f"{len(hits)} nodes of this type are in view",), f"There are {len(hits)} {ref.label} nodes here: pick the one the step means.",
                         ambiguous=True, label=ref.label)
+    entries = _tab_menu_entries(ctx, ref.label)
+    if len(entries) == 1:                                               # the Tab menu is open and lists the node the step creates: that row
+        return Grounded("node", VISIBLE, entries[0], 0.9, ("Houdini's Tab menu window is open", f"its row reads exactly '{ref.label}'"), f"Click {ref.label} in the Tab menu (or press Enter).",
+                        label=ref.label, complete=True)
+    if len(entries) > 1:
+        return Grounded("node", AMBIGUOUS, None, 0.5, (f"{len(entries)} rows of the Tab menu read '{ref.label}'",), f"Pick {ref.label} in the Tab menu.", ambiguous=True, label=ref.label)
     net_rect = hou["network"].get("rect")
+    if hou.get("popups"):                                                   # a Houdini menu is open: say what to do in it, not that the node is missing from the network
+        return Grounded("node", NOT_FOUND, None, 0.5, ("a Houdini menu is open but no row of it reads exactly this node",), f"In the Tab menu, type {ref.label} and click it in the list.", label=ref.label)
     return Grounded("node", NOT_FOUND, _hrect(net_rect) if net_rect else None, 0.6, (f"no {ref.label} node is in view in {path}",),
-                    f"{ref.label} is not in the part of {path} that is shown: create it, or pan the network editor to it.", label=ref.label)
+                    f"{ref.label} is not in the part of {path} that is shown. If it exists, pan the network editor to it; if not, press Tab with the mouse over the network editor, type {ref.label} and pick it from the list.", label=ref.label)
 
 
 def ground_houdini_pane(ctx: GroundContext, ref: TargetRef) -> Grounded:
@@ -633,6 +683,9 @@ def ground_houdini_pane(ctx: GroundContext, ref: TargetRef) -> Grounded:
     where = HOUDINI_PANE_WORDS.get(ref.id or "", ref.label)
     rect = next((p.get("rect") for p in hou.get("panes", []) if p.get("type") == ref.id and p.get("rect")), None)
     note = f"Press {keys} with the mouse over {where}." if keys else f"Work in {where}."
+    why = _houdini_blocker(ctx)
+    if why:
+        return Grounded("pane", HIDDEN, None, 1.0, (why,), f"{why} {note}", label=ref.label)
     if rect is None:
         return Grounded("pane", WORDS, None, 1.0, (f"the Houdini probe reports no {ref.id} pane on screen",), note, label=ref.label)
     return Grounded("pane", HIDDEN, _hrect(rect), 0.9, ("the Houdini probe reports the pane's rectangle",), note, label=ref.label)
@@ -644,6 +697,9 @@ def ground_houdini_parm(ctx: GroundContext, ref: TargetRef) -> Grounded:
     hou = ctx.houdini or {}
     parm = hou.get("parm")
     label = ref.prop or ref.label
+    why = _houdini_blocker(ctx)
+    if why:
+        return Grounded("parm", HIDDEN, None, 1.0, (why,), f"{why} {label} is in the parameter pane.", label=label)
     if not parm:
         return Grounded("parm", UNKNOWN, None, 0.0, ("the Houdini probe reports no parameter pane",), f"Find {label} in the parameter pane.", label=label)
     node_label = ref.panel or ""
@@ -669,5 +725,6 @@ def ground_houdini_parm(ctx: GroundContext, ref: TargetRef) -> Grounded:
                         f"Set {exact} here.", label=exact, complete=True)
     if len(hits) > 1:
         return Grounded("parm", AMBIGUOUS, None, 0.5, (f"'{exact}' was read {len(hits)} times in the pane",), f"Find {exact} in the parameter pane.", label=exact, ambiguous=True)
-    return Grounded("parm", NOT_OPEN, pane_r, 0.6, (f"{exact} is a parameter of {parm.get('label')} but its label was not read in the pane",),
-                    f"{exact} is in the parameter pane: scroll it or open the folder that holds it.", label=exact)
+    folder = (parm.get("folders") or {}).get(exact)
+    where = f"Open the {' > '.join(folder)} tab (or section), then set {exact}." if folder else f"{exact} is in the parameter pane: scroll it or open the folder that holds it."
+    return Grounded("parm", NOT_OPEN, None, 0.6, (f"{exact} is a parameter of {parm.get('label')} but its label was not read in the pane",), where, label=exact)

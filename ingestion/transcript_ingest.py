@@ -144,16 +144,16 @@ def group_units(cues: list[Cue], max_words: int = 26, max_gap_s: float = 1.5) ->
 # must contain an action cue. Adding or tightening a pattern is the way to improve this path; each one is tested.
 TRANSCRIPT_PATTERNS: dict[str, re.Pattern] = {k: re.compile(v) for k, v in {
     "mode.toggle": r"\btoggle between (?:edit|object)\b|\bpress (?:a )?tab\b[^.]{0,30}\btoggle\b",
-    "mode.enter_edit": r"\b(?:enter|entering|go(?:es|ing)?|switch(?:ing)?|toggl\w+|access|change)\b(?:\s+\w+){0,5}?\s+(?:into |to )?edit mode\b|\baccess it by\b",
-    "mode.enter_object": r"\b(?:toggl\w+|go(?:es|ing)?|return\w*|switch\w*|chang\w+|exit\w*|leave|back)\b(?:\s+\w+){0,4}?\s+(?:into|to|in)\s+object mode\b",
-    "select.object": r"\bselect(?:ing)?\s+(?:all\s+)?(?:the\s+|both\s+|these\s+)?(?:cubes?|objects?|them)\b",
-    "select.elements": r"\bselect(?:ing)?\s+(?:one or multiple |a part of |some |the |an |a )?(?:vertices|vertex|edges?|faces?|part)\b|\bselect a part\b",
+    "mode.enter_edit": r"\b(?:enter|entering|go(?:es|ing)?|switch(?:ing)?|toggl\w+|access|change|tab\w*|jump\w*|hop\w*|head\w*)\b(?:\s+\w+){0,5}?\s+(?:into |to )?edit mode\b|\baccess it by\b",
+    "mode.enter_object": r"\b(?:toggl\w+|go(?:es|ing)?|return\w*|switch\w*|chang\w+|exit\w*|leave|back|tab\w*|jump\w*|hop\w*|head\w*)\b(?:\s+\w+){0,4}?\s+(?:into|to|in|over to)\s+object mode\b",
+    "select.object": r"\bselect(?:ing)?\s+(?:all\s+)?(?:the\s+|both\s+|these\s+)?(?:cubes?|objects?|them)\b|\bclick\b[^.]{0,40}\bto select\b",
+    "select.elements": r"\bselect(?:ing)?\s+(?:one or multiple |a part of |some |the |an |a )?(?:vertices|vertex|edges?|faces?|part)\b|\bselect a part\b|\bselect\s+(?:\w+\s+){0,3}?(?:mesh )?elements\b",
     "transform.move": r"\bto move,? rotate,? (?:or|and) scale\b|\bmove (?:it|the (?:object|selection|vertices)|our|your|vertices)\b",
     "transform.rotate": r"\bto move,? rotate,? (?:or|and) scale\b|\brotate (?:it|the|our|your|this)\b",
     "transform.scale": r"\bto move,? rotate,? (?:or|and) scale\b|\bscale (?:it|the|our|your|this)\b",
-    "history.undo": r"\b(?:hit|press) control z\b|\b(?:hit|press) ctrl\+?z\b|\bto undo\b",
-    "history.redo": r"\b(?:hit|press) shift control z\b|\bto redo\b",
-    "object.join": r"\bselect join\b|\b(?:press|hit) (?:a )?control j\b|\bjoin (?:these|the|them|those)(?: two)? objects\b",
+    "history.undo": r"(?<!shift )(?<!shift\+)\b(?:control|ctrl)\+?\s?z\b|\bto undo\b|\bundo (?:that|this|the|it)\b",
+    "history.redo": r"\bshift\+?\s?(?:control|ctrl)\+?\s?z\b|\b(?:control|ctrl)\+?\s?shift\+?\s?z\b|\bto redo\b|\bredo (?:that|this|the|it)\b",
+    "object.join": r"\bselect join\b|\b(?:control|ctrl)\+?\s?j\b|\bjoin (?:these|the|them|those|all)(?: \w+){0,3}? (?:objects|pieces|shapes|meshes)\b|\bjoin them\b",
     "mesh.separate": r"\b(?:select|choose) separate\b|\bpress p\b",
     "mode.multi_edit": r"\bedit multiple (?:mesh )?objects\b",
 }.items()}

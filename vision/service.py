@@ -82,6 +82,8 @@ class VisionService:
         self.ui: UiModel | None = None            # vision.uimodel.UiModel from the add-on at the last look, or None (no add-on, an older one, or the snapshot is for another window size)
         self._probe: dict | None = None                           # the add-on's state read for the current look
         self._ui_seen: tuple[Any, float] = (None, 0.0)            # (interface revision at the last look, when it last changed)
+        self._above: list = []
+        self._popups: list = []
         self.mapper: FrameMapper | None = None        # vision.uimodel.FrameMapper for that look; None whenever `ui` cannot be trusted for the captured frame
 
     @staticmethod
@@ -112,7 +114,12 @@ class VisionService:
         if win is None:
             return None, None
         frame = grab(win.rect)
-        pixels = mask_occluders(frame.pixels, win.rect, winplatform.windows_above(win.hwnd))
+        above = winplatform.windows_above(win.hwnd)
+        self._popups = self._houdini_popups(win) if self.profile.key == "houdini" else []
+        shown = [(p.x, p.y, p.w, p.h) for p in self._popups]
+        above = [r for r in above if (r.x, r.y, r.w, r.h) not in shown]       # a Houdini menu is part of Houdini: its words are read, not blanked
+        self._above = above                                  # windows over the application: a rectangle the probe reports under one of them is not shown
+        pixels = mask_occluders(frame.pixels, win.rect, above)
         return win, (frame, pixels)
 
     def _read_ui(self, win, frame, pixels, properties=None, attributes=None, keys=None) -> None:
@@ -186,8 +193,52 @@ class VisionService:
         observed = merge_observed({}, probe)
         last = self._reader.last
         epoch = (observed.get("ui_rev"), observed.get("scene_rev"), (win.rect.x, win.rect.y, win.rect.w, win.rect.h), last.serial if last is not None else 0, True)
-        ctx = GroundContext(None, None, frame.geometry, pixels, words, layout, None, None, epoch, True, houdini=(probe or {}).get("ui"))
+        words = self._popup_words(frame, pixels, words)
+        ui = (probe or {}).get("ui")
+        if ui is not None:
+            ui = dict(ui, covered_by=[(r.x, r.y, r.w, r.h) for r in self._above], start_here=self._start_here_open(win), popups=[(r.x, r.y, r.w, r.h) for r in self._popups])
+        ctx = GroundContext(None, None, frame.geometry, pixels, words, layout, None, None, epoch, True, houdini=ui)
         return observed, ctx
+
+    def _popup_words(self, frame, pixels, words):
+        """The words of each open Houdini menu, read from the menu's own small image. Read with the whole window, the selected row (white text on a bright colour) was missed (measured 5 Dec 2026:
+        "Skeleton Blend" was not read, the same row cropped was); the words of the window read before are replaced by these."""
+        if not self._popups:
+            return words
+        from vision import ocr
+        from vision.ocr import Word
+        g = frame.geometry
+        m = g.monitor
+        sx, sy = g.image_w / m.w, g.image_h / m.h
+        out = list(words)
+        for p in self._popups:
+            fx, fy, fw, fh = round((p.x - m.x) * sx), round((p.y - m.y) * sy), round(p.w * sx), round(p.h * sy)
+            crop = pixels[max(fy, 0):fy + fh, max(fx, 0):fx + fw]
+            if crop.size == 0:
+                continue
+            new = [Word(w.text, Rect(w.rect.x + max(fx, 0), w.rect.y + max(fy, 0), w.rect.w, w.rect.h), w.line) for w in ocr.read_text(crop, 3.0)]
+            out = [w for w in out if not (fx <= w.rect.x + w.rect.w / 2 <= fx + fw and fy <= w.rect.y + w.rect.h / 2 <= fy + fh)] + new
+        return out
+
+    @staticmethod
+    def _houdini_popups(win) -> list:
+        """Houdini's own menus (the Tab menu, its submenus, context menus) are small top-level windows of Houdini's process titled with the program name (measured 5 Dec 2026: 'happrentice'). Windows with a
+        real title (the Console, Start Here) are not menus: they cover Houdini and stay masked."""
+        try:
+            from vision import winplatform
+            names = ("happrentice", "hindie", "houdinicore", "houdinifx", "houdini")
+            return [w.rect for w in winplatform.list_windows() if w.pid == win.pid and w.hwnd != win.hwnd and not w.minimized and w.title.lower() in names]
+        except Exception:
+            return []
+
+    @staticmethod
+    def _start_here_open(win) -> bool:
+        """Houdini's welcome window ("Start Here") is open: it belongs to Houdini's process and covers the middle of the screen at every start until it is closed."""
+        try:
+            from vision import winplatform
+            return any(w.title == "Start Here" and w.pid == win.pid and not w.minimized for w in winplatform.list_windows())
+        except Exception:
+            return False
 
     def reset(self) -> None:
         """Forget what was read, so the next look reads the whole window."""

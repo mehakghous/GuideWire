@@ -30,6 +30,8 @@ GUIDED = ("tool", "menu", "mode", "property", "sidebar", "operator_panel", "cont
 def step_lists(only: set[str] | None):
     from ingestion.split import split_steps
     from shared.step_record import StepList
+    if os.environ.get("GW_WALK_STEPS"):                           # walk one step file instead of the recorded comparison runs (which are not in git)
+        return {"file": StepList.model_validate_json(Path(os.environ["GW_WALK_STEPS"]).read_text(encoding="utf-8"))}
     v10 = StepList.model_validate_json((RUNS / "v10-preds_w0" / f"blender_{VIDEO}.json").read_text(encoding="utf-8"))
     v12 = StepList.model_validate_json((RUNS / "v12_w0" / f"blender_{VIDEO}.json").read_text(encoding="utf-8"))
     out = {"v10": v10, "v12": v12, "v12split": split_steps(v12)}
@@ -61,6 +63,19 @@ def _saved_tutorial():
     if not rows:
         return None
     return StepList(source_type="youtube", app="blender", video_id=VIDEO, steps=[Step.model_validate_json(r[0]) for r in rows])
+
+
+def _right_place(rect, target, kind):
+    """OCR the drawn rectangle on a clean screenshot (taken before anything is drawn on it) and test that the target's label is in it: ingestion/eval/rightplace.py."""
+    import mss
+    import numpy as np
+
+    from ingestion.eval.rightplace import check_box
+    with mss.mss() as sct:
+        shot = np.array(sct.grab(sct.monitors[0]))[:, :, :3].copy()
+        left, top = sct.monitors[0]["left"], sct.monitors[0]["top"]
+    x, y, w, h = (int(v) for v in rect)
+    return check_box(shot, [x - left, y - top, w, h], target, kind)
 
 
 def _save_shot(folder: Path, name: str, rect, hint: str) -> None:
@@ -105,7 +120,7 @@ def plan(resolved):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", help="comma-separated: v10, v12, v12split, v14, v14split, saved")
+    ap.add_argument("--only", help="comma-separated: v10, v12, v12split, v14, v14split, saved (ignored when GW_WALK_STEPS names one step file)")
     ap.add_argument("--size", default="1366x700")
     a = ap.parse_args()
     if sys.platform != "win32":
@@ -206,8 +221,11 @@ def main() -> int:
                     bridge.reset()
                     look = bridge.look(step, "blender")
                     needs = [n for n in needs_of(step) if n.kind in GUIDED]
+                    place = None
+                    if look.rect and look.phase == "visible":                  # exact boxes only: a region hint has no label to find
+                        place = _right_place(look.rect, look.target, next((n.kind for n in needs if " > ".join(n.path or [n.label]) == look.target), None))
                     results.append({"list": k, "step": i + 1, "goal": step.goal[:70], "when": which, "needs": [f"{n.kind}:{' > '.join(n.path or [n.label])}" for n in needs],
-                                    "rect": look.rect, "phase": look.phase, "target": look.target, "hint": (look.hint or "")[:140]})
+                                    "rect": look.rect, "phase": look.phase, "target": look.target, "hint": (look.hint or "")[:140], "right_place": place})
                     if look.rect and os.environ.get("GW_SHOTS") and k in os.environ["GW_SHOTS"].split(","):
                         _save_shot(ROOT / "runs" / "results" / "live_walk_images", f"{k}_step{i + 1:02d}_{which}", look.rect, look.hint)
                     print(f"   {k:9} step {i + 1:2} {which:5} rect={'YES' if look.rect else 'no '} {look.phase or '':9} -> {look.target or ''}   [Blender mode {(look.observed or {}).get('mode')}]", flush=True)

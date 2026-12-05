@@ -73,7 +73,7 @@ class MainWindow(QMainWindow):
         video_runner = None
         if video_provider_factory is not None or gateway is not None:
             from ..pipeline import video_steps
-            video_runner = lambda url, app, status: video_steps(url, app, provider_factory=video_provider_factory, on_status=status, gateway=gateway)      # noqa: E731
+            video_runner = lambda url, app, status, **part: video_steps(url, app, provider_factory=video_provider_factory, on_status=status, gateway=gateway, **part)      # noqa: E731
         self.ask_screen = AskScreen(Asker(ask_model_factory, discover=discover, video_runner=video_runner), sync=sync)
         self.find_screen = FindScreen(sync=sync)
         self.find_screen.finder = discover

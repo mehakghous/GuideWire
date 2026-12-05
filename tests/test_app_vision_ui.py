@@ -706,3 +706,28 @@ def test_a_late_answer_does_not_free_the_look_that_replaced_it(env):
     assert screen._busy is True
     screen._looked(Look(None), engine.current_step().id, 5)
     assert screen._busy is False
+
+
+def test_connect_houdini_asks_first_writes_one_file_and_the_same_button_removes_it(env, tmp_path, monkeypatch):
+    from vision import houdini_connect as hc
+    screen, _engine, _svc, _o = env
+    pref = tmp_path / "houdini22.0"
+    monkeypatch.setattr(hc, "pref_dir", lambda version=None: pref)
+    monkeypatch.setattr(hc, "probe_file_live", lambda: False)          # (a Houdini may really be running here)
+    screen._app = "houdini"
+    screen._update_connect_button("not_connected")
+    assert not screen.connect_button.isHidden() and screen.connect_button.text() == "Connect Houdini"
+    asked = []
+    screen.confirm_connect = lambda text: asked.append(text) or False
+    screen.connect_houdini()
+    assert asked and "read-only probe" in asked[0] and not hc.installed()               # said no: nothing written
+    screen.confirm_connect = lambda text: True
+    screen.connect_houdini()
+    assert hc.installed() and screen.connect_button.text() == "Disconnect Houdini" and "Start (or restart) Houdini" in screen.watch_label.text()
+    screen._update_connect_button("watching")
+    assert not screen.connect_button.isHidden()                                           # offered while the file is there, so it can be undone
+    screen.connect_houdini()
+    assert not hc.installed() and screen.connect_button.text() == "Connect Houdini"
+    screen._app = "blender"
+    screen._update_connect_button("not_connected")
+    assert screen.connect_button.isHidden()                                               # never for another application

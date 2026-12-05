@@ -265,3 +265,73 @@ def test_a_video_step_with_several_how_to_lines_becomes_finer_steps_grouped_by_i
     assert not any("could not be grouped" in n for n in r.notes)
     off = video_steps("https://youtu.be/AAAAAAAAAAA", "maya", provider_factory=lambda: ScriptedProvider([{"steps": [two]}, RuntimeError("x")]), fetch_meta=_meta(), split=False)
     assert [s.goal for s in off.steps.steps] == ["Create the hip joint"]
+
+
+def test_a_long_video_can_be_read_one_part_at_a_time():
+    from app.pipeline import parse_clock
+    assert parse_clock("12:30") == 750 and parse_clock("1:02:03") == 3723 and parse_clock("90") == 90 and parse_clock("  ") is None
+    with pytest.raises(ValueError):
+        parse_clock("abc")
+    link = "https://www.youtube.com/watch?v=AAAAAAAAAAA"
+    long = _meta(duration=MAX_VIDEO_S * 2)
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long)
+    assert r.steps is None and "Fill in From and To" in r.message
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long, start_s=0, end_s=MAX_VIDEO_S + 60)
+    assert r.steps is None and "make From and To closer" in r.message
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long, start_s=600, end_s=610)
+    assert r.steps is None and "at least 30 seconds" in r.message
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long, start_s=600, end_s=1200)
+    assert r.steps is not None and any("10:00 to 20:00" in n for n in r.notes)
+
+
+def test_the_video_can_be_shown_and_its_start_and_end_set_from_where_it_is_playing(win, monkeypatch):
+    import app.ui.player as player_module
+    from PyQt6.QtWidgets import QWidget
+
+    class Fake(QWidget):
+        def __init__(self, web=True):
+            super().__init__()
+            self.now, self.showing_video, self.problem = 754.0, True, None
+
+        def set_video(self, vid, url, start=0.0):
+            self.showing_video = vid is not None
+
+        def current_time(self, cb):
+            cb(self.now if self.showing_video else None)
+    monkeypatch.setattr(player_module, "VideoPlayer", Fake)
+    s = win.new_tutorial
+    s.show_preview()
+    assert "Paste a YouTube link" in s.message.text() and not s.preview_box.isVisibleTo(s)
+    s.text.setPlainText("https://www.youtube.com/watch?v=AAAAAAAAAAA")
+    s.show_preview()
+    assert s.preview_box.isVisibleTo(s) and s.start_button.isEnabled()
+    s.start_button.click()
+    s.player.now = 3725.0
+    s.end_button.click()
+    assert (s.part_from.text(), s.part_to.text()) == ("12:34", "1:02:05")
+    s.back_button.click()
+    assert not s.preview_box.isVisibleTo(s) and not s.player.showing_video
+
+
+def test_a_video_longer_than_the_limit_shows_the_player_to_pick_a_part_and_the_boxes_are_checked(win, monkeypatch):
+    import app.ui.player as player_module
+    from PyQt6.QtWidgets import QWidget
+
+    class Fake(QWidget):
+        def __init__(self, web=True):
+            super().__init__()
+            self.showing_video, self.problem = True, None
+
+        def set_video(self, vid, url, start=0.0):
+            pass
+    monkeypatch.setattr(player_module, "VideoPlayer", Fake)
+    s = win.new_tutorial
+    s.text.setPlainText("https://www.youtube.com/watch?v=AAAAAAAAAAA")
+    s.video_runner = lambda url, app, status, **part: video_steps(url, app, provider_factory=_good_provider_once(), fetch_meta=_meta(duration=48 * 60), on_status=status, **part)
+    s.create_button.click()
+    assert s.preview_box.isVisibleTo(s) and "48 minutes long" in s.preview_hint.text()
+    s.part_from.setText("10:00")
+    s.part_to.setText("40:00")
+    assert "too long" in s.part_summary.text() and s.part_summary.objectName() == "error"
+    s.part_to.setText("30:00")
+    assert "20.0 minutes" in s.part_summary.text() and s.part_summary.objectName() == "hint"

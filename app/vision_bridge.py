@@ -36,7 +36,7 @@ ENTRY_KEYS = ("node_counts", "nodes", "node_names", "mode")         # what is re
 
 @dataclass(frozen=True)
 class Tick:
-    state: str                                   # idle | unavailable | no_window | watching | done_seen | error
+    state: str                                   # idle | unavailable | no_window | not_connected | connecting | watching | done_seen | error
     message: str = ""                            # one short line for the learner (the status line)
     target: str | None = None                    # the UI path the highlight is for
     rect: tuple[int, int, int, int] | None = None   # (x, y, w, h) in screen pixels, only when the gate passed
@@ -91,7 +91,7 @@ class Look:
     hint: str = ""
     keys: tuple[str, ...] = ()
     problem: str | None = None                   # a plain-words reason nothing could be seen
-    problem_state: str = "error"                 # unavailable | no_window | error
+    problem_state: str = "error"                 # unavailable | no_window | not_connected | connecting | error
     phase: str = ""
     status: str = ""
     shortcut: str = ""
@@ -161,6 +161,8 @@ def explain(exc: BaseException) -> str:
 
 def _screen_checked(app: str) -> bool:
     """Whether the screen of this application is read at all (vision/apps.py `validated`)."""
+    if app == "houdini":                              # Houdini is read through its own probe and the words in its panes: `validated` (Blender's toolbar and area reading) does not apply
+        return True
     try:
         from vision.apps import profile
         return bool(profile(app).validated)
@@ -241,6 +243,10 @@ class VisionBridge:
             wanted = keys_wanted(step)
             observed, ctx = svc.look(props or None, attrs or None, wanted or None)
             t_look = time.perf_counter()
+            if app == "houdini" and ctx is not None and getattr(ctx, "houdini", None) is None:      # Houdini is in front but its probe is not answering: say which of the reasons it is, never guess from the pixels
+                from vision import houdini_connect
+                st = houdini_connect.status(answering=False)
+                return Look(target, window_rect=window, problem=st.text, problem_state="not_connected" if st.can_connect else "connecting", keys=step_state.keys_text(step))
             if ctx is None and not _screen_checked(app):         # not "open it in front": the window may well be in front; this application is not read from the screen (yet)
                 return Look(target, window_rect=window, problem=f"Screen checking is available for Blender only. In {WINDOW_NAMES.get(app, app)} you follow the steps and press Done.", problem_state="unavailable", keys=step_state.keys_text(step))
             if ctx is None:

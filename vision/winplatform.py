@@ -180,6 +180,9 @@ def windows_above(hwnd: int) -> list[Rect]:
         own = pid.value == os.getpid()
         if own and not _own_window_covers(user32, h):
             return True
+        ex = user32.GetWindowLongW(h, -20) & 0xFFFFFFFF
+        if not own and ex & 0x80000 and ex & 0x20:                    # WS_EX_LAYERED | WS_EX_TRANSPARENT: a click-through overlay (a screen-share border, another assistant's glow) hides nothing the learner works with
+            return True
         if user32.IsWindowVisible(h) and not user32.IsIconic(h) and (own or user32.GetWindowTextLengthW(h) > 0):       # our own boxes may have no title; other processes' untitled windows are helpers
             cloaked = ctypes.c_int(0)
             ctypes.windll.dwmapi.DwmGetWindowAttribute(wintypes.HWND(h), 14, ctypes.byref(cloaked), 4)

@@ -220,5 +220,5 @@ def unregister() -> None:
     global _server
     from maya import cmds
     cmds.scriptEditorInfo(writeHistory=False)
-    probe_core.stop(_server)
+    probe_core.stop(_server, "maya")
     _server = None

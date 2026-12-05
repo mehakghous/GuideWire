@@ -31,6 +31,24 @@ TARGETS = [
 ]
 
 
+EXPECT_NO_BOX = {"a label Pack Folder does not have", "a parameter of another node"}          # a box on any of these would be a WRONG box
+
+
+def truth_ok(what: str, ref: TargetRef, rect: list[int], ctx) -> bool:
+    """A box is right when it sits where an independent source says the thing is: a node on the probe's own tile, a pane on the probe's pane rectangle, a parameter inside the parameter pane on a row where the
+    label's own words were read."""
+    hou = ctx.houdini or {}
+    if ref.kind == "node":
+        return any(n["rect"] == rect for n in (hou.get("network") or {}).get("nodes", []))
+    if ref.kind == "pane":
+        return any(p.get("rect") == rect for p in hou.get("panes", []))
+    pane = (hou.get("parm") or {}).get("rect")
+    if ref.kind == "parm" and pane:
+        label = (ref.prop or ref.label).lower().split()[0]
+        return pane[0] <= rect[0] and pane[1] <= rect[1] and any(w.text.lower() == label and rect[1] - 3 <= w.rect.y <= rect[1] + rect[3] for w in ctx.words)
+    return False
+
+
 def covered(win) -> bool:
     from vision import winplatform
     r = win.rect
@@ -66,11 +84,21 @@ def main(out_dir: str) -> int:
         results.append({"target": what, "state": r.state, "box": g.ok and r.rect is not None, "rect": None if r.rect is None else [r.rect.x, r.rect.y, r.rect.w, r.rect.h],
                         "confidence": r.confidence, "note": r.note, "why": g.reason})
         print(f"  {what:38} {r.state:16} box={'yes' if g.ok and r.rect else 'no ':3}  {r.note}")
+    correct = wrong = missed = 0
+    for (what, ref), res in zip(TARGETS, results):
+        if res["box"]:
+            ok = what not in EXPECT_NO_BOX and truth_ok(what, ref, res["rect"], ctx)
+            res["verdict"] = "correct" if ok else "WRONG BOX"
+            correct, wrong = correct + ok, wrong + (not ok)
+        else:
+            res["verdict"] = "no box (expected)" if what in EXPECT_NO_BOX else "no box (missed)"
+            missed += what not in EXPECT_NO_BOX
+    print(f"correct boxes {correct}, WRONG boxes {wrong}, missed {missed}")
     (out / "houdini_live.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
     win = winplatform.find_window("Houdini", ("houdini", "happrentice", "hindie"))
     if win is None or covered(win):
         print("capture not saved: a window of another program covers Houdini")
-        return 0
+        return 1 if wrong else 0
     from vision.capture import grab
     img = grab(win.rect).pixels.copy()
     colours = {"node": (0, 0, 255), "pane": (255, 128, 0), "parm": (0, 200, 0)}
@@ -80,7 +108,7 @@ def main(out_dir: str) -> int:
             cv2.rectangle(img, (x - win.rect.x, y - win.rect.y), (x - win.rect.x + w, y - win.rect.y + h), colours[ref.kind], 2)
     cv2.imwrite(str(out / "houdini_live.png"), img)
     print("saved", out / "houdini_live.png")
-    return 0
+    return 1 if wrong else 0
 
 
 if __name__ == "__main__":

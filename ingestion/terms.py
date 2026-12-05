@@ -58,8 +58,32 @@ def _score(goal: frozenset[str], feature: Feature, app: str) -> float:
     phrase = re.sub(r"\([^)]*\)", "", feature.support[app].split("–", 1)[-1]).split(";")[0].split(",")[0]     # first tool phrase for this app, no parentheses
     # (reference words, weight): the feature's name, the whole menu path (its menu words also occur in speech about OTHER tools: "go to skeleton and orient joint"),
     # and the tool itself (last menu item), which is the strongest evidence
-    refs = ((_tokens(feature.name), 1.0), (_tokens(phrase), 0.9), (_tokens(phrase.split(">")[-1]), 1.1))
+    refs = ((_tokens(feature.name), 1.0), (_tokens(phrase), 0.9), (_tokens(phrase.split(">")[-1]), 1.1), (_tokens(feature.outcome or ""), 0.9), (_tokens(feature.workflow or ""), 0.8))     # what the feature achieves / its steps, in the catalog's own words
     return max((len(goal & r) / len(r) * w * (1.0 if len(r) > 1 else SINGLE_WORD) for r, w in refs if r), default=0.0)
+
+
+PHRASE_COVER = 0.75             # share of a phrase's content words that must be in the text
+
+
+@lru_cache(maxsize=1)
+def _author_phrases() -> dict[str, list[frozenset[str]]]:
+    """knowledge/feature_phrases.json (tier author: routing words only, no claims) as {feature id: [content-word sets]}."""
+    import json
+    from pathlib import Path
+    from .rigging_knowledge import _tokens as words
+    data = json.loads((Path(__file__).resolve().parents[1] / "knowledge" / "feature_phrases.json").read_text(encoding="utf-8"))
+    return {f: [w for p in ps if (w := words(p))] for f, ps in data["features"].items()}
+
+
+def _phrase_feature(text: str, app: str) -> str | None:
+    """The feature one everyday phrase clearly names in `text` (>= PHRASE_COVER of its words, and no other feature ties), supported in `app`; else None."""
+    from .rigging_knowledge import _tokens as words
+    got, cat = words(text), load_catalog()
+    hits = sorted(((len(got & pw) / len(pw), len(pw), f) for f, pws in _author_phrases().items() for pw in pws if len(got & pw) / len(pw) >= PHRASE_COVER
+                   and cat.get(f).support_code(app) != "U"), reverse=True)
+    if not hits or (len(hits) > 1 and hits[1][2] != hits[0][2] and hits[1][:2] == hits[0][:2]):
+        return None
+    return hits[0][2]
 
 
 def suggest_feature(text: str, app: str) -> str | None:
@@ -72,6 +96,8 @@ def suggest_feature(text: str, app: str) -> str | None:
         feats = [f for f in kb_entry.features if load_catalog().get(f).support_code(app) != "U"]
         if feats:
             return feats[0]                                                       # the entry lists its primary feature first
+    if (fid := _phrase_feature(text, app)) is not None:
+        return fid
     goal = _tokens(text)
     ranked = sorted(((_score(goal, f, app), f.id) for f in load_catalog().features if f.support_code(app) != "U"), reverse=True)
     best, runner = ranked[0], ranked[1]

@@ -31,3 +31,11 @@ def test_widened_phrasings_are_read_and_descriptions_still_are_not():
     assert ids("tab back into edit mode so we can tweak it") == ["mode.enter_edit"]
     assert ids("head back into object mode once again") == ["mode.enter_object"]
     assert ids("because these two vertices belong to separate objects blender restricts me") == []
+
+
+def test_rigging_apps_use_feature_ids_and_the_route_returns_them():
+    from ingestion.eval.scripted import describe, ops_for
+    ids = ops_for("maya")
+    assert len(ids) > 100 and ids == sorted(ids) and describe("maya", ids[0])
+    text, dur = layout(["Let's create an IK handle on the leg.", "Okay."])
+    assert all(isinstance(o, str) and o.split("-")[0].isalpha() for o, _ in produced(text, dur, "maya"))

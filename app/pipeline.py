@@ -33,23 +33,6 @@ class PipelineResult:
 MAX_VIDEO_S = 25 * 60                                   # a longer video is refused: it would cost more and take too long for the app to wait
 
 
-def parse_clock(text: str | None) -> float | None:
-    """'12:30', '1:02:03' or '750' (seconds) -> seconds; blank -> None. Raises ValueError with a plain message."""
-    t = (text or "").strip()
-    if not t:
-        return None
-    try:
-        parts = [float(x) for x in t.split(":")]
-        if len(parts) > 3 or any(x < 0 for x in parts):
-            raise ValueError
-    except ValueError:
-        raise ValueError(f"'{t}' is not a time: write it like 12:30 or 1:02:03.") from None
-    sec = 0.0
-    for x in parts:
-        sec = sec * 60 + x
-    return sec
-
-
 def default_video_provider():
     """The real model for turning a video into steps: Gemini 3.6 Flash behind the cost guard (cache, ceilings, log). Raises RuntimeError with a plain message when no key is set."""
     from shared.paths import load_env
@@ -63,11 +46,10 @@ def default_video_provider():
         raise RuntimeError("The AI model is not set up on this computer: put GEMINI_API_KEY in the .env file.") from e
 
 
-def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_meta=None, group: bool = True, split: bool = True, on_status=None,
-                start_s: float | None = None, end_s: float | None = None) -> PipelineResult:
+def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_meta=None, group: bool = True, split: bool = True, on_status=None) -> PipelineResult:
     """A YouTube link in, a step list out: read the video's title and length, have the model watch it (the prompt chosen by measurement for this application), then give the steps display groups.
     Never raises: every failure comes back as a plain message and no steps. `provider_factory` and `fetch_meta` are injected so tests need no network."""
-    from ingestion.extract import GAP_PASS_APPS, ExtractionError, extract_from_video, extract_from_video_part, fill_gaps, recommended_video_prompt_version
+    from ingestion.extract import GAP_PASS_APPS, ExtractionError, extract_from_video, fill_gaps, recommended_video_prompt_version
     from ingestion.grouping import group_steps
     from ingestion.youtube.metadata import fetch_metadata, parse_video_id
     say = on_status or (lambda _m: None)
@@ -89,33 +71,18 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
         title, duration = md.title, md.duration_s
     except Exception:
         pass                                                # no YouTube key or no network: go on without the length (the steps still work, the cost estimate is rougher)
-    part = start_s is not None or end_s is not None
-    a = float(start_s or 0.0)
-    b = float(end_s) if end_s is not None else (float(duration) if duration else None)
-    if part:
-        if b is None:
-            return PipelineResult(None, "GuideWire could not read this video's length, so fill in both From and To.")
-        if duration:
-            b = min(b, float(duration))
-        if b - a < 30:
-            return PipelineResult(None, "The part must be at least 30 seconds long: check From and To.")
-        if b - a > MAX_VIDEO_S:
-            return PipelineResult(None, f"That part is {(b - a) / 60:.0f} minutes long. GuideWire reads up to {MAX_VIDEO_S // 60} minutes at a time: make From and To closer together.")
-    elif duration and duration > MAX_VIDEO_S:
-        return PipelineResult(None, f"That video is {duration / 60:.0f} minutes long and GuideWire reads up to {MAX_VIDEO_S // 60} minutes at a time. Fill in From and To (for example 10:00 to 30:00) to read one part of it.")
+    if duration and duration > MAX_VIDEO_S:
+        return PipelineResult(None, f"That video is {duration / 60:.0f} minutes long. For now GuideWire reads videos up to {MAX_VIDEO_S // 60} minutes: choose a shorter one, or one chapter of it.")
     try:
         provider = provider_factory()
     except Exception as e:
         return PipelineResult(None, str(e))
     if hasattr(provider, "video_seconds"):
-        provider.video_seconds = (b - a) if part else duration
+        provider.video_seconds = duration
     say("The AI is watching the video. This takes about one to two minutes...")
     try:
         version = recommended_video_prompt_version(app, True)
-        if part:
-            sl = extract_from_video_part(provider, vid, a, b, app=app, duration_s=duration, title_hint=title, prompt_version=version)
-        else:
-            sl = extract_from_video(provider, vid, app=app, duration_s=duration, title_hint=title, prompt_version=version)
+        sl = extract_from_video(provider, vid, app=app, duration_s=duration, title_hint=title, prompt_version=version)
         if app in GAP_PASS_APPS:
             say("Taking a second look at the parts of the video without steps...")
             sl = fill_gaps(provider, sl, vid, app=app, prompt_version=version, duration_s=duration, title_hint=title)      # never raises: a failed look keeps the first pass, with a warning
@@ -129,7 +96,7 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
         return PipelineResult(None, f"The video could not be read right now ({type(e).__name__}). Try again in a minute.")
     if title and not sl.title:
         sl = sl.model_copy(update={"title": title})
-    notes = ([f"Only {int(a) // 60}:{int(a) % 60:02d} to {int(b) // 60}:{int(b) % 60:02d} of the video was read."] if part else []) + [f"Drafted automatically by {sl.model_id} ({sl.prompt_version}) from the video; review the steps before you use them."]
+    notes = [f"Drafted automatically by {sl.model_id} ({sl.prompt_version}) from the video; review the steps before you use them."]
     if split:
         from ingestion.split import split_steps
         sl = split_steps(sl)                                    # one step per how-to line, the original goal as the group label; no model call, no new words

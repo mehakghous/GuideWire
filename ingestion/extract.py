@@ -832,30 +832,6 @@ def extract_from_video(
     return check_evidence(sl, transcript_cues) if transcript_cues else sl
 
 
-def extract_from_video_part(
-    provider: LLMProvider, video_id: str, start_s: float, end_s: float, *, app: str = "blender", duration_s: float | None = None, title_hint: str | None = None,
-    prompt_version: str = DEFAULT_PROMPT_VERSION, on_attempt=None,
-) -> StepList:
-    """Steps for one part of a long video, in a single call that shows the model only seconds start_s to end_s (`...#t=start,end`). The model counts times from the start of the clip;
-    they are shifted back onto the whole video's timeline here, so the steps still line up with the video."""
-    from .youtube.metadata import canonical_url
-
-    a, b = int(start_s), int(end_s)
-    prompt = video_prompt(prompt_version, float(b - a), title_hint) + (
-        f"
-This video is a clip, seconds {a} to {b} of a longer tutorial. Give every timestamp as MM:SS counted from the START OF THIS CLIP. "
-        "Steps before or after the clip are not your concern; do not repeat an operation only because it is half visible at the very start or end of the clip.")
-    sl = _run(provider, prompt=prompt, video_url=f"{canonical_url(video_id)}#t={a},{b}", source_type="youtube", app=app, video_id=video_id,
-              video_duration_s=duration_s, prompt_version=prompt_version, on_attempt=on_attempt)
-    for st in sl.steps:
-        for attr in ("video_start_s", "video_end_s"):
-            v = getattr(st, attr)
-            if v is not None:
-                setattr(st, attr, min(float(duration_s or v + a), v + a))
-    sl.warnings = [f"only seconds {a} to {b} of the video were read"] + sl.warnings
-    return sl
-
-
 def video_windows(duration_s: float, window_s: float = 60.0, overlap_s: float = 8.0) -> list[tuple[int, int]]:
     """Overlapping (start, end) seconds that together cover the whole video. The last window is never shorter than 15 s (it is folded into the one before)."""
     if duration_s <= window_s:

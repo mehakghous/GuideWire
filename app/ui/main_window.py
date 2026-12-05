@@ -68,7 +68,7 @@ class MainWindow(QMainWindow):
         video_runner = None
         if video_provider_factory is not None:
             from ..pipeline import video_steps
-            video_runner = lambda url, app, status, **part: video_steps(url, app, provider_factory=video_provider_factory, on_status=status, **part)      # noqa: E731
+            video_runner = lambda url, app, status: video_steps(url, app, provider_factory=video_provider_factory, on_status=status)      # noqa: E731
         self.ask_screen = AskScreen(Asker(ask_model_factory, discover=discover, video_runner=video_runner), sync=sync)
         self.find_screen = FindScreen(sync=sync)
         self.find_screen.finder = discover
@@ -80,7 +80,7 @@ class MainWindow(QMainWindow):
         self.ask_screen.find_saved = self._saved_for_video
         if video_provider_factory is not None:
             from ..pipeline import video_steps
-            self.new_tutorial.video_runner = lambda url, app, status, **part: video_steps(url, app, provider_factory=video_provider_factory, on_status=status, **part)
+            self.new_tutorial.video_runner = lambda url, app, status: video_steps(url, app, provider_factory=video_provider_factory, on_status=status)
         self.new_tutorial.sync = sync
         self.stack = QStackedWidget()
         for screen in (self.login, self.home, self.review, self.session, self.history, self.profile, self.new_tutorial, self.ask_screen, self.find_screen,

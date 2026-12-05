@@ -1,0 +1,110 @@
+{
+ "script01": [
+  "Now let's clean up our retargeting results by fixing any foot sliding and adjusting offset poses.",
+  "Enable the bendy controls on the limbs to get smoother twists and soft, rubbery deformations.",
+  "Turn on onion skinning\u2014or ghosting\u2014so you can visually reference the previous and upcoming poses in your viewport.",
+  "Keep in mind any licensing or distribution constraints if you are planning commercial releases or limited edition rigs.",
+  "Let's run a key reduction on these animation curves to keep the motion identical with far fewer keyframes.",
+  "Before shipping the asset, run through the rig validation checklist to catch any missing nodes or unbound channels.",
+  "Finally, apply point, orient, and scale constraints to selectively pass transforms onto the child objects."
+ ],
+ "script02": [
+  "First, let's connect the live mocap stream so we can preview the performance on our character in real time.",
+  "Now I'll use the sculpting tools to refine the target shape, then mirror those edits over to symmetry.",
+  "To smooth out the joint pinching without manually painting every vertex, let's apply a Delta Mush deformer.",
+  "Next, we can package this entire rig into a reusable character asset for future production scenes.",
+  "I'm going to set up some event notification hooks here to automatically detect scene changes and trigger our scripts.",
+  "Before handing this off, let me run through the final animation QA checklist to confirm frame ranges, unkeyed channels, and clean naming.",
+  "Finally, let me enable the ragdoll physics setup so we can quickly get a natural, physical reaction pose."
+ ],
+ "script03": [
+  "First, let's clean up our scene by organizing the hierarchy into clear rig, mesh, and control groups, and assigning proper display layers.",
+  "Next, we'll set up combination and in-between blend shapes to ensure complex target interactions transition smoothly.",
+  "Now we need to review our game skeleton budget, making sure our total joint count and vertex influence limits stay within target engine specs.",
+  "Let me apply a Parent constraint here so this object seamlessly follows the full transform of its master target.",
+  "We'll export and validate our animation interchange data to ensure smooth transfers between different DCC applications.",
+  "To keep viewport performance fast for animators, let's build a low-res proxy mesh that drives smoothly while keeping the hero mesh accessible.",
+  "Finally, let's set up pose-driven corrective blend shapes to clean up mesh volume loss around tricky joints like the shoulders and elbows."
+ ],
+ "script04": [
+  "Before we dive in, let's map out our terminology so we are all on the same page regardless of which 3D software background you come from.",
+  "Next, we'll set up our basic FK control rig by parenting each joint directly to its corresponding control object.",
+  "Now let's build the eye look-at rig using an aim constraint, and set up driven keys so the eyelids follow the eye's rotation.",
+  "To fix mesh collapsing around the elbow, we'll create a corrective blend shape driven by the joint's bend angle.",
+  "Let's turn on Ghosting from the Visualize menu so we can preview our surrounding poses right in the viewport.",
+  "Be sure to keep your target software licensing and distribution constraints in mind when deciding which custom nodes to include.",
+  "Finally, we'll set up the facial joint structure for the jaw, eyes, and tongue, linking them to our facial control board."
+ ],
+ "script05": [
+  "First, let's load up our custom UI panels to extend Maya's standard interface for our pipeline.",
+  "Next, we'll run a quick compatibility check to catch any rig features that might not transfer cleanly to our target engine.",
+  "Now go ahead and lock, hide, and limit unnecessary channels so animators only interact with clean, safe controls.",
+  "Let's inspect the limbs for common IK issues like flipping or bad pole vector alignment and straighten those out.",
+  "Time to tidy up the scene hierarchy by organizing the root, meshes, and controls into neatly named groups and display layers.",
+  "We'll bring up the dedicated rig picker panel to give animators an intuitive visual layout for selecting controls.",
+  "Finally, open the Node Editor to trace through the rig logic and track down any broken connections."
+ ],
+ "script06": [
+  "First, let's create custom curve control shapes with uniform sizing and color so animators have clean, consistent handles to grab.",
+  "Next, we'll smoothly blend and transition between these animation clips to get a seamless flow between actions.",
+  "Now, make sure to normalize your scene's axis, units, and rotation orders so everything operates on a consistent coordinate space.",
+  "To alter the timing without manually adjusting every key, let's apply a time-warp curve to retime the animation.",
+  "Here, we'll set up weighted multi-target blending, allowing constraints to smoothly transition influence across several drivers.",
+  "When you're ready, export just the skeletal animation data to keep the file lightweight and focused.",
+  "Finally, orient all your joints consistently along their aim and up axes to guarantee predictable rotation down the skeleton chain."
+ ],
+ "script07": [
+  "We'll start by setting up point, orient, and scale constraints so our child object inherits only specific transform channels from the target.",
+  "Next, let me map the skeleton joint names to match standard naming conventions across our target applications.",
+  "Now we can use driven keys to connect our rig controls directly to the target blend shape weights.",
+  "Let me pause here to map standard terminology so these Maya-specific setup terms make sense in universal game engines.",
+  "To fix that ugly mesh collapse at the elbow bend, we'll set up a pose-driven corrective shape.",
+  "After exporting, re-import the file into Maya to validate that the rig and hierarchy round-trip cleanly.",
+  "Finally, if you modify the skeleton after binding, use the Add Influence tool to update the skin cluster without losing your existing painted weights."
+ ],
+ "script08": [
+  "Let's open up the Evaluation Toolkit to profile our rig's performance and measure the playback speed.",
+  "Now we'll add some overlap and jiggle dynamics to create realistic follow-through motion on top of our keyframes.",
+  "Next, open the HumanIK panel to define the skeleton characterization, mapping each bone to its corresponding slot.",
+  "We'll now construct the hand and finger chains, keeping joint counts consistent and setting up a natural thumb offset.",
+  "Take a moment to rename every joint systematically using clean, side-prefixed names so downstream tools can read them.",
+  "To polish this motion capture non-destructively, we can layer our adjustments right on top of the raw data.",
+  "Finally, set up your additive and override animation layers so you can tweak the motion without altering the base keyframes."
+ ],
+ "script09": [
+  "First, make sure your skeleton hierarchy and joint naming match your target game engine's conventions exactly.",
+  "Next, let's use a time warp curve to adjust the animation timing dynamically without needing to manually re-key everything.",
+  "We'll separate the deformation joints from the main control rig so we only export the clean bind skeleton.",
+  "Now, let's run our automated QA script to quickly detect any foot sliding or joint pops in the sequence.",
+  "Go ahead and add a new animation layer so you can make non-destructive tweaks right on top of the base motion.",
+  "Scrub through these standard range-of-motion test poses to see if any skinning or weighting errors pop up.",
+  "Finally, use the Copy Skin Weights tool to transfer your existing skinning data onto the new retopologized mesh."
+ ],
+ "script10": [
+  "First, let's fix that annoying foot sliding by setting up proper foot locks to keep the heel firmly planted.",
+  "Now, switch to the Create Joints tool and draw out a connected bone chain down the leg with correct parenting.",
+  "Next, we'll set up a reverse-foot hierarchy to give our animator full pivot control over the heel, ball, and toe roll.",
+  "Let's clean up the Graph Editor by running a keyframe reduction to simplify our curves without changing the actual motion.",
+  "Now, generate custom NURBS curves to serve as controller shapes, making sure they're consistently sized and color-coded.",
+  "Before making major changes, export your skin weights so you can reload them cleanly if the mesh or rig gets rebuilt.",
+  "Finally, organize your Outliner by grouping your rig root, meshes, and controls into neat groups with clean display layers."
+ ],
+ "script11": [
+  "Head into the Graph Editor to tweak your tangent types and adjust interpolation for smoother easing.",
+  "Now let's plant the foot firmly by keying the IK control to eliminate any unwanted foot sliding.",
+  "Turn on your bendy limb controls to handle smooth twists and soft deformations along the arms and legs.",
+  "Under the Skin menu, select Mirror Skin Weights to instantly transfer your polished left side weights over to the right.",
+  "Take a moment to tidy up your scene hierarchy by grouping the rig root, mesh, and controls into clean, labeled display layers.",
+  "Next, run our automation script to execute those repeatable setup operations across the entire scene automatically.",
+  "Finally, apply an Euler Filter from the Curves menu to resolve any gimbal lock and fix rotational flips."
+ ],
+ "script12": [
+  "First, let's run a quick rig compatibility check to spot any custom features that might not transfer well.",
+  "Next, open up the characterization tool to map out the bone-to-bone correspondence for HumanIK.",
+  "Now, set up your foot locking and planting parameters to prevent any distracting foot sliding on the ground.",
+  "Go ahead and import your external motion capture file to drive the newly characterized skeleton.",
+  "If your skeleton structure changes after skinning, you can add or remove influences and re-bind without losing your painted weights.",
+  "Make sure to systematically name every joint using a clear, side-prefixed convention for easy scripting and retargeting.",
+  "Finally, let's create combination and in-between target shapes to correct extreme poses where blend shapes overlap."
+ ]
+}

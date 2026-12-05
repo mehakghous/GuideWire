@@ -1,0 +1,790 @@
+{
+ "_about": "Everyday phrases that route a spoken or typed request to a catalog feature, for features with no entry in rigging_knowledge.json. They carry NO claims shown to a learner. Tier: author (written by the assistant from the catalog and general rigging knowledge, NOT verified against a source, and NOT taken from any benchmark narration). Used by terms.suggest_feature after the sourced entries. 2026-12-06: 20 features have tool names checked against vendor docs (see docs_checked); the other phrases are unchecked wording.",
+ "tier": "author",
+ "features": {
+  "PREP-03": [
+   "check the mesh is ready for rigging",
+   "clean up the mesh before skinning",
+   "check mesh for non manifold geometry",
+   "mesh readiness check"
+  ],
+  "PREP-06": [
+   "organise the outliner",
+   "group the rig hierarchy",
+   "name and layer the scene",
+   "tidy the scene hierarchy",
+   "clean up scene naming and layers"
+  ],
+  "PREP-07": [
+   "make a low res proxy mesh",
+   "proxy mesh for animators",
+   "low resolution stand in mesh",
+   "light weight proxy geometry"
+  ],
+  "SKEL-06": [
+   "build the hand skeleton",
+   "create finger joints",
+   "build the fingers joint chains",
+   "rig the hand and fingers",
+   "create the thumb and finger bones"
+  ],
+  "ORNT-05": [
+   "validate the skeleton",
+   "check the skeleton structure",
+   "check joint hierarchy and names",
+   "skeleton sanity check"
+  ],
+  "IKFK-10": [
+   "spline ik for the spine",
+   "spline ik tail",
+   "spline ik handle on a curve",
+   "rig the spine with a spline ik",
+   "ik spline solver"
+  ],
+  "IKFK-07": [
+   "snap ik to fk",
+   "snap fk to ik",
+   "match ik and fk poses",
+   "ik fk matching",
+   "switch between ik and fk without popping"
+  ],
+  "IKFK-08": [
+   "reverse foot setup",
+   "build a reverse foot",
+   "foot roll setup",
+   "heel ball toe roll rig",
+   "reverse foot rig"
+  ],
+  "IKFK-09": [
+   "fix knee flipping",
+   "fix ik flipping",
+   "pole vector flips",
+   "troubleshoot ik problems",
+   "ik knee pops"
+  ],
+  "CTRL-01": [
+   "create control curves",
+   "make control shapes",
+   "draw nurbs curve controls",
+   "custom control shapes",
+   "build rig controllers shapes"
+  ],
+  "CTRL-03": [
+   "zero out the controls",
+   "offset groups for the controls",
+   "freeze transformations on controls",
+   "zero offset group",
+   "control hierarchy groups"
+  ],
+  "CTRL-07": [
+   "rig picker panel",
+   "character picker",
+   "picker ui for animators",
+   "selection picker for the rig",
+   "control picker panel"
+  ],
+  "CTRL-09": [
+   "bendy limbs",
+   "segmented limbs",
+   "twist and stretch limb",
+   "bendy arms and legs",
+   "twist joints along the limb"
+  ],
+  "CNST-02": [
+   "point constraint",
+   "orient constraint",
+   "scale constraint",
+   "copy transform constraint",
+   "point orient and scale constraints"
+  ],
+  "CNST-04": [
+   "weighted constraint targets",
+   "blend between multiple constraint targets",
+   "constraint with several targets and weights",
+   "multi target constraint blending"
+  ],
+  "CNST-05": [
+   "space switching",
+   "dynamic parenting",
+   "switch the parent space",
+   "space switch between hand and world",
+   "change the parent over time"
+  ],
+  "CNST-06": [
+   "transform limits",
+   "joint limits",
+   "limit rotation range",
+   "geometry constraint",
+   "normal and tangent constraint"
+  ],
+  "CNST-07": [
+   "constraint conflicts",
+   "dependency cycle",
+   "fix cycle warning",
+   "constraint fighting each other",
+   "cycle in the dependency graph"
+  ],
+  "SKIN-06": [
+   "copy skin weights",
+   "transfer weights between meshes",
+   "copy weights to another mesh",
+   "transfer skin weights from old mesh to new mesh"
+  ],
+  "SKIN-07": [
+   "add influence",
+   "remove influence",
+   "add a joint to the skin",
+   "rebind the skin after changing the skeleton",
+   "update the bound skeleton influences"
+  ],
+  "SKIN-08": [
+   "dual quaternion skinning",
+   "skinning method linear or dual quaternion",
+   "change the skinning method",
+   "classical linear versus dual quaternion"
+  ],
+  "SKIN-09": [
+   "delta mush",
+   "smoothing deformer for the skin",
+   "corrective smoothing deformer",
+   "add a delta mush deformer"
+  ],
+  "SKIN-10": [
+   "helper joints",
+   "twist joints",
+   "roll joints",
+   "add twist and helper joints",
+   "extra joints for the shoulder or forearm"
+  ],
+  "SKIN-11": [
+   "export skin weights",
+   "import skin weights",
+   "save the skin weights",
+   "load the skin weights",
+   "save and reload weights"
+  ],
+  "SKIN-12": [
+   "lattice deformer",
+   "wrap deformer",
+   "cluster deformer",
+   "jiggle deformer",
+   "non skeletal deformers"
+  ],
+  "FACE-01": [
+   "facial target set",
+   "facs shapes",
+   "viseme shapes",
+   "define the facial expressions list",
+   "plan the facial shape targets"
+  ],
+  "FACE-02": [
+   "facial joint rig",
+   "jaw and tongue joints",
+   "build the face joints",
+   "eye and jaw joints",
+   "rig the jaw"
+  ],
+  "FACE-03": [
+   "eye look at",
+   "eye aim rig",
+   "blink rig",
+   "eyelid blink setup",
+   "eyes follow a target"
+  ],
+  "FACE-04": [
+   "face control sliders",
+   "facial control ui",
+   "2d face controls",
+   "face slider panel",
+   "face rig control panel"
+  ],
+  "FACE-05": [
+   "lip sync library",
+   "expression library",
+   "lip sync poses",
+   "viseme library for lip sync",
+   "pose library for expressions"
+  ],
+  "FACE-06": [
+   "import facial capture",
+   "facial animation capture import",
+   "map facial mocap to the rig",
+   "import face tracking animation"
+  ],
+  "BSHP-02": [
+   "sculpt the blend shape targets",
+   "mirror blend shape targets",
+   "edit and mirror the shape",
+   "mirror a target to the other side",
+   "sculpt the corrective target"
+  ],
+  "BSHP-03": [
+   "pose driven corrective shape",
+   "corrective blend shape",
+   "pose space deformation",
+   "corrective shape driven by a joint",
+   "fix the elbow collapse with a corrective"
+  ],
+  "BSHP-05": [
+   "combination shapes",
+   "in between shapes",
+   "inbetween blend shape",
+   "combination corrective shapes",
+   "in between targets"
+  ],
+  "ANIM-04": [
+   "block the poses",
+   "pose to pose blocking",
+   "stepped keys blocking",
+   "stepped tangents for blocking",
+   "blocking pass with stepped keys"
+  ],
+  "ANIM-05": [
+   "breakdown poses",
+   "create in betweens",
+   "add breakdowns",
+   "tween machine",
+   "inbetweens between the key poses"
+  ],
+  "ANIM-06": [
+   "copy and paste poses",
+   "mirror a pose",
+   "pose library",
+   "paste mirrored pose",
+   "save poses to a library"
+  ],
+  "ANIM-08": [
+   "playblast",
+   "preview the animation",
+   "flipbook the animation",
+   "make a preview render of the animation",
+   "capture the viewport animation"
+  ],
+  "CURV-05": [
+   "euler filter",
+   "simplify curves",
+   "clean up the animation curves",
+   "curve filters",
+   "unroll rotation curves"
+  ],
+  "CURV-06": [
+   "cycle the curves",
+   "looping curves",
+   "pre and post infinity cycle",
+   "loop the animation curves",
+   "infinity cycle"
+  ],
+  "CURV-08": [
+   "retime the animation",
+   "time warp",
+   "change the timing of the animation",
+   "time editor retime",
+   "speed up or slow down the animation"
+  ],
+  "PATH-01": [
+   "motion trail",
+   "motion path",
+   "show motion paths",
+   "display the motion trails",
+   "show the trajectory"
+  ],
+  "PATH-02": [
+   "edit the motion path",
+   "edit the trajectory",
+   "editable motion trail",
+   "move keys on the trajectory"
+  ],
+  "PATH-03": [
+   "ghosting",
+   "onion skin",
+   "show ghosts of previous and next poses",
+   "ghost selected",
+   "see the previous and next frames"
+  ],
+  "LAYR-01": [
+   "animation layers",
+   "additive layer",
+   "override layer",
+   "add an animation layer",
+   "non destructive animation layer"
+  ],
+  "LAYR-02": [
+   "animation clips",
+   "nonlinear animation",
+   "clips and strips",
+   "nla strips",
+   "time editor clips"
+  ],
+  "LAYR-03": [
+   "blend between clips",
+   "transition between clips",
+   "blend two animation clips",
+   "clip transition blend"
+  ],
+  "LAYR-07": [
+   "fix retargeting problems",
+   "clean up retargeted animation",
+   "retarget offsets",
+   "fix retarget foot sliding",
+   "adjust the retarget offsets"
+  ],
+  "LOCO-01": [
+   "block a walk cycle",
+   "walk cycle contact pose",
+   "contact down passing up",
+   "walk cycle key poses",
+   "blocking the walk"
+  ],
+  "LOCO-02": [
+   "loop the walk cycle",
+   "cycle with root offset",
+   "make the cycle loop seamlessly",
+   "loop with offset",
+   "looping the cycle forward motion"
+  ],
+  "LOCO-03": [
+   "root motion extraction",
+   "extract root motion",
+   "move the root with the character",
+   "root motion from the hips"
+  ],
+  "LOCO-05": [
+   "foot lock",
+   "foot planting",
+   "stop the foot from sliding",
+   "lock the feet to the ground",
+   "plant the foot"
+  ],
+  "LOCO-06": [
+   "procedural locomotion",
+   "procedural walk",
+   "procedural motion graph",
+   "procedural walk cycle generator"
+  ],
+  "SECM-01": [
+   "overlap and follow through",
+   "follow through",
+   "jiggle",
+   "secondary motion spring",
+   "spring dynamics on a chain"
+  ],
+  "SECM-03": [
+   "ragdoll",
+   "physics assisted pose",
+   "ragdoll physics",
+   "let physics pose the character",
+   "simulate a ragdoll"
+  ],
+  "SECM-04": [
+   "muscle simulation",
+   "soft tissue simulation",
+   "muscle deformers",
+   "jiggle muscles simulation"
+  ],
+  "SECM-05": [
+   "bake the simulation",
+   "bake secondary motion to keys",
+   "bake the dynamics to keyframes",
+   "bake sim to animation"
+  ],
+  "MOCP-01": [
+   "import motion capture",
+   "import mocap",
+   "import bvh",
+   "import fbx animation",
+   "bring in the mocap data"
+  ],
+  "MOCP-03": [
+   "clean up mocap",
+   "reduce the mocap keys",
+   "filter mocap data",
+   "simplify mocap curves"
+  ],
+  "MOCP-04": [
+   "edit mocap non destructively",
+   "layer adjustments over mocap",
+   "tweak the mocap on top with layers",
+   "adjust mocap without changing the data"
+  ],
+  "MOCP-05": [
+   "live mocap",
+   "live motion capture stream",
+   "stream mocap",
+   "mocap live link",
+   "real time mocap streaming"
+  ],
+  "TEST-01": [
+   "range of motion test",
+   "test poses",
+   "deformation test poses",
+   "extreme poses to test the skinning",
+   "pose the rig to test deformation"
+  ],
+  "TEST-02": [
+   "control behaviour test",
+   "test all the controls",
+   "test the rig controls",
+   "check each control works"
+  ],
+  "TEST-03": [
+   "rig performance",
+   "profile the rig",
+   "rig speed profiling",
+   "evaluate rig in parallel",
+   "playback speed of the rig"
+  ],
+  "TEST-04": [
+   "rig validation checklist",
+   "rig checklist",
+   "validate the rig",
+   "final rig checks",
+   "rig qa checklist"
+  ],
+  "TEST-05": [
+   "debug the rig",
+   "trace the rig logic",
+   "graph debugger",
+   "node editor to track down connections",
+   "find broken rig connections"
+  ],
+  "CLNP-01": [
+   "reduce keyframes",
+   "key reduction",
+   "keyframe reduction",
+   "reduce the number of keys",
+   "simplify the curves"
+  ],
+  "CLNP-02": [
+   "euler filter",
+   "gimbal lock fix",
+   "fix rotation flips",
+   "unroll the rotations",
+   "filter the euler rotations"
+  ],
+  "CLNP-03": [
+   "foot sliding detection",
+   "find foot sliding",
+   "detect pops in the animation",
+   "check for pops",
+   "spot the foot slides"
+  ],
+  "CLNP-04": [
+   "arc and spacing",
+   "check the arcs",
+   "review the arcs and spacing",
+   "arc review",
+   "motion trail arcs check"
+  ],
+  "CLNP-05": [
+   "animation qa checklist",
+   "final animation checks",
+   "animation delivery checklist",
+   "check frame range and naming before delivery"
+  ],
+  "GAME-01": [
+   "game skeleton budget",
+   "joint count budget",
+   "bone count limit for the game",
+   "limit the number of joints for the engine"
+  ],
+  "GAME-02": [
+   "separate deformation and control rigs",
+   "export only the deform joints",
+   "deformation skeleton for export",
+   "deform rig versus control rig"
+  ],
+  "GAME-03": [
+   "engine compatible skeleton",
+   "match the engine skeleton naming",
+   "game engine joint naming",
+   "skeleton naming for unreal or unity"
+  ],
+  "GAME-04": [
+   "root bone",
+   "root bone for the game",
+   "root motion bone",
+   "add a root joint for the engine"
+  ],
+  "GAME-05": [
+   "animation clips for export",
+   "clip ranges for export",
+   "game export clip ranges",
+   "split the animation into clips for the engine"
+  ],
+  "EXPT-03": [
+   "export gltf",
+   "export glb",
+   "gltf export",
+   "export to gltf character"
+  ],
+  "EXPT-04": [
+   "export usd",
+   "usdskel",
+   "export via usd",
+   "usd skeleton export"
+  ],
+  "EXPT-06": [
+   "round trip validation",
+   "re import the export to check",
+   "validate the exported file by reimporting",
+   "round trip the file"
+  ],
+  "EXPT-08": [
+   "package the rig",
+   "reusable rig asset",
+   "package it as an asset",
+   "reference the rig in scenes",
+   "pack the character as a reusable asset"
+  ],
+  "AUTO-02": [
+   "event hooks",
+   "scene event callbacks",
+   "script job",
+   "notification callback",
+   "run a script when something changes"
+  ],
+  "AUTO-03": [
+   "batch processing",
+   "batch automation",
+   "run it in batch mode",
+   "automate the setup with a script across many files",
+   "mayapy batch"
+  ],
+  "AUTO-04": [
+   "custom tools panel",
+   "custom ui panel",
+   "build a custom tool",
+   "python panel tool",
+   "extend the interface with a custom panel"
+  ],
+  "AUTO-05": [
+   "licensing",
+   "distribution licence",
+   "commercial licence limits",
+   "edition limits for commercial use"
+  ],
+  "XAPP-01": [
+   "common skeleton schema",
+   "shared skeleton schema",
+   "one skeleton definition for all apps"
+  ],
+  "XAPP-02": [
+   "map the skeleton between applications",
+   "cross application skeleton mapping",
+   "humanik definition mapping",
+   "map joint names to another app"
+  ],
+  "XAPP-03": [
+   "animation interchange",
+   "exchange animation between applications",
+   "move animation between apps",
+   "interchange file validation"
+  ],
+  "XAPP-04": [
+   "rig compatibility check",
+   "check the rig is compatible with the target",
+   "compatibility check before transfer"
+  ],
+  "XAPP-05": [
+   "axis conversion",
+   "unit conversion",
+   "rotation order normalisation",
+   "normalise axis and units",
+   "match the up axis and scale"
+  ],
+  "XAPP-06": [
+   "terminology mapping",
+   "map the terminology between applications",
+   "what each application calls the same thing"
+  ]
+ },
+ "docs_checked": {
+  "checked_on": "2026-12-06",
+  "what": "The tool or node NAMES in `terms` exist in the vendor documentation at `sources` (found by search, page text not read in full). It does NOT verify the everyday wording of the phrases. Features not listed here are wording only, with no vendor name to check.",
+  "features": {
+   "CURV-05": {
+    "app": "maya",
+    "terms": [
+     "Euler Filter (Curves menu)",
+     "Simplify Curve (Curves menu)"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2025/ENU/Maya-Animation/files/GUID-619CAE9C-107D-4504-A769-227DDC847153.htm",
+     "https://help.autodesk.com/cloudhelp/2020/ENU/Maya-Animation/files/GUID-455F76C5-F761-4007-AFFE-E0F80BEFB627.htm"
+    ]
+   },
+   "CLNP-02": {
+    "app": "maya",
+    "terms": [
+     "Euler Filter (Curves menu)"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2025/ENU/Maya-Animation/files/GUID-619CAE9C-107D-4504-A769-227DDC847153.htm"
+    ]
+   },
+   "CLNP-01": {
+    "app": "maya",
+    "terms": [
+     "Simplify Curve (Curves menu)"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2020/ENU/Maya-Animation/files/GUID-455F76C5-F761-4007-AFFE-E0F80BEFB627.htm"
+    ]
+   },
+   "MOCP-03": {
+    "app": "maya",
+    "terms": [
+     "Simplify Curve (Curves menu)"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2020/ENU/Maya-Animation/files/GUID-455F76C5-F761-4007-AFFE-E0F80BEFB627.htm"
+    ]
+   },
+   "SKIN-09": {
+    "app": "maya",
+    "terms": [
+     "Delta Mush deformer"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2019/ENU/Maya-CharacterAnimation/files/GUID-D97EE828-6340-49FD-AF1A-F74B031B9874.htm"
+    ]
+   },
+   "PATH-01": {
+    "app": "maya",
+    "terms": [
+     "Motion Trail (Visualize menu)"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2025/ENU/Maya-Animation/files/GUID-9038AD25-861D-4DC8-B457-9DE3B3170BFC.htm"
+    ]
+   },
+   "PATH-02": {
+    "app": "maya",
+    "terms": [
+     "Editable Motion Trail"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2025/ENU/Maya-Animation/files/GUID-9038AD25-861D-4DC8-B457-9DE3B3170BFC.htm"
+    ]
+   },
+   "PATH-03": {
+    "app": "maya",
+    "terms": [
+     "Ghost Selected (Visualize menu)"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2020/ENU/Maya-Animation/files/GUID-6DDE4665-8B7F-4577-B07D-841DEDC700B9.htm"
+    ]
+   },
+   "CURV-08": {
+    "app": "maya",
+    "terms": [
+     "Time Editor, Retime menu"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2027/ENU/Maya-Animation/files/GUID-9129DDEE-63B2-4DE7-833A-82BD75624C85.htm"
+    ]
+   },
+   "LAYR-03": {
+    "app": "maya",
+    "terms": [
+     "Time Editor: Create Transition, clip blending"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2027/ENU/Maya-Animation/files/GUID-9129DDEE-63B2-4DE7-833A-82BD75624C85.htm"
+    ]
+   },
+   "IKFK-10": {
+    "app": "maya",
+    "terms": [
+     "Spline IK solver / IK Spline Handle"
+    ],
+    "sources": [
+     "https://help.autodesk.com/view/MAYAUL/2023/ENU/?guid=GUID-B4EF8784-92D1-4D83-9CA5-A692D06607B8"
+    ]
+   },
+   "SKIN-06": {
+    "app": "maya",
+    "terms": [
+     "copySkinWeights command"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2022/ENU/Maya-Tech-Docs/Commands/copySkinWeights.html"
+    ]
+   },
+   "SKIN-07": {
+    "app": "maya",
+    "terms": [
+     "skinCluster -addInfluence"
+    ],
+    "sources": [
+     "https://help.autodesk.com/cloudhelp/2023/ENU/Maya-Tech-Docs/Commands/skinCluster.html"
+    ]
+   },
+   "ORNT-05": {
+    "app": "houdini",
+    "terms": [
+     "Rig Doctor SOP"
+    ],
+    "sources": [
+     "https://www.sidefx.com/docs/houdini/nodes/sop/kinefx--rigdoctor.html"
+    ]
+   },
+   "TEST-04": {
+    "app": "houdini",
+    "terms": [
+     "Rig Doctor SOP"
+    ],
+    "sources": [
+     "https://www.sidefx.com/docs/houdini/nodes/sop/kinefx--rigdoctor.html"
+    ]
+   },
+   "LAYR-02": {
+    "app": "houdini",
+    "terms": [
+     "Motion Mixer, Motion Clips"
+    ],
+    "sources": [
+     "https://www.sidefx.com/docs/houdini/character/kinefx/motionmixer.html",
+     "https://www.sidefx.com/docs/houdini/character/kinefx/motionclips.html"
+    ]
+   },
+   "MOCP-01": {
+    "app": "houdini",
+    "terms": [
+     "Mocap Import SOP (BVH, ASF/AMC, TRC; FBX goes through FBX Animation Import)"
+    ],
+    "sources": [
+     "https://www.sidefx.com/docs/houdini/nodes/sop/kinefx--mocapimport.html"
+    ]
+   },
+   "AUTO-03": {
+    "app": "houdini",
+    "terms": [
+     "hython"
+    ],
+    "sources": [
+     "https://www.sidefx.com/docs/houdini/render/batch.html"
+    ]
+   },
+   "SECM-03": {
+    "app": "houdini",
+    "terms": [
+     "Ragdoll (animate state)"
+    ],
+    "sources": [
+     "https://www.sidefx.com/docs/houdini/character/kinefx/animatestateragdoll.html"
+    ]
+   },
+   "CTRL-07": {
+    "app": "houdini",
+    "terms": [
+     "APEX character picker"
+    ],
+    "sources": [
+     "https://www.sidefx.com/docs/houdini/nodes/sop/apex--addcharacterpicker.html"
+    ]
+   }
+  }
+ }
+}

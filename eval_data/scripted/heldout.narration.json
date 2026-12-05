@@ -1,0 +1,110 @@
+{
+ "script01": [
+  "Let's combine these into one single object by pressing Ctrl+J.",
+  "Switch over to vertex, edge, or face selection mode and pick the parts of the mesh you want to modify.",
+  "If you want to bring that change back, hit Ctrl+Shift+Z to redo it.",
+  "Hit R on your keyboard to rotate your current selection to the angle you need.",
+  "Press Ctrl+Z to undo that last step if it didn't turn out quite right.",
+  "Now tab into Edit Mode so we can start tweaking the geometry.",
+  "Press P and choose Selection to separate these highlighted faces into their own distinct object."
+ ],
+ "script02": [
+  "Let's redo that previous action using Control Shift Z.",
+  "Now, highlight the mesh elements you want to edit.",
+  "Hit Control J to join the selected objects together.",
+  "Next, select the specific vertices, edges, or faces.",
+  "Press G to move your current selection where you need it.",
+  "Actually, let me undo that last move with Control Z.",
+  "And once more, select the mesh elements to finish up."
+ ],
+ "script03": [
+  "Go ahead and hit R to rotate your current selection slightly.",
+  "Let's undo that last rotation by pressing Control Z.",
+  "Now press Tab to switch back into Object Mode.",
+  "Grab the object and move it over to the side a bit.",
+  "Tab back into Edit Mode so we can select some of these mesh elements.",
+  "Click to select the main object in the viewport.",
+  "Finally, hit Tab once more to return to Object Mode."
+ ],
+ "script04": [
+  "Let's hit Control Z to undo that last action.",
+  "If you change your mind, just press Shift Control Z to redo it.",
+  "Now press R to rotate your selection into place.",
+  "Next, pick the vertices, edges, or faces you want to work with.",
+  "Let me just undo that change quickly.",
+  "Go ahead and rotate the selection again to fine-tune the angle.",
+  "And select the mesh elements you need for the next step."
+ ],
+ "script05": [
+  "Press P and choose Selection to separate this part into its own distinct object.",
+  "Now let's scale it up slightly using the S key.",
+  "Switch over to Edit mode and select the specific mesh elements you want to adjust.",
+  "Hit Tab to exit Edit mode and head back into Object mode.",
+  "Go ahead and scale the entire object down a bit.",
+  "Actually, let's undo that last scale operation with Ctrl+Z.",
+  "Finally, grab the G key and move your selection into place."
+ ],
+ "script06": [
+  "Go ahead and select the mesh elements you want to work with, whether that's vertices, edges, or faces.",
+  "Hit Tab to exit Edit Mode and jump back into Object Mode.",
+  "Now, press P and choose Selection to separate the highlighted geometry into its own new object.",
+  "Select both objects and press Ctrl J to merge them back into a single object.",
+  "Tab back into Edit Mode, select the parts you need, and press P again to separate them.",
+  "Press R to rotate your current selection to match the desired angle.",
+  "Finally, split that newly rotated geometry off into its own object using the P menu."
+ ],
+ "script07": [
+  "First, let's grab the selection and move it slightly over.",
+  "Hit S to scale it up a bit until it fits your layout.",
+  "Next, jump into Edit Mode and select the mesh elements you want to tweak.",
+  "Go ahead and scale those selected components to adjust their size.",
+  "Hit Tab to return to Object Mode.",
+  "Now let's scale the object once more to get the final proportion right.",
+  "Finally, press P to separate the selected geometry into its own distinct object."
+ ],
+ "script08": [
+  "Let's start by pressing S to scale our object up a bit.",
+  "Next, hit Tab to jump into Edit Mode so we can work on the geometry.",
+  "Oops, let's undo that last tweak using Ctrl Z.",
+  "Now, go ahead and select these vertices here to prepare for the next step.",
+  "Actually, let's redo that step with Ctrl Shift Z.",
+  "Press Tab again to switch back over to Object Mode.",
+  "Finally, hit R and rotate the object into position."
+ ],
+ "script09": [
+  "Tab into Edit Mode to start tweaking the geometry.",
+  "Press R to rotate the selection into place.",
+  "Switch back into Edit Mode so we can work on the mesh.",
+  "Now grab the selected geometry and move it over a bit.",
+  "Select both objects and press Ctrl J to join them into a single object.",
+  "Click to select the main object here.",
+  "Jump into Edit Mode one more time."
+ ],
+ "script10": [
+  "Let's start by pressing S to scale this selection up a bit to get the right dimensions.",
+  "Next, click on the object in the viewport to select it.",
+  "Press G to grab and move the selection into position.",
+  "Now, hit Tab to return to Object Mode.",
+  "Go ahead and select the other object here.",
+  "Press S once more to scale this down just a touch.",
+  "Finally, press P and separate the selected geometry into a new object."
+ ],
+ "script11": [
+  "Go ahead and hit R to rotate the selection into place.",
+  "Now, press P and choose Selection to separate this geometry into its own object.",
+  "Select both parts and press Ctrl J to join them back into a single object.",
+  "Let's undo that step with Ctrl Z.",
+  "Next, click on the target object to select it.",
+  "Hit Ctrl Z once again to undo that selection.",
+  "Finally, press Shift Ctrl Z to redo the action."
+ ],
+ "script12": [
+  "First, grab the current selection and move it into place.",
+  "Now click directly on the object to select it.",
+  "Let's redo that last action by pressing Shift Control Z.",
+  "Press P and choose Selection to split this geometry into its own object.",
+  "Hit Tab to jump right into Edit Mode.",
+  "Press Tab once more to return to Object Mode.",
+  "Now switch back over into Edit Mode."
+ ]
+}

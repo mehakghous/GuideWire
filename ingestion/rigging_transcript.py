@@ -26,7 +26,8 @@ from .validate import check_structure, sanitize_and_annotate
 # speech about doing something, in rigging vocabulary as well as the general cues
 _ACTION = re.compile(r"\b(?:create|creating|add|adding|insert|make|making|build|place|put|select|click|go to|use|using|set|setting|bind|binding|paint|painting|"
                      r"mirror|orient|parent|constrain|key|keyframe|bake|export|import|rotate|move|drag|draw|name|rename|let'?s|we'?ll|we'?re going to|"
-                     r"i'?m going to|you can|you'?ll|want to|have to|need to|go ahead)\b", re.I)
+                     r"i'?m going to|you can|you'?ll|want to|have to|need to|go ahead|"
+                     r"enable|turn on|open|run|apply|head (?:in)?to|organi[sz]e|tidy|scrub|map|load|set up|connect|activate|configure|tweak|adjust|layer|trace|package|sculpt|define|fix|lock)\b", re.I)
 _FILLER = re.compile(r"^(?:(?:okay|ok|so|now|alright|right|well|and|then|next|first|also|just|um|uh|yeah|guys|everyone|hello|hi)\b[,.\s]*)+", re.I)
 _CHATTER = re.compile(r"\b(?:welcome|in this (?:video|tutorial|lesson)|(?:show|showing) you how to|going to (?:show|assume)|i (?:will|am going to) be (?:showing|using)|hope (?:that|this)|let me know|thanks? for watching|subscribe|see you|last (?:video|tutorial)|previous (?:video|tutorial)|went over|we (?:learned|covered|went)|assume (?:that )?you (?:do )?know|any questions|in the description|check out)\b", re.I)
 _TESTING = re.compile(r"\b(?:let\'?s test|to test|test (?:it|this|the|out)|check (?:if|that|whether)|just check|make sure (?:it|that|everything) (?:is )?(?:working|works)|you\'?ll notice|you will notice|see (?:if|that) it works|works (?:like|as|correctly)|now if i|if i (?:go|move|grab|take|click)|you can see|as you can see)\b", re.I)

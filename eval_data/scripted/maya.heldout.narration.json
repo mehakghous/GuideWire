@@ -1,0 +1,110 @@
+{
+ "script01": [
+  "Let me show you how to export the scene as a glTF or GLB file for use in web, mobile, or AR and VR environments.",
+  "We'll open up the Node Editor to trace the rig logic and pinpoint standard faulty connections.",
+  "Now let me run a quick key reduction pass on this mocap data to smooth out the noise and strip away extra keys.",
+  "Next, we'll construct the hand and finger skeleton, keeping thumb offsets in mind and maintaining a uniform joint count for each finger.",
+  "Before finalizing, make sure to consider licensing and distribution constraints so your asset works within standard edition limits.",
+  "We're going to set our skinning deformation method to dual quaternion here to eliminate that candy-wrapper effect and preserve joint volume.",
+  "Lastly, let me package up this character asset so it's fully modular and ready to be reused across future projects."
+ ],
+ "script02": [
+  "First, let's build the facial joint rig for the jaw, eyes, and tongue, hooking up control curves to drive the jaw and eyelid joints.",
+  "Next, we'll construct a reverse-foot setup so our heel, ball, and toe rolls can all be managed through a single pivot control.",
+  "Now, normalize the skin weights so they cleanly sum to one, and clamp the maximum influences to keep the deformer efficient.",
+  "Let's package our completed character rig into a Maya Asset so it can be easily published and reused across different scenes.",
+  "To make the walk cycle move continuously across the scene, we'll loop the animation using a root offset.",
+  "Here, we'll add a soft-tissue muscle simulation to achieve natural volume preservation and realistic jiggle as the character moves.",
+  "Finally, run a keyframe reduction filter on the animation curves to clean up extra keys while retaining the exact motion."
+ ],
+ "script03": [
+  "First, let's define our animation clips and frame ranges so we can bundle multiple motions into a single file for export.",
+  "Next, go to File Export and select glTF or GLB format, perfect for deployment across web, mobile, and AR or VR environments.",
+  "Now, pop open the Graph Editor and adjust these animation curves to fine-tune the timing and spacing of our motion.",
+  "Let's run through a quick final animation QA checklist to confirm our frame range is correct, unkeyed channels are removed, and naming conventions are consistent.",
+  "Next, we'll bake all the secondary motion into keyframes, turning dynamic physics into editable and portable animation data.",
+  "Before handing off the rig, follow this pre-release validation checklist to ensure all controls, constraints, and joint structures behave correctly.",
+  "Finally, let me enable live mocap streaming so we can preview incoming performance data right inside our viewport in real time."
+ ],
+ "script04": [
+  "To send your model to web, mobile, or AR/VR platforms, go to File > Export All and select the glTF or GLB format.",
+  "Next, let's auto-generate a complete biped skeleton and base rig straight from our template guides.",
+  "Now we'll block out a classic four-key walk cycle by posing the contact, down, passing, and up positions.",
+  "Keep an eye on your game engine skeleton budget by checking total joint counts and vertex influence limits.",
+  "Let's start by importing our main character mesh into the scene, making sure it's ready for deformation.",
+  "I'll generate a lightweight proxy mesh for animation so you can pose easily while keeping the full-res geometry accessible.",
+  "Finally, save your work with a new version number and reopen the file to verify that all assets and rigs stay intact."
+ ],
+ "script05": [
+  "Let's set up driven keys so your custom control curve directly drives the blend shape target weights.",
+  "Next, attach a dynamic hair or tail chain to the main rig so it reacts naturally with secondary simulation.",
+  "Now, build out the hand skeleton, making sure to offset the thumb correctly and keep joint counts consistent across fingers.",
+  "Open the Trax Editor to convert your keyframes into reusable animation clips and arrange them along the timeline.",
+  "We'll package this completed character into a container asset so it can be easily published and reused across scenes.",
+  "Set up transform limits and geometry constraints to keep your controls bounded within a safe range or locked to a surface.",
+  "Finally, loop the walk cycle using post-infinity with offset, allowing the character to move forward continuously."
+ ],
+ "script06": [
+  "First, let's create and set up our IK handle, placing the end effector target where it is easy to manipulate.",
+  "Next, turn on ghosting to get an onion-skin view of the surrounding poses in your viewport.",
+  "To clear any posing changes, select your rig controls and reset them back to their neutral rest transforms.",
+  "Now bring up the facial control GUI with its 2D sliders so we can drive expressions effortlessly.",
+  "Let's generate a low-res proxy mesh for fast viewport playback during heavy animation work.",
+  "If you notice any weird rotational flips on your keyframes, run an Euler filter in the Graph Editor to clean them up.",
+  "Finally, import the main deformable character mesh into the scene so it is ready for skinning."
+ ],
+ "script07": [
+  "Let's organize the scene hierarchy by grouping the rig root, geometry, and controls with clear naming conventions and display layers.",
+  "Next, head into your project settings to set the correct frame rate and match the animation time range.",
+  "You can edit the skeleton's topology even after creating it by inserting, deleting, or reparenting joints as needed.",
+  "Now, let's plan out our facial target set using standard FACS shapes and key visemes for speech.",
+  "To make sure the rig runs smoothly, open the Evaluation Toolkit and run a performance profile to check playback speed.",
+  "We'll set up point, orient, and scale constraints so specific attributes inherit transforms independently.",
+  "Finally, let's script some procedural locomotion to drive the character's gait automatically."
+ ],
+ "script08": [
+  "To save time, we can store our character's poses in the pose library and easily copy, paste, or mirror them across the rig.",
+  "Make sure your rig maintains a single root node with a clean parent-child hierarchy so all joints are depth-ordered correctly.",
+  "When working with motion capture, use animation layers to tweak the performance non-destructively without altering the original data.",
+  "Turn on Auto-Keyframe and define custom keying sets to speed up your workflow and quickly capture control movements.",
+  "Now, let's draw an IK handle from the start joint down to the end joint to build our inverse kinematics chain.",
+  "Keep in mind how Maya's terminology maps to general animation concepts so you can easily translate your skills across software.",
+  "Finally, adjust your playback range at the bottom and scrub through the timeline to test the loop and review your timing."
+ ],
+ "script09": [
+  "First, let's set up script access to your scene data so you can programmatically read and edit the rig and animation.",
+  "Next, we'll attach dynamic chains for simulating elements like tails, hair, or cloth directly onto the rig.",
+  "Now, use a time-warp or retime node to tweak your animation timing without having to manually re-key everything.",
+  "Let's configure an IK/FK switch on the limbs, giving animators the flexibility to blend seamlessly between both modes.",
+  "Next, drive your blend shapes using custom drivers so control movements automatically adjust target weights.",
+  "Now we'll set up bendy, segmented limbs to handle smooth twisting and soft stretching during extreme poses.",
+  "Finally, import or generate the deformable character mesh that will bind to our complete rig system."
+ ],
+ "script10": [
+  "To tweak our mocap performance non-destructively, we'll set up an animation layer to add adjustments on top of the base motion.",
+  "Select your character mesh along with the skeleton, and run a standard Bind Skin with automatic weights to get a initial deformation pass.",
+  "Head into the Graph Editor to adjust your tangent types and interpolation, giving you smooth control over the easing into and out of keyframes.",
+  "If you need to update the skeleton structure later, you can add or remove influences and re-bind without losing your existing weight work.",
+  "Let's add some twist and helper joints around the shoulders and elbows to clean up any volume collapse when the limbs rotate.",
+  "Once everything looks good, bake the animation down to convert all constraints, layers, and dynamics into clean, editable keyframes.",
+  "Finally, apply a time warp curve to retime the entire sequence effortlessly without having to manually shift individual keys."
+ ],
+ "script11": [
+  "First, let's run a few control behavior tests to double-check our resets, channel limits, and symmetry settings.",
+  "Next, adjust your frame rate and set the time range so playback and export timing remain completely consistent.",
+  "Now we'll review the motion arcs and spacing to make sure the overall movement flows naturally.",
+  "Go ahead and hook up your control attributes or drivers so their values directly drive the target shape weights.",
+  "We can also use Python to programmatically access and edit scene data for both the rig and animation keys.",
+  "Let me set up procedural locomotion here to automatically generate realistic gait cycles on the fly.",
+  "Finally, open the Profiler tool to measure our rig's performance and check real-time playback speeds."
+ ],
+ "script12": [
+  "First, let's bake that secondary physics motion down to keyframes so it's fully editable and portable.",
+  "Now we'll generate custom control curves for the rig, keeping the handles clear, color-coded, and uniform in size for the animator.",
+  "Go ahead and use the Mirror Joint tool to duplicate our left-side skeleton over to the right automatically.",
+  "Next, set up your quick selection sets and visibility groups to keep the viewport clean and speed up control picking.",
+  "Pay attention to your rotation modes here\u2014switching to gimbal mode will help you spot and avoid gimbal lock early on.",
+  "Let's export the character as an Alembic cache to bake down all the vertex deformations into lightweight geometry.",
+  "Finally, open the character mapper to align your joint naming conventions across different animation software."
+ ]
+}

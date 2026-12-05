@@ -673,7 +673,7 @@ def ground_houdini_node(ctx: GroundContext, ref: TargetRef) -> Grounded:
     if hou.get("popups"):                                                   # a Houdini menu is open: say what to do in it, not that the node is missing from the network
         return Grounded("node", NOT_FOUND, None, 0.5, ("a Houdini menu is open but no row of it reads exactly this node",), f"In the Tab menu, type {ref.label} and click it in the list.", label=ref.label)
     return Grounded("node", NOT_FOUND, _hrect(net_rect) if net_rect else None, 0.6, (f"no {ref.label} node is in view in {path}",),
-                    f"{ref.label} is not in the part of {path} that is shown: create it, or pan the network editor to it.", label=ref.label)
+                    f"{ref.label} is not in the part of {path} that is shown. If it exists, pan the network editor to it; if not, press Tab with the mouse over the network editor, type {ref.label} and pick it from the list.", label=ref.label)
 
 
 def ground_houdini_pane(ctx: GroundContext, ref: TargetRef) -> Grounded:

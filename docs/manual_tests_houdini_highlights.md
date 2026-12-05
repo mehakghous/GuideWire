@@ -19,15 +19,15 @@ Why: the steps below name `packfolder1`, `box1` and `skeleton1`. The scene is th
 ```powershell
 venv\Scripts\python scripts\seed_houdini_highlights_test.py
 ```
-Expect: `added: Houdini highlight test (4 steps)` and a login file `local_data\houdini_highlights_test_login.txt` (open it to read the email and password).
-Why: a separate database, so your own tutorials are untouched. The tutorial has 4 steps: (1) select `packfolder1`, (2) set Replace Method, (3) press Tab in the network editor, (4) create a Skeleton Blend node.
+Expect: `added: Houdini highlight test (5 steps)` and a login file `local_data\houdini_highlights_test_login.txt` (open it to read the email and password).
+Why: a separate database, so your own tutorials are untouched. The tutorial has 5 steps: (1) go inside `geo1` (a freshly opened scene shows /obj, so the nodes inside geo1 are not on screen until you double-click it), (2) select `packfolder1`, (3) set Replace Method, (4) press Tab in the network editor, (5) create a Skeleton Blend node.
 
 **0.3 Start the app with that database:**
 ```powershell
 $env:GUIDEWIRE_DB = "C:\dev\GuideWire\local_data\houdini_highlights_test.sqlite"
 venv\Scripts\python -m app.ui.main_window
 ```
-Log in with the email and password from the login file. In the list, click **Houdini highlight test (4 steps)**.
+Log in with the email and password from the login file. In the list, click **Houdini highlight test (5 steps)**.
 
 **0.4 Make sure nothing is left from earlier:** close Houdini. Delete `guidewire.json` from your Houdini preferences `packages` folder if it exists. On this computer that folder is `C:\Users\Ayesha Raza\OneDrive\Documents\houdini22.0\packages` (Windows redirects Documents to OneDrive; the app prints the exact path after you press Connect). Delete `%LOCALAPPDATA%\GuideWire\probe.houdini.json` if it exists.
 Why: test 3 needs the "not connected" state.
@@ -43,7 +43,7 @@ Why: test 3 needs the "not connected" state.
 | A3 | Press **Connect Houdini**. In the notice press **No**. | Nothing changes. Check in File Explorer: `guidewire.json` does **not** exist in the `packages` folder named in 0.4. | Nothing may be written to your Houdini preferences without a yes. | |
 | A4 | Press **Connect Houdini** again, press **Yes**. | Status line: "GuideWire is set to connect when Houdini starts. Start (or restart) Houdini." (or "Houdini is still starting" if a probe file exists). The status line also prints the file's path. That file now exists (open it in Notepad: it names `C:/dev/GuideWire/vision/houdini_pkg`). **Houdini only reads this file when it starts: a Houdini that was already open must be closed completely (File > Quit) and opened again. This is the most common reason for "no highlights".** The button now reads **Disconnect Houdini**. | The connect action wrote exactly one file, and the same button can undo it. | |
 | A5 | Close Houdini completely (File > Quit). Start it again from the Start menu and type nothing in it. Open `local_data\houdini_test_scene.hip` (File > Open). In the network editor (bottom right) double-click the **geo1** box. Click **packfolder1**. Wait up to 30 seconds. | The "cannot see inside" line and the Connect button go away. The file `%LOCALAPPDATA%\GuideWire\probe.houdini.json` exists. In your Houdini preferences folder only `packages\guidewire.json` was added by GuideWire. | Houdini started the probe by itself from the package file: no typed commands. The first read can take ~15 s while Houdini loads. | |
-| A6 | In the app, step 1 "Select the Pack Folder node" is active. Look at Houdini (in front). Click **packfolder1** if it is not selected. | A coloured box on the **packfolder1** tile in the network editor, and nothing else. When it is selected the step completes by itself ("Done" is not needed). | The node's rectangle comes from Houdini itself (exact), and the step completes only when Houdini reports the node selected. | |
+| A6 | In the app, step 2 "Select the Pack Folder node" is active (after step 1: double-click geo1). Look at Houdini (in front). Click **packfolder1** if it is not selected. | A coloured box on the **packfolder1** tile in the network editor, and nothing else. When it is selected the step completes by itself ("Done" is not needed). | The node's rectangle comes from Houdini itself (exact), and the step completes only when Houdini reports the node selected. | |
 | A7 | Step 2 "Set Replace Method on Pack Folder" is active with **packfolder1** selected and the parameter pane showing **Pack Folder**. | A box on the **Replace Method** row of the parameter pane (the label to the right edge of the pane), not on the whole pane. | The row is found by reading the words in the parameter pane and matching them to Pack Folder's own list of labels. | |
 | A8 | Click empty space in the network editor so **no node** is selected (the parameter pane goes empty or shows /obj). | No box on Replace Method. The guide says to select the Pack Folder node first. | A parameter must never be boxed when its node is not the one shown. | |
 | A9 | Step 3 "Open the Tab menu" is active. | The network editor is outlined, with the words "Press Tab with the mouse over the network editor." | A pane is a declared place ("work here"), never a stand-in for a control that was not found. | |
@@ -110,3 +110,6 @@ Run through the real session code (`SessionEngine` + `VisionBridge` + the real v
 - **Cause 4 (a bug I fixed):** the selected row of the Tab menu (white text on red) was not read, so no box. Each open menu is now read from its own image.
 - **Result after the fixes, in the real session path:** step 1 "Found packfolder1" with a box on its tile; step 2 "Found Replace Method" with a box on its row; step 4 "Found Skeleton Blend" with a box on the Tab menu row. Step 3 (Tab) was not re-run in the session path: its outline was seen earlier.
 - **Not tested by me:** the drawing of the box on screen by the app's overlay window (I ran the decision logic, not the Qt overlay). Your eyes on A6, A7 and B2 cover that.
+
+
+**Layout warning:** GuideWire (and any other window) must not sit over Houdini's network editor or parameter pane. A box is withheld on purpose while a window covers it, and the step title now says so ("Another window covers this part of Houdini: move or close it."). Put Houdini on the left and the app on the right, or shrink Houdini so they do not overlap.

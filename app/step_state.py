@@ -223,7 +223,10 @@ def assess(step: Step, observed: dict, ground: Callable[[TargetRef], Gated], ent
     if g.ok and gr.state == VISIBLE and gr.rect is not None:
         return StepState("visible", f"Found {gr.label or ref.label}", (gr.note or f"Click {ref.label}.") + tail, ref, gr, True, prog, sc, keys)
     if gr.state in (HIDDEN, OFFSCREEN, WRONG):
-        return StepState("hidden", f"Cannot reach {ref.label} yet", gr.note + tail, ref, gr, g.ok, prog, sc, keys)
+        title = f"Cannot reach {ref.label} yet"
+        if ref.kind in ("node", "parm", "pane") and gr.note and (gr.rect is None or gr.state == WRONG):      # Houdini blocker (a window on top, Start Here) or the wrong node selected: the reason is the title, so it is what the learner reads
+            title = gr.note.split(". ")[0].rstrip(".") + "."
+        return StepState("hidden", title, gr.note + tail, ref, gr, g.ok, prog, sc, keys)
     if gr.state == WORDS:
         return StepState("acting", "Do this in Houdini" if ref.kind in ("node", "parm", "pane") else "Do this in the 3D view", (_how(step, keys) + " " + other_way).strip(), ref, gr, False, prog, "", keys, other_way)
     why = "Several places match" if gr.ambiguous else ("Open it first" if gr.state == NOT_OPEN else "Looking for it")

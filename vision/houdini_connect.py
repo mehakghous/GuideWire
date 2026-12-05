@@ -28,7 +28,7 @@ def documents_dir() -> Path:
         try:
             import ctypes
             buf = ctypes.create_unicode_buffer(260)
-            if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:     # type: ignore[attr-defined]  CSIDL_PERSONAL
+            if getattr(ctypes, "windll").shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:     # 5 = CSIDL_PERSONAL
                 return Path(buf.value)
         except Exception:
             pass

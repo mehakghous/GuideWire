@@ -5,6 +5,7 @@
 Every check says what KIND of evidence it is, and the kinds are never mixed:
   accuracy   measured against a human gold file (eval_data/gold). Reported as INFO: no pass mark is set because none has been calibrated.
   proxy      measured on the output alone or against an independent signal (captions, the real interface catalog). Can be fooled; it flags, it does not prove.
+  proxy (frames)  with --video-dir: whether the picture agrees with the steps (ingestion/eval/frames.py): text on screen, Blender's mode, a visible change, "shown" claims
   agreement  how much repeated runs of the same video agree with each other. Stable is not the same as right.
 Status: PASS, WARN or FAIL against THRESHOLDS below (starting values, NOT calibrated: tune them against the gold videos), or INFO (no threshold).
 A run is FAIL if any check fails, WARN if any warns, else OK. Exit code 1 when any run is FAIL.
@@ -34,11 +35,12 @@ from .phase1 import _step_text, accuracy, load_gold, structure
 # (warn_below, fail_below) for rates where more is better; (warn_above, fail_above) for the two marked "max". Not calibrated.
 THRESHOLDS = {
     "steps": (4, 2), "video_covered": (0.5, 0.2), "with_time": (0.9, 0.5), "guidable": (0.4, 0.15), "target_resolved": (0.8, 0.5),
-    "caption_alignment": (0.6, 0.3), "repeat_agreement": (0.6, 0.3), "flags_per_step": (1.5, 3.0), "past_end": (0, 0),
+    "caption_alignment": (0.6, 0.3), "frame_text": (0.5, 0.25), "frame_mode": (0.7, 0.4), "frame_change": (0.5, 0.25), "visual_claim_supported": (0.6, 0.3),
+    "repeat_agreement": (0.6, 0.3), "flags_per_step": (1.5, 3.0), "past_end": (0, 0),
 }
 MAX_IS_BAD = {"flags_per_step", "past_end"}      # for these a HIGHER value is worse
 REGRESSION_DROP = 0.07
-TRACKED = ("video_covered", "guidable", "with_time", "target_resolved", "caption_alignment", "text_recall_core", "step_support")
+TRACKED = ("video_covered", "guidable", "with_time", "target_resolved", "caption_alignment", "frame_text", "visual_claim_supported", "text_recall_core", "step_support")
 ALIGN_PAD_S, ALIGN_MIN, SAME_MIN = 5.0, 0.3, 0.5
 
 
@@ -139,7 +141,7 @@ def _previous(history: Path, video_id: str | None, app: str) -> dict | None:
 
 
 def health(sl: StepList, name: str, *, gold_dir: Path, cues: list[Cue] | None = None, siblings: list[StepList] | None = None,
-           previous: dict | None = None) -> dict:
+           previous: dict | None = None, frames: dict | None = None) -> dict:
     s = structure(sl)
     gold = load_gold(gold_dir, sl.video_id)
     acc = accuracy(sl, gold)
@@ -147,6 +149,7 @@ def health(sl: StepList, name: str, *, gold_dir: Path, cues: list[Cue] | None = 
               "flags_per_step": s["flags_per_step"], "past_end": s["past_end"], "target_resolved": target_resolved(sl),
               "caption_alignment": caption_alignment(sl, cues) if cues else None,
               "repeat_agreement": repeat_agreement(siblings) if siblings and len(siblings) > 1 else None}
+    values.update({k: v for k, v in (frames or {}).items() if k != "steps_checked"})
     checks = [_check(k, v, "proxy") for k, v in values.items() if v is not None]
     checks = [dict(c, kind="agreement") if c["check"] == "repeat_agreement" else c for c in checks]
     if acc["gold"]:
@@ -162,10 +165,23 @@ def health(sl: StepList, name: str, *, gold_dir: Path, cues: list[Cue] | None = 
     st = {c["status"] for c in checks}
     return {"file": name, "video_id": sl.video_id, "app": sl.app, "model": sl.model_id, "prompt": sl.prompt_version,
             "verdict": "FAIL" if "FAIL" in st else "WARN" if "WARN" in st else "OK", "checks": checks, "values": now,
-            "has_gold": acc["gold"], "has_captions": bool(cues)}
+            "has_gold": acc["gold"], "has_captions": bool(cues), "has_frames": frames is not None}
 
 
-def run(paths: list[Path], gold_dir: Path, captions_dir: Path | None, history: Path, cost_log: Path, record: bool) -> list[dict]:
+def _frames(sl: StepList, video_dir: Path | None) -> dict | None:
+    """Frame checks when the video file and the OCR are both here; otherwise None (the run is simply not checked that way, never failed for it)."""
+    from .frames import find_video, frame_checks
+    video = find_video(video_dir, sl.video_id)
+    if video is None:
+        return None
+    try:
+        return frame_checks(sl, video)
+    except Exception as e:                                      # OcrUnavailable or a codec problem: say so instead of hiding it
+        print(f"frame checks skipped for {sl.video_id}: {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+
+
+def run(paths: list[Path], gold_dir: Path, captions_dir: Path | None, history: Path, cost_log: Path, record: bool, video_dir: Path | None = None) -> list[dict]:
     loaded = [(p, StepList.model_validate_json(p.read_text(encoding="utf-8"))) for p in paths]
     groups = defaultdict(list)
     for _, sl in loaded:
@@ -173,7 +189,7 @@ def run(paths: list[Path], gold_dir: Path, captions_dir: Path | None, history: P
     rows = []
     for p, sl in loaded:
         sib = groups[(sl.video_id, sl.app, sl.prompt_version, sl.model_id)]
-        rows.append(health(sl, p.name, gold_dir=gold_dir, cues=load_cues(captions_dir, sl.video_id), siblings=sib, previous=_previous(history, sl.video_id, sl.app)))
+        rows.append(health(sl, p.name, gold_dir=gold_dir, cues=load_cues(captions_dir, sl.video_id), siblings=sib, previous=_previous(history, sl.video_id, sl.app), frames=_frames(sl, video_dir)))
     if record:
         history.parent.mkdir(parents=True, exist_ok=True)
         rev = _git_rev()
@@ -187,7 +203,7 @@ def run(paths: list[Path], gold_dir: Path, captions_dir: Path | None, history: P
 def render(rows: list[dict]) -> str:
     out = []
     for r in rows:
-        out.append(f"{r['verdict']:4}  {r['file']}  ({r['app']}, prompt {r['prompt']}, gold {'yes' if r['has_gold'] else 'no'}, captions {'yes' if r['has_captions'] else 'no'})")
+        out.append(f"{r['verdict']:4}  {r['file']}  ({r['app']}, prompt {r['prompt']}, gold {'yes' if r['has_gold'] else 'no'}, captions {'yes' if r['has_captions'] else 'no'}, frames {'yes' if r['has_frames'] else 'no'})")
         out += [f"        {c['status']:4} {c['kind']:9} {c['check']:22} {c['value']}  {c['note']}".rstrip() for c in r["checks"] if c["status"] != "PASS" or c["kind"] == "accuracy"]
     n = {v: sum(r["verdict"] == v for r in rows) for v in ("OK", "WARN", "FAIL")}
     out.append(f"{len(rows)} runs: {n['OK']} OK, {n['WARN']} WARN, {n['FAIL']} FAIL. Thresholds are uncalibrated starting values; accuracy lines exist only where a human gold file does.")
@@ -199,12 +215,13 @@ def main(argv=None) -> int:
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--gold-dir", type=Path, default=Path("eval_data") / "gold")
     ap.add_argument("--captions-dir", type=Path, help="directory with <video id>.json or .transcript.txt captions (enables caption alignment)")
+    ap.add_argument("--video-dir", type=Path, help="directory with <video id>.mp4 (or .mkv/.webm/.mov) files you are allowed to use (enables the frame and OCR checks)")
     ap.add_argument("--history", type=Path, default=Path("runs") / "health" / "history.jsonl")
     ap.add_argument("--cost-log", type=Path, default=Path("runs") / "budget" / "cost_log.jsonl")
     ap.add_argument("--record", action="store_true", help="append a row per run to the history file")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    rows = run(a.files, a.gold_dir, a.captions_dir, a.history, a.cost_log, a.record)
+    rows = run(a.files, a.gold_dir, a.captions_dir, a.history, a.cost_log, a.record, a.video_dir)
     print(json.dumps(rows, indent=1) if a.json else render(rows))
     return 1 if any(r["verdict"] == "FAIL" for r in rows) else 0
 

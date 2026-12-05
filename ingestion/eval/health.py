@@ -6,6 +6,7 @@ Every check says what KIND of evidence it is, and the kinds are never mixed:
   accuracy   measured against a human gold file (eval_data/gold). Reported as INFO: no pass mark is set because none has been calibrated.
   proxy      measured on the output alone or against an independent signal (captions, the real interface catalog). Can be fooled; it flags, it does not prove.
   proxy (frames)  with --video-dir: whether the picture agrees with the steps (ingestion/eval/frames.py): text on screen, Blender's mode, a visible change, "shown" claims
+  proxy (walk)    with --walk: whether the guide drew a rectangle in a real Blender for the steps that name something it can find (highlight_drawn, and highlight_right = OCR finds the target's label inside each exact box, with its chance rate; no pass marks yet)
   agreement  how much repeated runs of the same video agree with each other. Stable is not the same as right.
 Status: PASS, WARN or FAIL against THRESHOLDS below (bracketed against the gold-backed runs, see the comment on THRESHOLDS; not statistically calibrated), or INFO (no threshold).
 A run is FAIL if any check fails, WARN if any warns, else OK. Exit code 1 when any run is FAIL.
@@ -46,7 +47,7 @@ THRESHOLDS = {
 }
 MAX_IS_BAD = {"flags_per_step", "past_end"}      # for these a HIGHER value is worse
 REGRESSION_DROP = 0.07
-TRACKED = ("video_covered", "guidable", "with_time", "target_resolved", "caption_alignment", "frame_text", "visual_claim_supported", "text_recall_core", "step_support")
+TRACKED = ("highlight_drawn", "video_covered", "guidable", "with_time", "target_resolved", "caption_alignment", "frame_text", "visual_claim_supported", "text_recall_core", "step_support")
 ALIGN_PAD_S, ALIGN_MIN, SAME_MIN = 5.0, 0.3, 0.5
 
 
@@ -131,6 +132,22 @@ def spend(video_id: str | None, log: Path) -> dict:
     return out
 
 
+def walk_rate(path: Path) -> dict:
+    """From a scripts/live_guidance_walk.py result file: of the steps that name something the guide can find, the share where a rectangle was drawn in a real Blender
+    (at either look). It says the guide POINTED somewhere, not that the place was right (that needs ground truth, as scripts/vision_live_suite.py has for toolbar tools)."""
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    need = {r["step"] for r in rows if r["needs"]}
+    drawn = {r["step"] for r in rows if r["rect"]} & need
+    out = {"highlight_drawn": round(len(drawn) / len(need), 3) if need else None}
+    checked = {r["step"] for r in rows if (r.get("right_place") or {}).get("ok") is not None}
+    right = {r["step"] for r in rows if (r.get("right_place") or {}).get("ok")}
+    chances = [r["right_place"]["chance"] for r in rows if (r.get("right_place") or {}).get("chance") is not None]
+    if checked:                    # OCR of each exact box (rightplace.py): of the steps whose box could be read, the share with the target's label inside it
+        out["highlight_right"] = round(len(right & checked) / len(checked), 3)
+        out["highlight_right_chance"] = round(sum(chances) / len(chances), 3) if chances else None
+    return out
+
+
 def _git_rev() -> str | None:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or None
@@ -147,7 +164,7 @@ def _previous(history: Path, video_id: str | None, app: str) -> dict | None:
 
 
 def health(sl: StepList, name: str, *, gold_dir: Path, cues: list[Cue] | None = None, siblings: list[StepList] | None = None,
-           previous: dict | None = None, frames: dict | None = None) -> dict:
+           previous: dict | None = None, frames: dict | None = None, walk: dict | None = None) -> dict:
     s = structure(sl)
     gold = load_gold(gold_dir, sl.video_id)
     acc = accuracy(sl, gold)
@@ -156,6 +173,7 @@ def health(sl: StepList, name: str, *, gold_dir: Path, cues: list[Cue] | None = 
               "caption_alignment": caption_alignment(sl, cues) if cues else None,
               "repeat_agreement": repeat_agreement(siblings) if siblings and len(siblings) > 1 else None}
     values.update({k: v for k, v in (frames or {}).items() if k != "steps_checked"})
+    values.update(walk or {})
     checks = [_check(k, v, "proxy") for k, v in values.items() if v is not None]
     checks = [dict(c, kind="agreement") if c["check"] == "repeat_agreement" else c for c in checks]
     if acc["gold"]:
@@ -187,7 +205,7 @@ def _frames(sl: StepList, video_dir: Path | None) -> dict | None:
         return None
 
 
-def run(paths: list[Path], gold_dir: Path, captions_dir: Path | None, history: Path, cost_log: Path, record: bool, video_dir: Path | None = None) -> list[dict]:
+def run(paths: list[Path], gold_dir: Path, captions_dir: Path | None, history: Path, cost_log: Path, record: bool, video_dir: Path | None = None, walks: dict[str, Path] | None = None) -> list[dict]:
     loaded = [(p, StepList.model_validate_json(p.read_text(encoding="utf-8"))) for p in paths]
     groups = defaultdict(list)
     for _, sl in loaded:
@@ -195,7 +213,8 @@ def run(paths: list[Path], gold_dir: Path, captions_dir: Path | None, history: P
     rows = []
     for p, sl in loaded:
         sib = groups[(sl.video_id, sl.app, sl.prompt_version, sl.model_id)]
-        rows.append(health(sl, p.name, gold_dir=gold_dir, cues=load_cues(captions_dir, sl.video_id), siblings=sib, previous=_previous(history, sl.video_id, sl.app), frames=_frames(sl, video_dir)))
+        rows.append(health(sl, p.name, gold_dir=gold_dir, cues=load_cues(captions_dir, sl.video_id), siblings=sib, previous=_previous(history, sl.video_id, sl.app), frames=_frames(sl, video_dir),
+                           walk=walk_rate(walks[sl.video_id]) if walks and sl.video_id in walks else None))
     if record:
         history.parent.mkdir(parents=True, exist_ok=True)
         rev = _git_rev()
@@ -222,12 +241,13 @@ def main(argv=None) -> int:
     ap.add_argument("--gold-dir", type=Path, default=Path("eval_data") / "gold")
     ap.add_argument("--captions-dir", type=Path, help="directory with <video id>.json or .transcript.txt captions (enables caption alignment)")
     ap.add_argument("--video-dir", type=Path, help="directory with <video id>.mp4 (or .mkv/.webm/.mov) files you are allowed to use (enables the frame and OCR checks)")
+    ap.add_argument("--walk", action="append", default=[], metavar="VIDEO_ID=FILE", help="a live_guidance_walk result for that video (runs/results/live_walk_*.json): adds highlight_drawn")
     ap.add_argument("--history", type=Path, default=Path("runs") / "health" / "history.jsonl")
     ap.add_argument("--cost-log", type=Path, default=Path("runs") / "budget" / "cost_log.jsonl")
     ap.add_argument("--record", action="store_true", help="append a row per run to the history file")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    rows = run(a.files, a.gold_dir, a.captions_dir, a.history, a.cost_log, a.record, a.video_dir)
+    rows = run(a.files, a.gold_dir, a.captions_dir, a.history, a.cost_log, a.record, a.video_dir, dict((k, Path(v)) for k, v in (w.split("=", 1) for w in a.walk)))
     print(json.dumps(rows, indent=1) if a.json else render(rows))
     return 1 if any(r["verdict"] == "FAIL" for r in rows) else 0
 

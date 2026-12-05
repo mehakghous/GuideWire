@@ -94,3 +94,24 @@ def test_thresholds_keep_every_gold_backed_run_off_FAIL_and_catch_the_known_fail
         assert r["verdict"] != "FAIL", (f.name, [c for c in r["checks"] if c["status"] == "FAIL"])
     assert checked >= 6
     assert health(_sl([_step(1, "only step", 0, 3)], dur=520), "bad.json", gold_dir=gold)["verdict"] == "FAIL"
+
+
+def test_walk_rate_counts_steps_that_got_a_rectangle(tmp_path):
+    from ingestion.eval.health import walk_rate
+    rows = [{"step": 1, "needs": ["tool:Move"], "rect": [1, 2, 3, 4]}, {"step": 1, "needs": ["tool:Move"], "rect": None},          # two looks at one step: drawn at one is enough
+            {"step": 2, "needs": ["menu:Add"], "rect": None}, {"step": 3, "needs": [], "rect": [1, 1, 1, 1]}]                       # step 3 has nothing findable: not counted
+    p = tmp_path / "walk.json"
+    p.write_text(json.dumps(rows), encoding="utf-8")
+    assert walk_rate(p) == {"highlight_drawn": 0.5}
+    r = health(_sl(GOOD), "w.json", gold_dir=tmp_path, walk=walk_rate(p))
+    assert any(c["check"] == "highlight_drawn" and c["status"] == "INFO" for c in r["checks"])
+
+
+def test_walk_rate_reports_right_place_with_its_chance_rate(tmp_path):
+    from ingestion.eval.health import walk_rate
+    rows = [{"step": 1, "needs": ["menu:Add"], "rect": [1, 1, 1, 1], "right_place": {"ok": True, "chance": 0.0}},
+            {"step": 2, "needs": ["menu:Add"], "rect": [1, 1, 1, 1], "right_place": {"ok": False, "chance": 0.25}},
+            {"step": 3, "needs": ["tab:Data"], "rect": [1, 1, 1, 1], "right_place": None}]               # a region hint: not checked
+    p = tmp_path / "w.json"
+    p.write_text(json.dumps(rows), encoding="utf-8")
+    assert walk_rate(p) == {"highlight_drawn": 1.0, "highlight_right": 0.5, "highlight_right_chance": 0.125}

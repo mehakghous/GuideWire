@@ -234,10 +234,12 @@ def _read(properties: list[str], attributes: list[str]) -> dict:
 
 def register() -> None:
     global _server
+    if _server is not None:                         # started already (the startup script runs more than once per session)
+        return
     _server = probe_core.start("houdini", _read)
 
 
 def unregister() -> None:
     global _server
-    probe_core.stop(_server)
+    probe_core.stop(_server, "houdini")
     _server = None

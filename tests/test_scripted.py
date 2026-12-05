@@ -21,3 +21,13 @@ def test_scripts_are_repeatable_and_never_repeat_an_operation_back_to_back():
 def test_the_real_route_reads_a_plain_instruction_at_its_slot():
     text, dur = layout(["Press R to rotate it.", "Okay."])
     assert ("transform.rotate", 0.0) in produced(text, dur)
+
+
+def test_widened_phrasings_are_read_and_descriptions_still_are_not():
+    from ingestion.transcript_ingest import choose_ops
+    ids = lambda t: [o.id for o, _ in choose_ops(t)]       # noqa: E731
+    assert ids("press ctrl j to join these selected objects into one") == ["object.join"]
+    assert ids("let's redo that last action using shift ctrl z") == ["history.redo"]
+    assert ids("tab back into edit mode so we can tweak it") == ["mode.enter_edit"]
+    assert ids("head back into object mode once again") == ["mode.enter_object"]
+    assert ids("because these two vertices belong to separate objects blender restricts me") == []

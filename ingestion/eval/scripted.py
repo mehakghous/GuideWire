@@ -91,11 +91,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--key", default="default")
+    ap.add_argument("--set", default="", help="name of a separate set (own scripts and narration files), e.g. heldout, so a set is never tuned against")
+    ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args(argv)
     DIR.mkdir(parents=True, exist_ok=True)
-    sp, np_ = DIR / "scripts.json", DIR / "narration.json"
+    pre = f"{a.set}." if a.set else ""
+    sp, np_ = DIR / f"{pre}scripts.json", DIR / f"{pre}narration.json"
     if a.generate or not sp.exists():
-        sp.write_text(json.dumps(make_scripts(), indent=1), encoding="utf-8")
+        sp.write_text(json.dumps(make_scripts(seed=a.seed), indent=1), encoding="utf-8")
     scripts = json.loads(sp.read_text(encoding="utf-8"))
     if a.generate:
         np_.write_text(json.dumps(generate(scripts, a.key), indent=1), encoding="utf-8")

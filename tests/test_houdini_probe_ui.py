@@ -133,7 +133,7 @@ def test_the_snapshot_has_panes_visible_nodes_the_parameter_pane_and_the_viewer(
     assert set(names) == {"packfolder1", "box1"}                                                  # far1 is not in view: left out
     assert names["packfolder1"]["rect"][:2] == [1110, 532] and names["packfolder1"]["label"] == "Pack Folder" and names["packfolder1"]["selected"]
     assert ui["parm"] == {"node": "/obj/gw_test/packfolder1", "type": "packfolder", "label": "Pack Folder",
-                          "labels": ["Parent Folder", "Replace Method", "Pack Output", "Names", "Name", "Type"], "rect": [932, 165, 433, 201]}
+                          "labels": ["Parent Folder", "Replace Method", "Pack Output", "Names", "Name", "Type"], "folders": {"Name": ["Names"], "Type": ["Names"]}, "rect": [932, 165, 433, 201]}
     assert ui["viewer"] == {"state": "sopview", "rect": [33, 197, 865, 433]}
 
 
@@ -156,3 +156,21 @@ def test_the_revision_moves_only_when_the_interface_changes():
     r = p.Revisions()
     a = r.bump("ui", {"x": 1})
     assert r.bump("ui", {"x": 1}) == a and r.bump("ui", {"x": 2}) == a + 1
+
+
+def test_parm_folders_names_the_folders_around_each_parameter():
+    import houdini_probe as hp
+
+    class T:
+        def __init__(self, label, kids=None):
+            self._l, self._k = label, kids
+            if kids is not None:
+                self.parmTemplates = lambda: self._k
+
+        def label(self):
+            return self._l
+
+    class G:
+        def entries(self):
+            return [T("Name"), T("Settings", [T("Rate"), T("Advanced", [T("Seed")])])]
+    assert hp.parm_folders(G()) == {"Rate": ["Settings"], "Seed": ["Settings", "Advanced"]}

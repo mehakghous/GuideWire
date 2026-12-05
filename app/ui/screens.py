@@ -694,6 +694,10 @@ class SessionScreen(QWidget):
         self.watch_label = QLabel("")                    # the status line: what GuideWire sees, in words
         self.watch_label.setWordWrap(True)
         self.watch_label.setObjectName("hint")
+        self.connect_button = QPushButton("Connect Houdini")      # shown only while a Houdini session cannot see inside Houdini (vision/houdini_connect.py)
+        self.connect_button.setVisible(False)
+        self.connect_button.clicked.connect(self.connect_houdini)
+        self.confirm_connect = lambda text: QMessageBox.question(self, "Connect Houdini", text) == QMessageBox.StandardButton.Yes       # replaceable in tests
         self.cover_label = QLabel("")
         self.cover_label.setWordWrap(True)
         self.cover_label.setObjectName("error")
@@ -795,6 +799,7 @@ class SessionScreen(QWidget):
         guide.body.addWidget(self.watch_box)
         guide.body.addWidget(self.panel_box)
         guide.body.addWidget(self.watch_label)
+        guide.body.addWidget(self.connect_button)
         guide.body.addWidget(self.cover_label)
         guide.body.addWidget(self.side_button)
         guide.body.addWidget(self.status)
@@ -1085,6 +1090,7 @@ class SessionScreen(QWidget):
         tick = self.bridge.apply(e, look)
         message, hint, keys, rect = self._steady_view(tick, look)
         self.watch_label.setText(message)
+        self._update_connect_button(tick.state)
         self._last_window, self._last_hint, self._last_keys = look.window_rect, hint, keys
         self._last_route = look.target or ""
         if rect is not None:
@@ -1098,6 +1104,43 @@ class SessionScreen(QWidget):
             self.status.setText(tick.message)
             self.viewing = None
             self.refresh()
+
+    def _update_connect_button(self, state: str) -> None:
+        """Houdini sessions only: Connect while GuideWire cannot see inside Houdini and nothing is installed; Disconnect while the startup file is there."""
+        if self._app != "houdini":
+            self.connect_button.setVisible(False)
+            return
+        from vision import houdini_connect
+        if houdini_connect.installed():
+            self.connect_button.setText("Disconnect Houdini")
+            self.connect_button.setVisible(True)
+        else:
+            self.connect_button.setText("Connect Houdini")
+            self.connect_button.setVisible(state == "not_connected")
+
+    def connect_houdini(self) -> None:
+        """Connect Houdini: after the learner agrees to the notice, write the one package file that starts the probe with Houdini. When it is already there the same button removes it."""
+        from vision import houdini_connect
+        if houdini_connect.installed():
+            if not self.confirm_connect("This removes the GuideWire file from your Houdini preferences. Houdini will no longer start the probe, and GuideWire will not be able to highlight inside it. Continue?"):
+                return
+            try:
+                houdini_connect.disconnect()
+            except OSError as exc:
+                self.watch_label.setText(f"Could not remove the file ({type(exc).__name__}). Delete {houdini_connect.package_path()} yourself.")
+                return
+            self.connect_button.setText("Connect Houdini")
+            self.watch_label.setText("Disconnected. Restart Houdini to stop the probe that is running now.")
+            return
+        if not self.confirm_connect(houdini_connect.CONSENT + " Continue?"):
+            return
+        try:
+            houdini_connect.connect()
+        except OSError as exc:
+            self.watch_label.setText(f"Could not connect Houdini ({type(exc).__name__}). Start the probe by hand as written in docs/houdini_grounding.md.")
+            return
+        self.connect_button.setText("Disconnect Houdini")
+        self.watch_label.setText(f"{houdini_connect.status(answering=False).text} (File written: {houdini_connect.package_path()})")
 
     def _steady_view(self, tick, look):
         """What to show for this look: the message, the hint, the keys and the rectangle. The screen read flickers (a menu that was read on one look is missed on the next), and the words under the heading then

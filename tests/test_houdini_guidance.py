@@ -87,7 +87,7 @@ def test_a_label_the_node_does_not_have_or_that_is_not_read_never_gets_a_guessed
     r = g.ground_target(ctx(), TargetRef(kind="parm", label="Target Pattern", prop="Target Pattern", panel="Pack Folder"))
     assert r.state == g.WORDS and r.rect is None
     r = gate(g.ground_target(ctx(words=[]), TargetRef(kind="parm", label="Reload Names", prop="Reload Names", panel="Pack Folder")))
-    assert r.result.state == g.NOT_OPEN and r.result.rect == Rect(932, 165, 433, 201) and "scroll it or open the folder" in r.result.note       # the pane as a region, not a field
+    assert r.result.state == g.NOT_OPEN and r.result.rect is None and not r.ok and "scroll it or open the folder" in r.result.note       # words only: the whole pane is not a stand-in for the row
     twice = WORDS + [Word("Replace", Rect(992, 300, 50, 14), 9), Word("Method", Rect(1045, 300, 30, 14), 9)]
     assert not gate(g.ground_target(ctx(words=twice), TargetRef(kind="parm", label="Replace Method", prop="Replace Method", panel="Pack Folder"))).ok
 
@@ -153,3 +153,64 @@ def test_the_bridge_draws_the_node_box_from_the_houdini_snapshot(tmp_path):
     tick = bridge.tick(eng, "houdini")
     assert tick.rect == (1110, 532, 87, 21) and tick.phase == "visible"
     db.close()
+
+
+# ---- what blocks pointing at all (Part A of docs/houdini_highlights_plan.md)
+NODE = TargetRef(kind="node", label="Pack Folder", id="packfolder", path=["packfolder1"])
+PARM = TargetRef(kind="parm", label="Replace Method", prop="Replace Method", id="packfolder", panel="Pack Folder")
+PANE = TargetRef(kind="pane", label="network editor", id="NetworkEditor", keys=["Tab"])
+
+
+def test_a_window_over_the_node_means_words_only_not_a_box_over_that_window():
+    covered = dict(SNAP, covered_by=[(753, 479, 606, 242)])                 # Houdini's own Console, measured on 4 Dec 2026, over the lower right of the network editor
+    r = gate(g.ground_target(ctx(covered), NODE))
+    assert not r.ok and r.result.rect is None and "covers" in r.result.note
+    assert gate(g.ground_target(ctx(dict(SNAP, covered_by=[(0, 0, 100, 100)])), NODE)).ok       # a window elsewhere does not matter
+
+
+@pytest.mark.parametrize("ref", [NODE, PARM, PANE])
+def test_the_start_here_window_stops_every_box_and_says_so(ref):
+    r = gate(g.ground_target(ctx(dict(SNAP, start_here=True)), ref))
+    assert not r.ok and r.result.rect is None and "Start Here" in r.result.note
+
+
+# ---- the Tab menu (Part B): measured in Houdini 22.0.466 on 5 Dec 2026 after typing "Skeleton"
+TAB_ROOT, TAB_RESULTS = (1010, 249, 148, 475), (1152, 270, 211, 122)
+TAB_WORDS = [Word("Skeleton", Rect(1029, 277, 43, 8), 1),                                                                         # the text typed in the search field (first window)
+             Word("Animation", Rect(1018, 301, 51, 8), 2),
+             Word("Skeleton", Rect(1181, 277, 42, 8), 3),                                                                         # results window: whole rows
+             Word("Skeleton", Rect(1181, 297, 42, 8), 4), Word("Blend", Rect(1227, 297, 28, 8), 4),
+             Word("Skeleton", Rect(1181, 317, 42, 8), 5), Word("Mirror", Rect(1227, 317, 30, 8), 5)]
+NO_SKELETON = dict(SNAP, network=dict(SNAP["network"], nodes=[SNAP["network"]["nodes"][1]]), popups=[TAB_ROOT, TAB_RESULTS])
+
+
+def test_the_tab_menu_row_that_reads_exactly_the_node_is_boxed():
+    r = gate(g.ground_target(ctx(NO_SKELETON, TAB_WORDS), TargetRef(kind="node", label="Skeleton", id="kinefx::skeleton")))
+    assert r.ok and r.result.rect.y == 273 and r.result.rect.x == 1155 and "Tab menu" in r.result.note       # the "Skeleton" row of the results, not the search field and not "Skeleton Blend"
+    b = gate(g.ground_target(ctx(NO_SKELETON, TAB_WORDS), TargetRef(kind="node", label="Skeleton Blend", id="kinefx::skeletonblend")))
+    assert b.ok and b.result.rect.y == 293
+
+
+def test_no_tab_menu_row_means_no_box_and_the_search_field_is_not_an_entry():
+    ref = TargetRef(kind="node", label="Skeleton", id="kinefx::skeleton")
+    only_root = dict(NO_SKELETON, popups=[TAB_ROOT])                                         # categories only (or the typed text): nothing to click yet
+    r = gate(g.ground_target(ctx(only_root, TAB_WORDS), ref))
+    assert not r.ok
+    none = gate(g.ground_target(ctx(NO_SKELETON, [w for w in TAB_WORDS if w.rect.x < 1100]), ref))
+    assert not none.ok
+
+
+def test_a_parameter_on_another_tab_says_which_tab_and_draws_nothing():
+    snap = dict(SNAP, parm=dict(SNAP["parm"], folders={"Reload Names": ["Settings", "Advanced"]}))
+    r = gate(g.ground_target(ctx(snap, []), TargetRef(kind="parm", label="Reload Names", prop="Reload Names", id="packfolder", panel="Pack Folder")))
+    assert not r.ok and r.result.rect is None and "Open the Settings > Advanced tab" in r.result.note
+
+
+# ---- display conditions (Part C): the words are read on a frame that is not the screen's size; the box must still be in SCREEN pixels
+def test_a_parameter_row_is_in_screen_pixels_when_the_frame_is_smaller():
+    for k in (0.5, 1.0, 0.75):                                                           # frame scale (a downscaled capture)
+        words = [Word(w.text, Rect(round(w.rect.x * k), round(w.rect.y * k), max(1, round(w.rect.w * k)), max(1, round(w.rect.h * k))), w.line) for w in WORDS]
+        geo = CaptureGeometry(Rect(0, 0, 1366, 728), round(1366 * k), round(728 * k))
+        c = g.GroundContext(None, None, geo, None, words, houdini=SNAP)
+        r = gate(g.ground_target(c, PARM))
+        assert r.ok and abs(r.result.rect.x - 992) <= 3 and abs(r.result.rect.y - 230) <= 4, (k, r.result.rect)           # the row of "Replace Method" at (992, 232) on the 1366x728 screen

@@ -7,7 +7,7 @@ Every check says what KIND of evidence it is, and the kinds are never mixed:
   proxy      measured on the output alone or against an independent signal (captions, the real interface catalog). Can be fooled; it flags, it does not prove.
   proxy (frames)  with --video-dir: whether the picture agrees with the steps (ingestion/eval/frames.py): text on screen, Blender's mode, a visible change, "shown" claims
   agreement  how much repeated runs of the same video agree with each other. Stable is not the same as right.
-Status: PASS, WARN or FAIL against THRESHOLDS below (starting values, NOT calibrated: tune them against the gold videos), or INFO (no threshold).
+Status: PASS, WARN or FAIL against THRESHOLDS below (bracketed against the gold-backed runs, see the comment on THRESHOLDS; not statistically calibrated), or INFO (no threshold).
 A run is FAIL if any check fails, WARN if any warns, else OK. Exit code 1 when any run is FAIL.
 
 --record appends one row per run to runs/health/history.jsonl and later runs are compared with the previous row for the same video and application: a drop of
@@ -32,11 +32,17 @@ from ..transcript_ingest import clean_cues, parse_timed_text
 from .metrics import similarity
 from .phase1 import _step_text, accuracy, load_gold, structure
 
-# (warn_below, fail_below) for rates where more is better; (warn_above, fail_above) for the two marked "max". Not calibrated.
+# (warn_below, fail_below) for rates where more is better; (warn_above, fail_above) for the two marked "max".
+# BRACKETED on 2026-12-05, NOT statistically calibrated. The 10 step lists that have human gold (6 videos, prompts v7, v9, v10-preds; eval_data/gold) show
+# video_covered 0.30-0.78, guidable 0.31-0.81, flags_per_step 0.6-2.1, target_resolved 0.85-0.97, steps 10-36, with_time 1.0, and none of them is a known failure. The known
+# failures (found by reading, docs/phase1_v7_results_2026-11-07.md) had 1-2 steps and 0.03-0.10 of the video covered. A WARN mark sits just outside the good range,
+# a FAIL mark between the failures and the good range. Rank correlation of these proxies with gold recall and step support on those 10 runs was between -0.6 and +0.5,
+# i.e. no proxy is shown to track accuracy (n = 10, not significant), so a PASS means "no known failure pattern", never "accurate".
+# caption_alignment, frame_* and repeat_agreement had no gold-backed data to bracket with: their marks are still guesses.
 THRESHOLDS = {
-    "steps": (4, 2), "video_covered": (0.5, 0.2), "with_time": (0.9, 0.5), "guidable": (0.4, 0.15), "target_resolved": (0.8, 0.5),
+    "steps": (4, 2), "video_covered": (0.25, 0.15), "with_time": (0.9, 0.5), "guidable": (0.25, 0.1), "target_resolved": (0.8, 0.5),
     "caption_alignment": (0.6, 0.3), "frame_text": (0.5, 0.25), "frame_mode": (0.7, 0.4), "frame_change": (0.5, 0.25), "visual_claim_supported": (0.6, 0.3),
-    "repeat_agreement": (0.6, 0.3), "flags_per_step": (1.5, 3.0), "past_end": (0, 0),
+    "repeat_agreement": (0.6, 0.3), "flags_per_step": (2.5, 4.0), "past_end": (0, 0),
 }
 MAX_IS_BAD = {"flags_per_step", "past_end"}      # for these a HIGHER value is worse
 REGRESSION_DROP = 0.07
@@ -206,7 +212,7 @@ def render(rows: list[dict]) -> str:
         out.append(f"{r['verdict']:4}  {r['file']}  ({r['app']}, prompt {r['prompt']}, gold {'yes' if r['has_gold'] else 'no'}, captions {'yes' if r['has_captions'] else 'no'}, frames {'yes' if r['has_frames'] else 'no'})")
         out += [f"        {c['status']:4} {c['kind']:9} {c['check']:22} {c['value']}  {c['note']}".rstrip() for c in r["checks"] if c["status"] != "PASS" or c["kind"] == "accuracy"]
     n = {v: sum(r["verdict"] == v for r in rows) for v in ("OK", "WARN", "FAIL")}
-    out.append(f"{len(rows)} runs: {n['OK']} OK, {n['WARN']} WARN, {n['FAIL']} FAIL. Thresholds are uncalibrated starting values; accuracy lines exist only where a human gold file does.")
+    out.append(f"{len(rows)} runs: {n['OK']} OK, {n['WARN']} WARN, {n['FAIL']} FAIL. Thresholds are bracketed on 10 gold-backed runs (see THRESHOLDS), not statistically calibrated: PASS means no known failure pattern, not accurate. Accuracy lines exist only where a human gold file does.")
     return "\n".join(out)
 
 

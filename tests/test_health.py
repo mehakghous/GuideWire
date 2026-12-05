@@ -20,7 +20,7 @@ GOOD = [_step(i, f"create joint chain number {i}", i * 10, i * 10 + 9) for i in 
 
 
 def test_status_direction():
-    assert _status("video_covered", 0.1) == "FAIL" and _status("video_covered", 0.4) == "WARN" and _status("video_covered", 0.9) == "PASS"
+    assert _status("video_covered", 0.1) == "FAIL" and _status("video_covered", 0.2) == "WARN" and _status("video_covered", 0.9) == "PASS"
     assert _status("flags_per_step", 5) == "FAIL" and _status("flags_per_step", 0.2) == "PASS"
     assert _status("text_recall_core", 0.1) == "INFO"          # accuracy has no pass mark
 
@@ -73,3 +73,24 @@ def test_record_appends_history_and_the_next_run_is_compared(tmp_path):
 
 def test_spend_without_a_log_is_zero(tmp_path):
     assert spend("vid", tmp_path / "none.jsonl")["usd"] == 0.0
+
+
+def test_thresholds_keep_every_gold_backed_run_off_FAIL_and_catch_the_known_failure_shape():
+    """The calibration pin: the tracked step lists that have human gold (demo/data, qa_suite fixtures) are not failures; one step for a 520 s video is."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    gold = root / "eval_data" / "gold"
+    files = [*(root / "demo" / "data").glob("*.json"), *(root / "tests" / "fixtures" / "qa_suite").glob("steps_*.json")]
+    checked = 0
+    for f in files:
+        if f.name == "manifest.json":
+            continue
+        sl = StepList.model_validate_json(f.read_text(encoding="utf-8"))
+        if not (gold / f"{sl.video_id}.gold.json").exists():
+            continue
+        r = health(sl, f.name, gold_dir=gold)
+        checked += 1
+        assert r["verdict"] != "FAIL", (f.name, [c for c in r["checks"] if c["status"] == "FAIL"])
+    assert checked >= 6
+    assert health(_sl([_step(1, "only step", 0, 3)], dur=520), "bad.json", gold_dir=gold)["verdict"] == "FAIL"

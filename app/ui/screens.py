@@ -62,6 +62,9 @@ class LoginScreen(QWidget):
         self.notice = QLabel("")                                   # something to do next (check your email), not an error
         self.notice.setObjectName("hint")
         self.notice.setWordWrap(True)
+        self.remember_box = QCheckBox("Keep me signed in on this computer")
+        self.remember_box.setChecked(False)                  # off unless the learner asks: a shared school or lab computer must not keep anyone signed in
+        self.remember_box.setToolTip("Tick this on your own computer: a sign-in key (never your password) is kept here, protected by Windows for your account, so you do not have to log in each time. Log Out removes it.")
         self.forgot_button = QPushButton("Forgot your password?")
         self.forgot_button.setObjectName("navLogout")              # a quiet text button
         self.forgot_button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -131,6 +134,7 @@ class LoginScreen(QWidget):
         reset_buttons.addWidget(self.set_password_button)
         form_tile.body.addLayout(reset_buttons)
         form_tile.body.addSpacing(6)
+        form_tile.body.addWidget(self.remember_box)
         form_tile.body.addWidget(self.forgot_button, 0, Qt.AlignmentFlag.AlignLeft)
         form_tile.body.addWidget(self.cancel_reset_button, 0, Qt.AlignmentFlag.AlignLeft)
         form_tile.body.addWidget(self.notice)
@@ -151,7 +155,7 @@ class LoginScreen(QWidget):
         self.form.setRowVisible(self.name, not on)
         self.form.setRowVisible(self.reset_code, on)
         self.form.setRowVisible(self.reset_password, on)
-        for w in (self.login_button, self.register_button):
+        for w in (self.login_button, self.register_button, self.remember_box):
             w.setVisible(not on)
         for w in (self.send_code_button, self.set_password_button, self.cancel_reset_button):
             w.setVisible(on)

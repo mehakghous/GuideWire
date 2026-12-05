@@ -17,6 +17,7 @@ DEFAULTS = {"sync": True, "ai": True, "overlay": True}
 ON_THIS_COMPUTER = (
     "Your tutorials, steps, progress and settings are saved in a database on this computer.",
     "Your password is never stored as text: only a bcrypt hash of it is kept.",
+    "If you choose \"Keep me signed in\", a sign-in key (never your password) is kept on this computer, protected by Windows for your account. Log Out removes it.",
     "Screen guidance reads the window of your 3D application on this computer. It never clicks, types or moves anything, and nothing from your screen is sent online.",
 )
 SENT_ONLINE = (

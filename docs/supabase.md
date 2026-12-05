@@ -80,7 +80,9 @@ The learner can switch syncing off (Privacy screen); then nothing is sent. `app/
 - **Logging in offline.** After a first online login the account is also kept on the computer (email, name, bcrypt hash). With no connection the learner can still log in with it; syncing starts at the next online login.
 - **Password reset.** The learner types their email, gets a 6-digit code by email, types it with a new password. The online account and the local copy both change.
 
+## Staying signed in (done)
+The login screen has "Keep me signed in on this computer" (off by default, so a shared computer never keeps anyone signed in; the learner ticks it on their own computer). When it is ticked, a random sign-in key and, for an online account, the refresh token are kept in `local_data/remember.bin`, protected by Windows (DPAPI) for the current Windows user; the database holds only a hash of the key. At the next start the app goes straight to Home: an online account refreshes its sign-in (and saves the new refresh token, which changes every time), with no connection it opens on the local copy (the Connection card says Offline), and if the online sign-in was revoked it shows the login screen. Log Out, or logging in with the box unticked, deletes the key. Never the password. Code: `app/remember.py`, `Accounts.remember_me` / `auto_login`. On a system without Windows protection nothing is kept.
+
 ## Not done yet (open items)
 - Deleting an online account from inside the app (the Privacy screen says so). Today it is done in the Supabase dashboard.
-- Remembering the online sign-in between runs (the learner logs in each time the app starts; their work is already on the computer).
 - Merging two edits of the same tutorial step by step: the newer whole tutorial wins.

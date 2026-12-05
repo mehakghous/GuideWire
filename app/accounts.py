@@ -18,6 +18,7 @@ import bcrypt
 
 from .cloud import Cloud, CloudAuthError, CloudSession, CloudUnavailable, NullCloud
 from .db import Database
+from .remember import RememberStore
 
 MIN_PASSWORD = 8
 MAX_PASSWORD_BYTES = 72          # bcrypt ignores everything after 72 bytes, so longer passwords are refused instead of silently truncated
@@ -56,11 +57,24 @@ def _user(row: sqlite3.Row) -> User:
 
 
 class Accounts:
-    def __init__(self, db: Database, cloud: Cloud | None = None):
+    def __init__(self, db: Database, cloud: Cloud | None = None, remember: RememberStore | None = None):
         self.db = db
         self.cloud: Cloud = cloud or NullCloud()
-        self.cloud_session: CloudSession | None = None       # set by an online sign up / login; used by the sync
+        self.remember_store = remember                       # "Keep me signed in on this computer" (app/remember.py); None = never kept
+        self._remembered_user_id: int | None = None
+        self._cloud_session: CloudSession | None = None
         self.offline_login = False                           # the last login used the copy on this computer because there was no connection
+
+    @property
+    def cloud_session(self) -> CloudSession | None:
+        """The online sign-in (set by an online sign up / login or a refresh); used by the sync."""
+        return self._cloud_session
+
+    @cloud_session.setter
+    def cloud_session(self, cs: CloudSession | None) -> None:
+        self._cloud_session = cs
+        if cs is not None and self.remember_store is not None and self._remembered_user_id is not None:
+            self.remember_store.update_refresh_token(self._remembered_user_id, cs.refresh_token)       # it changes every time it is used: keep the newest
 
     @property
     def online_enabled(self) -> bool:
@@ -175,9 +189,58 @@ class Accounts:
             raise AccountError(str(e)) from None
         return self._mirror(cs, new_password)
 
-    def sign_out(self) -> None:
-        self.cloud_session = None
+    # ---- staying signed in between runs
+    def remember_me(self, user: User, keep: bool) -> bool:
+        """After a login: keep the learner signed in on this computer (True), or make sure nobody is kept (False). Returns whether a sign-in is now kept."""
+        if self.remember_store is None:
+            return False
+        if not keep:
+            self.remember_store.forget()
+            self._remembered_user_id = None
+            return False
+        kept = self.remember_store.remember(user.id, self._cloud_session.refresh_token if self._cloud_session else None)
+        self._remembered_user_id = user.id if kept else None
+        return kept
+
+    def auto_login(self) -> User | None:
+        """At start-up: the learner who chose to stay signed in, or None (then the login screen shows).
+        An online account goes online again with its refresh token; with no connection it opens on this computer's copy (offline); if the online sign-in was revoked or has
+        expired it asks for the password again."""
+        if self.remember_store is None:
+            return None
+        found = self.remember_store.restore()
+        if found is None:
+            return None
+        uid, refresh = found
+        row = self.db.get_user(uid)
+        user = _user(row)
+        self._remembered_user_id = uid
         self.offline_login = False
+        if not self.online_enabled or not row["remote_id"]:
+            self._cloud_session = None
+            return user                                       # a local account, or no online service on this computer
+        if not refresh:
+            self.remember_store.forget()
+            self._remembered_user_id = None
+            return None
+        try:
+            self.cloud_session = self.cloud.refresh(CloudSession(row["remote_id"], row["email"], row["display_name"], "", refresh))
+            return user
+        except CloudUnavailable:
+            self._cloud_session = None
+            self.offline_login = True                         # no connection: work on this computer's copy; the sync waits
+            return user
+        except CloudAuthError:
+            self.remember_store.forget()                      # revoked or expired: log in again
+            self._remembered_user_id = None
+            return None
+
+    def sign_out(self) -> None:
+        self._cloud_session = None
+        self.offline_login = False
+        self._remembered_user_id = None
+        if self.remember_store is not None:
+            self.remember_store.forget()
 
     def update_profile(self, user_id: int, display_name: str) -> User:
         self.db.update_user(user_id, display_name=display_name.strip())

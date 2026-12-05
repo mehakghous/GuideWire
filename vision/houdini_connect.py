@@ -91,7 +91,7 @@ def status(pref: Path | None = None, answering: bool | None = None, file_live: b
     if (probe_file_live() if file_live is None else file_live):
         return Status(STARTING, "Houdini is still starting. GuideWire connects as soon as it has finished loading.", False, True)
     if installed(pref):
-        return Status(RESTART, "GuideWire is set to connect when Houdini starts. Start (or restart) Houdini.", False, True)
+        return Status(RESTART, "GuideWire is set to connect when Houdini starts. Start (or restart) Houdini: it only reads this file when it starts, so a Houdini that is already open must be closed completely (File > Quit) and opened again.", False, True)
     return Status(NOT_CONNECTED, "GuideWire cannot see inside Houdini yet. Press Connect Houdini, then start Houdini.", True, False)
 
 

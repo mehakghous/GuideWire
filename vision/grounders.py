@@ -657,7 +657,7 @@ def ground_houdini_node(ctx: GroundContext, ref: TargetRef) -> Grounded:
         n = hits[0]
         why = _houdini_blocker(ctx, _hrect(n["rect"]))
         if why:
-            return Grounded("node", WORDS, None, 1.0, (why,), f"{why} Then {n['name']} ({n.get('label') or ref.label}) is the node to use.", label=n["name"])
+            return Grounded("node", HIDDEN, None, 1.0, (why,), f"{why} Then {n['name']} ({n.get('label') or ref.label}) is the node to use.", label=n["name"])
         return Grounded("node", VISIBLE, _hrect(n["rect"]), 0.95, ("the Houdini probe reports the node's tile", f"the node {n['name']} is in {path}"),
                         f"This is {n['name']} ({n.get('label') or ref.label}).", label=n["name"], complete=True)
     if len(hits) > 1:
@@ -670,6 +670,8 @@ def ground_houdini_node(ctx: GroundContext, ref: TargetRef) -> Grounded:
     if len(entries) > 1:
         return Grounded("node", AMBIGUOUS, None, 0.5, (f"{len(entries)} rows of the Tab menu read '{ref.label}'",), f"Pick {ref.label} in the Tab menu.", ambiguous=True, label=ref.label)
     net_rect = hou["network"].get("rect")
+    if hou.get("popups"):                                                   # a Houdini menu is open: say what to do in it, not that the node is missing from the network
+        return Grounded("node", NOT_FOUND, None, 0.5, ("a Houdini menu is open but no row of it reads exactly this node",), f"In the Tab menu, type {ref.label} and click it in the list.", label=ref.label)
     return Grounded("node", NOT_FOUND, _hrect(net_rect) if net_rect else None, 0.6, (f"no {ref.label} node is in view in {path}",),
                     f"{ref.label} is not in the part of {path} that is shown: create it, or pan the network editor to it.", label=ref.label)
 
@@ -683,7 +685,7 @@ def ground_houdini_pane(ctx: GroundContext, ref: TargetRef) -> Grounded:
     note = f"Press {keys} with the mouse over {where}." if keys else f"Work in {where}."
     why = _houdini_blocker(ctx)
     if why:
-        return Grounded("pane", WORDS, None, 1.0, (why,), f"{why} {note}", label=ref.label)
+        return Grounded("pane", HIDDEN, None, 1.0, (why,), f"{why} {note}", label=ref.label)
     if rect is None:
         return Grounded("pane", WORDS, None, 1.0, (f"the Houdini probe reports no {ref.id} pane on screen",), note, label=ref.label)
     return Grounded("pane", HIDDEN, _hrect(rect), 0.9, ("the Houdini probe reports the pane's rectangle",), note, label=ref.label)
@@ -697,7 +699,7 @@ def ground_houdini_parm(ctx: GroundContext, ref: TargetRef) -> Grounded:
     label = ref.prop or ref.label
     why = _houdini_blocker(ctx)
     if why:
-        return Grounded("parm", WORDS, None, 1.0, (why,), f"{why} {label} is in the parameter pane.", label=label)
+        return Grounded("parm", HIDDEN, None, 1.0, (why,), f"{why} {label} is in the parameter pane.", label=label)
     if not parm:
         return Grounded("parm", UNKNOWN, None, 0.0, ("the Houdini probe reports no parameter pane",), f"Find {label} in the parameter pane.", label=label)
     node_label = ref.panel or ""

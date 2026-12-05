@@ -1140,7 +1140,7 @@ class SessionScreen(QWidget):
             self.watch_label.setText(f"Could not connect Houdini ({type(exc).__name__}). Start the probe by hand as written in docs/houdini_grounding.md.")
             return
         self.connect_button.setText("Disconnect Houdini")
-        self.watch_label.setText(houdini_connect.status(answering=False).text)
+        self.watch_label.setText(f"{houdini_connect.status(answering=False).text} (File written: {houdini_connect.package_path()})")
 
     def _steady_view(self, tick, look):
         """What to show for this look: the message, the hint, the keys and the rectangle. The screen read flickers (a menu that was read on one look is missed on the next), and the words under the heading then

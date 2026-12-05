@@ -194,7 +194,8 @@ def assess(step: Step, observed: dict, ground: Callable[[TargetRef], Gated], ent
     other_way = key_alternatives.sentence(alts)
 
     if not pending:
-        what = "Do this in the 3D view" if (keys or any(a.target is not None and a.target.kind == "viewport" for a in step.actions)) else "Do the step as described"
+        houdini = any(a.target is not None and a.target.kind in ("node", "parm", "pane") for a in step.actions)
+        what = ("Do this in Houdini" if houdini else "Do this in the 3D view") if (keys or any(a.target is not None and a.target.kind == "viewport" for a in step.actions)) else "Do the step as described"
         done = bool(prog.done)
         how = (_how(step, keys) + " " + other_way).strip()
         if alts and not done:                                     # a key with another way: point at it (the same gate as any target: no rectangle unless the screen shows it with confidence). With several keys the first
@@ -224,14 +225,15 @@ def assess(step: Step, observed: dict, ground: Callable[[TargetRef], Gated], ent
     if gr.state in (HIDDEN, OFFSCREEN, WRONG):
         return StepState("hidden", f"Cannot reach {ref.label} yet", gr.note + tail, ref, gr, g.ok, prog, sc, keys)
     if gr.state == WORDS:
-        return StepState("acting", "Do this in the 3D view", (_how(step, keys) + " " + other_way).strip(), ref, gr, False, prog, "", keys, other_way)
+        return StepState("acting", "Do this in Houdini" if ref.kind in ("node", "parm", "pane") else "Do this in the 3D view", (_how(step, keys) + " " + other_way).strip(), ref, gr, False, prog, "", keys, other_way)
     why = "Several places match" if gr.ambiguous else ("Open it first" if gr.state == NOT_OPEN else "Looking for it")
     return StepState("locating", f"{why}: {ref.label}", (gr.note or f"Open: {' > '.join(ref.path or [ref.label])}") + tail, ref, gr, False, prog, sc, keys)
 
 
 def _how(step: Step, keys: tuple[str, ...]) -> str:
     if keys:
-        return "Press " + " then ".join(keys) + " with the mouse over the 3D view."
+        pane = next((a.target.label for a in step.actions if a.target is not None and a.target.kind == "pane" and a.target.keys), None)      # Houdini: the key belongs in a named pane
+        return "Press " + " then ".join(keys) + f" with the mouse over {'the ' + pane if pane else 'the 3D view'}."
     if step.how_to:
         return step.how_to[0].text.rstrip(".")
     return step.goal

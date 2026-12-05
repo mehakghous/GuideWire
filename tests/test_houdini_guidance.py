@@ -172,3 +172,29 @@ def test_a_window_over_the_node_means_words_only_not_a_box_over_that_window():
 def test_the_start_here_window_stops_every_box_and_says_so(ref):
     r = gate(g.ground_target(ctx(dict(SNAP, start_here=True)), ref))
     assert not r.ok and r.result.rect is None and "Start Here" in r.result.note
+
+
+# ---- the Tab menu (Part B): measured in Houdini 22.0.466 on 5 Dec 2026 after typing "Skeleton"
+TAB_ROOT, TAB_RESULTS = (1010, 249, 148, 475), (1152, 270, 211, 122)
+TAB_WORDS = [Word("Skeleton", Rect(1029, 277, 43, 8), 1),                                                                         # the text typed in the search field (first window)
+             Word("Animation", Rect(1018, 301, 51, 8), 2),
+             Word("Skeleton", Rect(1181, 277, 42, 8), 3),                                                                         # results window: whole rows
+             Word("Skeleton", Rect(1181, 297, 42, 8), 4), Word("Blend", Rect(1227, 297, 28, 8), 4),
+             Word("Skeleton", Rect(1181, 317, 42, 8), 5), Word("Mirror", Rect(1227, 317, 30, 8), 5)]
+NO_SKELETON = dict(SNAP, network=dict(SNAP["network"], nodes=[SNAP["network"]["nodes"][1]]), popups=[TAB_ROOT, TAB_RESULTS])
+
+
+def test_the_tab_menu_row_that_reads_exactly_the_node_is_boxed():
+    r = gate(g.ground_target(ctx(NO_SKELETON, TAB_WORDS), TargetRef(kind="node", label="Skeleton", id="kinefx::skeleton")))
+    assert r.ok and r.result.rect.y == 273 and r.result.rect.x == 1155 and "Tab menu" in r.result.note       # the "Skeleton" row of the results, not the search field and not "Skeleton Blend"
+    b = gate(g.ground_target(ctx(NO_SKELETON, TAB_WORDS), TargetRef(kind="node", label="Skeleton Blend", id="kinefx::skeletonblend")))
+    assert b.ok and b.result.rect.y == 293
+
+
+def test_no_tab_menu_row_means_no_box_and_the_search_field_is_not_an_entry():
+    ref = TargetRef(kind="node", label="Skeleton", id="kinefx::skeleton")
+    only_root = dict(NO_SKELETON, popups=[TAB_ROOT])                                         # categories only (or the typed text): nothing to click yet
+    r = gate(g.ground_target(ctx(only_root, TAB_WORDS), ref))
+    assert not r.ok
+    none = gate(g.ground_target(ctx(NO_SKELETON, [w for w in TAB_WORDS if w.rect.x < 1100]), ref))
+    assert not none.ok

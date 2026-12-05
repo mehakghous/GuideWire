@@ -83,6 +83,7 @@ class VisionService:
         self._probe: dict | None = None                           # the add-on's state read for the current look
         self._ui_seen: tuple[Any, float] = (None, 0.0)            # (interface revision at the last look, when it last changed)
         self._above: list = []
+        self._popups: list = []
         self.mapper: FrameMapper | None = None        # vision.uimodel.FrameMapper for that look; None whenever `ui` cannot be trusted for the captured frame
 
     @staticmethod
@@ -114,6 +115,9 @@ class VisionService:
             return None, None
         frame = grab(win.rect)
         above = winplatform.windows_above(win.hwnd)
+        self._popups = self._houdini_popups(win) if self.profile.key == "houdini" else []
+        shown = [(p.x, p.y, p.w, p.h) for p in self._popups]
+        above = [r for r in above if (r.x, r.y, r.w, r.h) not in shown]       # a Houdini menu is part of Houdini: its words are read, not blanked
         self._above = above                                  # windows over the application: a rectangle the probe reports under one of them is not shown
         pixels = mask_occluders(frame.pixels, win.rect, above)
         return win, (frame, pixels)
@@ -191,9 +195,20 @@ class VisionService:
         epoch = (observed.get("ui_rev"), observed.get("scene_rev"), (win.rect.x, win.rect.y, win.rect.w, win.rect.h), last.serial if last is not None else 0, True)
         ui = (probe or {}).get("ui")
         if ui is not None:
-            ui = dict(ui, covered_by=[(r.x, r.y, r.w, r.h) for r in self._above], start_here=self._start_here_open(win))
+            ui = dict(ui, covered_by=[(r.x, r.y, r.w, r.h) for r in self._above], start_here=self._start_here_open(win), popups=[(r.x, r.y, r.w, r.h) for r in self._popups])
         ctx = GroundContext(None, None, frame.geometry, pixels, words, layout, None, None, epoch, True, houdini=ui)
         return observed, ctx
+
+    @staticmethod
+    def _houdini_popups(win) -> list:
+        """Houdini's own menus (the Tab menu, its submenus, context menus) are small top-level windows of Houdini's process titled with the program name (measured 5 Dec 2026: 'happrentice'). Windows with a
+        real title (the Console, Start Here) are not menus: they cover Houdini and stay masked."""
+        try:
+            from vision import winplatform
+            names = ("happrentice", "hindie", "houdinicore", "houdinifx", "houdini")
+            return [w.rect for w in winplatform.list_windows() if w.pid == win.pid and w.hwnd != win.hwnd and not w.minimized and w.title.lower() in names]
+        except Exception:
+            return []
 
     @staticmethod
     def _start_here_open(win) -> bool:

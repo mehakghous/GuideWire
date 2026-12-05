@@ -22,6 +22,7 @@ from ingestion.service import Service
 from ingestion.session import Session
 from shared.step_record import StepList
 
+from .problems import plain
 from .chat_context import (DEFAULT_COUNT, DEFAULT_PATH_COUNT, PATH_STAGES, app_in_text, goal_label, is_broad_goal, path_quota, ChatContext, Video, best_of, clearly_general, describe_step, has_topic, is_retry, requested_count, resolve_video, step_number, tutorial_specific,
                            video_details, video_id, wants_best, wants_details, wants_more, wants_selection, wants_steps_from_video, which_one)
 
@@ -239,7 +240,7 @@ class Asker:
                 return self._find(text, app, say)
             return self._answer(text, app, tutorial, title, url, use_model)
         except Exception as e:                                                      # the chat must never end on an error of its own
-            return AskResult(f"Sorry, something went wrong on my side ({type(e).__name__}). Try again.", None, "error", False)
+            return AskResult(plain(e, "answer that"), None, "error", False)
 
     # ------------------------------------------------------------------ finding tutorials
     def _call_discover(self, goal: str, app: str, limit: int, exclude: list[str], check: bool | None = None):
@@ -278,7 +279,7 @@ class Asker:
         try:
             r = self._call_discover(goal, app, limit, ctx.known_ids() if more else [])
         except Exception as e:
-            return AskResult(f"I could not search for tutorials right now ({type(e).__name__}). Try again in a moment.", None, "discovery", False)
+            return AskResult(plain(e, "search for tutorials"), None, "discovery", False)
         sug = list(r.suggestions)[:limit]
         r.suggestions = sug
         if not sug:
@@ -316,7 +317,7 @@ class Asker:
                 r = self._call_discover(f"{label} {query}", app, q + 1, known + [v.key for vs in pool for v in vs], check=False)
             except Exception as e:
                 if not any(pool):
-                    return AskResult(f"I could not search for tutorials right now ({type(e).__name__}). Try again in a moment.", None, "discovery", False)
+                    return AskResult(plain(e, "search for tutorials"), None, "discovery", False)
                 pool.append([])
                 continue
             got = [_video_of(s, r.app or app) for s in list(r.suggestions)[:q + 1]]
@@ -402,8 +403,8 @@ class Asker:
             v.status, v.error = "failed", "it took too long (more than %d minutes)" % max(1, round(self.video_timeout_s / 60))
             return AskResult(f"I gave up turning \"{v.title}\" into steps: {v.error}. Say \"try again\" to retry, or pick a shorter video.", None, "video_steps", False, failed_video=v)
         except Exception as e:
-            v.status, v.error = "failed", f"{type(e).__name__}"
-            return AskResult(f"I could not turn \"{v.title}\" into steps ({v.error}). Say \"try again\" to retry.", None, "video_steps", False, failed_video=v)
+            v.status, v.error = "failed", plain(e, "read the video")
+            return AskResult(f"I could not turn \"{v.title}\" into steps. {v.error} Say \"try again\" to retry.", None, "video_steps", False, failed_video=v)
         if result.steps is None or not result.steps.steps:
             v.status, v.error = "failed", (result.message or "no steps were found").strip()
             return AskResult(f"I could not turn \"{v.title}\" into steps: {v.error}\nNothing was saved. Say \"try again\" to retry, or pick another tutorial.", None, "video_steps", False, failed_video=v)
@@ -451,7 +452,7 @@ class Asker:
             self.model_factory = None
             svc = self._service(app, tutorial, title, url, False)
             out = svc.message(text)
-            return AskResult(f"(The AI model is not available: {str(e)[:120]}. This is the answer from the rules.)\n{_for_the_app(out['text'])}", self._steps(svc), out["route"], False)
+            return AskResult(f"({plain(e, 'reach the AI model')} This is the answer from the rules.)\n{_for_the_app(out['text'])}", self._steps(svc), out["route"], False)
         out = svc.message(text)
         steps = self._steps(svc)
         if steps is None and out["route"] == "standalone" and tutorial is None and svc.answerer is None:

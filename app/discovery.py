@@ -19,6 +19,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .problems import kind
 from shared.paths import writable_root
 
 APPS = ("blender", "maya", "houdini")
@@ -133,10 +134,9 @@ def nothing_found_message(failure: Exception | None = None, no_key: bool = False
     small built-in list was looked at, and saying "nothing matches that well" would blame the learner's words for a problem that is not theirs."""
     small = "so only GuideWire's small built-in list was searched, and it has nothing for this."
     if failure is not None:
-        text = f"{type(failure).__name__} {failure}".lower()
-        if "quota" in text or "403" in text or "ratelimit" in text:
+        if kind(failure) == "quota" or "403" in str(failure):
             return f"YouTube's daily search limit seems to be used up (it resets every day), {small} Try again tomorrow, or paste a video link into New Tutorial."
-        return f"GuideWire could not reach the YouTube search just now ({type(failure).__name__}), {small} Check your internet connection and try again in a moment."
+        return f"GuideWire could not reach the YouTube search just now, {small} Check your internet connection and try again in a moment."
     if no_key:
         return f"No YouTube search key is set on this computer (YOUTUBE_API_KEY in the .env file), {small}"
     if dropped:
@@ -160,7 +160,7 @@ def _dedupe(sug: list[Suggestion], exclude: set[str]) -> list[Suggestion]:
 
 
 def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: bool = True, search=None, metadata=None,
-                   cache_path: Path | None = CACHE_PATH, now=time.time, fit_provider=None, exclude=()) -> DiscoveryResult:
+                   cache_path: Path | None = CACHE_PATH, now=time.time, fit_provider=None, exclude=(), fit_checker=None) -> DiscoveryResult:
     """Never raises: every problem comes back as a message. `limit` is at most how many suggestions (up to MAX_LIMIT); fewer come back when fewer are relevant. `exclude`: video ids or links not to suggest again."""
     limit = max(1, min(int(limit or 3), MAX_LIMIT))
     skip = {x for x in (_vid(v) for v in exclude) if x}
@@ -173,8 +173,8 @@ def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: b
         return DiscoveryResult(message="Describe what you want to learn, for example: I am a beginner and want to rig a leg with IK in Maya.")
     try:
         g = parse_goal(goal, app)
-    except Exception as e:
-        return DiscoveryResult(message=f"I could not read that request ({type(e).__name__}). Try rewording it.")
+    except Exception:
+        return DiscoveryResult(message="I could not read that request. Try rewording it.")
     if g.needs_app:
         return DiscoveryResult(message="Which application do you use: Blender, Maya or Houdini? Tutorials differ completely between them. Pick one, or name it in your request.")
     if g.clarification:
@@ -204,25 +204,29 @@ def find_tutorials(goal: str, app: str | None = None, *, limit: int = 3, live: b
             source = "live"
         except Exception as e:                                      # no quota, no network, a bad key: say so and fall back
             failure = e
-            notes.append(f"The live YouTube search is not available right now ({type(e).__name__}); these come from GuideWire's small local list instead.")
+            notes.append("The live YouTube search is not available right now; these come from GuideWire's small local list instead.")
     elif live:
         no_key = True
         notes.append("No YouTube search key is set on this computer (YOUTUBE_API_KEY in .env), so these come from GuideWire's small local list.")
     if rd is None:
         rd = discover_rigging(goal, app=g.app, limit=limit, local=load_index(), exclude=skip)
     recs, caveat = rd.recommendations, CAVEAT
-    if source == "live" and fit_provider is not None and recs:                  # D2: a model watches the first two minutes of each suggestion
+    if source == "live" and (fit_provider is not None or fit_checker is not None) and recs:                  # D2: a model watches the first two minutes of each suggestion
         try:
-            from ingestion.fit_check import apply_fit_checks
+            from ingestion.fit_check import apply_fit_checks, apply_fits
             before = len(recs)
-            provider = fit_provider() if callable(fit_provider) and not hasattr(fit_provider, "generate_json") else fit_provider
-            recs, _fits = apply_fit_checks(recs, provider, goal, g.app, "beginner" if _BEGINNER.search(goal) else None, drop_wrong_app=True)
+            level = "beginner" if _BEGINNER.search(goal) else None
+            if fit_checker is not None:                                         # made by the AI gateway: no model key on this computer
+                recs = apply_fits(recs, fit_checker(recs, goal, g.app, level), g.app, level, drop_wrong_app=True)
+            else:
+                provider = fit_provider() if callable(fit_provider) and not hasattr(fit_provider, "generate_json") else fit_provider
+                recs, _fits = apply_fit_checks(recs, provider, goal, g.app, level, drop_wrong_app=True)
             if len(recs) < before:
                 dropped = before - len(recs)
                 notes.append(f"{dropped} suggestion(s) were left out because the video itself shows a different application.")
             caveat = "Each suggestion was also checked against the first two minutes of its video (not the whole video), so check it fits before you use it."
-        except Exception as e:                                                  # no key, no budget, no network: keep the title-only ranking and say so
-            notes.append(f"The check against the videos themselves was not possible ({type(e).__name__}); these are ranked from titles only.")
+        except Exception:                                                  # no key, no budget, no network: keep the title-only ranking and say so
+            notes.append("The check against the videos themselves was not possible right now; these are ranked from titles only.")
     sug = _dedupe([_suggestion(r) for r in recs], skip)[:limit]
     notes = [*notes, *rd.notes, caveat]
     msg = "" if sug else nothing_found_message(failure, no_key, dropped)

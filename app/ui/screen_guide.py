@@ -39,8 +39,8 @@ class ScreenGuide:
                 if make is None:
                     from vision.overlay import make_overlay_window as make
                 self._win = make()
-            except Exception as e:
-                self.error = f"{type(e).__name__}: {str(e)[:80]}"
+            except Exception:
+                self.error = "the highlight could not be drawn"
         return self._win
 
     def _draw(self) -> bool:
@@ -55,8 +55,8 @@ class ScreenGuide:
             win.show_click_through()
             self.visible = True
             return True
-        except Exception as e:
-            self.error = f"{type(e).__name__}: {str(e)[:80]}"
+        except Exception:
+            self.error = "the highlight could not be drawn"
             return False
 
     def show(self, rect: Rect4, window: Rect4 | None, label: str = "") -> bool:

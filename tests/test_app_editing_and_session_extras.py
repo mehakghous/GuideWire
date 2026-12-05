@@ -283,7 +283,7 @@ def test_a_failed_answer_is_reported_politely(win):
     win.open_session(tid)
     win.session.question.setText("hello")
     win.session.ask_question()
-    assert "Sorry, that failed" in win.session.answer.text() and "secret" not in win.session.answer.text()
+    assert "Something went wrong" in win.session.answer.text() and "secret" not in win.session.answer.text()
 
 
 # ---------------------------------------------------------------- the review screen and Home

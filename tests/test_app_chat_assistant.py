@@ -192,7 +192,7 @@ def test_a_search_that_finds_nothing_says_so_and_a_broken_one_says_it_could_not_
     out = asker(UNRELATED).ask("give me 5 tutorials for rigging a leg with IK in maya", "maya")
     assert out.videos == [] and out.text
     broken = Asker(discover=lambda goal, app, limit=3, exclude=(): (_ for _ in ()).throw(RuntimeError("x")))
-    assert "could not search" in broken.ask("give me 5 tutorials for rigging a leg", "maya").text
+    assert "search for tutorials" in broken.ask("give me 5 tutorials for rigging a leg", "maya").text
 
 
 def test_a_discovery_function_that_takes_only_goal_and_app_still_works():
@@ -421,7 +421,7 @@ def test_an_exception_a_missing_model_and_an_invalid_link_are_each_a_plain_messa
     a = asker(runner=Runner(ConnectionError("down"), make_ok()))
     out = find(a)
     bad = a.ask("turn the first one into steps", "maya")
-    assert "could not turn" in bad.text and "ConnectionError" in bad.text and bad.guide is None and out.videos[0].status == "failed"
+    assert "could not turn" in bad.text and "ConnectionError" not in bad.text and "internet" in bad.text and bad.guide is None and out.videos[0].status == "failed"
     none = Asker(discover=fake_discover(RELEVANT))
     find(none)
     assert "not set up" in none.ask("turn the first one into steps", "maya").text and none.context.videos[0].status == "failed"

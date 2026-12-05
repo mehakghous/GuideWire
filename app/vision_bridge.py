@@ -149,15 +149,14 @@ def default_service_factory(app: str):
 
 def explain(exc: BaseException) -> str:
     """Plain words for why vision cannot run here."""
-    name = type(exc).__name__
     text = str(exc)
     if isinstance(exc, ImportError) and ("winrt" in text or "ocr" in text.lower()):
         return f"Screen reading needs the Windows OCR packages: {INSTALL_HINT}"
     if isinstance(exc, ImportError):
-        return f"The vision part is missing a package ({text[:80]})."
+        return "The screen-reading part is missing a package. Run pip install -r requirements.txt and start GuideWire again."
     if isinstance(exc, OSError) or "windows" in text.lower():
         return "Screen guidance works on Windows only."
-    return f"Screen guidance is not available ({name})."
+    return "Screen guidance is not available on this computer. Follow the steps by hand: press Done when a step is finished."
 
 
 def _screen_checked(app: str) -> bool:
@@ -261,7 +260,7 @@ class VisionBridge:
             return Look(target, window_rect=window, problem=self._failed[app], problem_state="unavailable")
         except Exception as e:                           # a vision failure must never break the session
             log_every(log, f"look-failed-{type(e).__name__}", 30, logging.WARNING, "a screen look failed: %s: %s", type(e).__name__, e)
-            return Look(target, window_rect=window, problem=f"Screen guidance hit a problem ({type(e).__name__}); use Done when you have finished the step.", keys=step_state.keys_text(step))
+            return Look(target, window_rect=window, problem="Screen guidance hit a problem; use Done when you have finished the step.", keys=step_state.keys_text(step))        # the learner sees plain words; the error type is in the log above
         t_end = time.perf_counter()
         self.stats.looks += 1
         self.stats.ms_look += (t_look - t_start) * 1000

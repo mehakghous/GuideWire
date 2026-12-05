@@ -190,7 +190,7 @@ def test_video_steps_reports_each_failure_in_plain_words_and_never_raises():
     r = video_steps(link, "maya", provider_factory=no_key, fetch_meta=_meta())
     assert r.steps is None and "GEMINI_API_KEY" in r.message
     r = video_steps(link, "maya", provider_factory=lambda: ScriptedProvider([RuntimeError("down")]), fetch_meta=_meta())
-    assert r.steps is None and "could not be read right now" in r.message
+    assert r.steps is None and "Something went wrong" in r.message
 
 
 def test_video_steps_still_works_without_the_youtube_key_and_keeps_the_steps_if_grouping_fails():

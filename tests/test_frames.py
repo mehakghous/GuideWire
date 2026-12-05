@@ -3,9 +3,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 import pytest
+
+cv2 = pytest.importorskip("cv2", reason="OpenCV is not in the CI requirements (video frames need it)")
 
 from ingestion.eval.frames import _seen, find_video, frame_checks, label_tokens
 from shared.grounding import Rect

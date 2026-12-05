@@ -56,6 +56,7 @@ python -m ingestion.cli video URL --app houdini --tier report --dry-run   # wors
 python -m ingestion.cli video URL --app maya --tier iterate --key dev     # real call through the cost guard (cache, ceilings, runs/budget/cost_log.jsonl)
 python -m verification detect                          # which of Blender, Maya, Houdini are installed (headless checks need them)
 python -m verification check steps.json --scene scene.blend   # check each step's expected state against a real scene
+python -m ingestion.eval.health runs/phase1/*.json [--captions-dir local_data/captions] [--record]   # automatic OK/WARN/FAIL per run, no human: proxy checks, accuracy only where gold exists, regression vs the previous recorded run (exit 1 on FAIL)
 python -m ingestion.eval.phase1 runs/phase1/*.json      # structure numbers per run and application; accuracy fields fill in once eval_data/gold/<video id>.gold.json exists
 python scripts/dump_app_vocab.py                       # re-dump the real node types / UI names of the installed applications
 python scripts/build_rigging_matrix.py                 # regenerate docs/rigging_matrix.md and .csv (feature x application)

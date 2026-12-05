@@ -595,6 +595,19 @@ def _same_node_label(a: str, b: str) -> bool:
     return bool(a and b) and _hkey(a).removeprefix("apex") == _hkey(b).removeprefix("apex")
 
 
+def _houdini_blocker(ctx: GroundContext, rect: Rect | None = None) -> str | None:
+    """Why nothing may be pointed at on Houdini's screen right now, or None: the Start Here window is open (words only), or, for a probe rectangle, another window lies over it (the probe knows where the
+    node is, but the capture does not show it, and a box over another window points at the wrong thing)."""
+    if (ctx.houdini or {}).get("start_here"):                 # the welcome window is an ordinary window titled "Start Here" (seen on 4 Dec 2026); the service reports it
+        return "Close the Houdini Start Here window first: it covers the screen."
+    if rect is not None:
+        for c in (ctx.houdini or {}).get("covered_by", []):
+            o = Rect(*c)
+            if rect.x < o.x + o.w and o.x < rect.x + rect.w and rect.y < o.y + o.h and o.y < rect.y + rect.h:
+                return "Another window covers this part of Houdini: move or close it."
+    return None
+
+
 def _houdini_nodes(ctx: GroundContext, ref: TargetRef) -> list[dict]:
     """The visible nodes the target means: by instance name when the step names one, else by type (label or type name)."""
     nodes = ((ctx.houdini or {}).get("network") or {}).get("nodes") or []
@@ -616,6 +629,9 @@ def ground_houdini_node(ctx: GroundContext, ref: TargetRef) -> Grounded:
     path = hou["network"].get("path", "")
     if len(hits) == 1:
         n = hits[0]
+        why = _houdini_blocker(ctx, _hrect(n["rect"]))
+        if why:
+            return Grounded("node", WORDS, None, 1.0, (why,), f"{why} Then {n['name']} ({n.get('label') or ref.label}) is the node to use.", label=n["name"])
         return Grounded("node", VISIBLE, _hrect(n["rect"]), 0.95, ("the Houdini probe reports the node's tile", f"the node {n['name']} is in {path}"),
                         f"This is {n['name']} ({n.get('label') or ref.label}).", label=n["name"], complete=True)
     if len(hits) > 1:
@@ -633,6 +649,9 @@ def ground_houdini_pane(ctx: GroundContext, ref: TargetRef) -> Grounded:
     where = HOUDINI_PANE_WORDS.get(ref.id or "", ref.label)
     rect = next((p.get("rect") for p in hou.get("panes", []) if p.get("type") == ref.id and p.get("rect")), None)
     note = f"Press {keys} with the mouse over {where}." if keys else f"Work in {where}."
+    why = _houdini_blocker(ctx)
+    if why:
+        return Grounded("pane", WORDS, None, 1.0, (why,), f"{why} {note}", label=ref.label)
     if rect is None:
         return Grounded("pane", WORDS, None, 1.0, (f"the Houdini probe reports no {ref.id} pane on screen",), note, label=ref.label)
     return Grounded("pane", HIDDEN, _hrect(rect), 0.9, ("the Houdini probe reports the pane's rectangle",), note, label=ref.label)
@@ -644,6 +663,9 @@ def ground_houdini_parm(ctx: GroundContext, ref: TargetRef) -> Grounded:
     hou = ctx.houdini or {}
     parm = hou.get("parm")
     label = ref.prop or ref.label
+    why = _houdini_blocker(ctx)
+    if why:
+        return Grounded("parm", WORDS, None, 1.0, (why,), f"{why} {label} is in the parameter pane.", label=label)
     if not parm:
         return Grounded("parm", UNKNOWN, None, 0.0, ("the Houdini probe reports no parameter pane",), f"Find {label} in the parameter pane.", label=label)
     node_label = ref.panel or ""
@@ -669,5 +691,5 @@ def ground_houdini_parm(ctx: GroundContext, ref: TargetRef) -> Grounded:
                         f"Set {exact} here.", label=exact, complete=True)
     if len(hits) > 1:
         return Grounded("parm", AMBIGUOUS, None, 0.5, (f"'{exact}' was read {len(hits)} times in the pane",), f"Find {exact} in the parameter pane.", label=exact, ambiguous=True)
-    return Grounded("parm", NOT_OPEN, pane_r, 0.6, (f"{exact} is a parameter of {parm.get('label')} but its label was not read in the pane",),
+    return Grounded("parm", NOT_OPEN, None, 0.6, (f"{exact} is a parameter of {parm.get('label')} but its label was not read in the pane",),
                     f"{exact} is in the parameter pane: scroll it or open the folder that holds it.", label=exact)

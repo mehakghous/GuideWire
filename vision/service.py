@@ -82,6 +82,7 @@ class VisionService:
         self.ui: UiModel | None = None            # vision.uimodel.UiModel from the add-on at the last look, or None (no add-on, an older one, or the snapshot is for another window size)
         self._probe: dict | None = None                           # the add-on's state read for the current look
         self._ui_seen: tuple[Any, float] = (None, 0.0)            # (interface revision at the last look, when it last changed)
+        self._above: list = []
         self.mapper: FrameMapper | None = None        # vision.uimodel.FrameMapper for that look; None whenever `ui` cannot be trusted for the captured frame
 
     @staticmethod
@@ -112,7 +113,9 @@ class VisionService:
         if win is None:
             return None, None
         frame = grab(win.rect)
-        pixels = mask_occluders(frame.pixels, win.rect, winplatform.windows_above(win.hwnd))
+        above = winplatform.windows_above(win.hwnd)
+        self._above = above                                  # windows over the application: a rectangle the probe reports under one of them is not shown
+        pixels = mask_occluders(frame.pixels, win.rect, above)
         return win, (frame, pixels)
 
     def _read_ui(self, win, frame, pixels, properties=None, attributes=None, keys=None) -> None:
@@ -186,8 +189,20 @@ class VisionService:
         observed = merge_observed({}, probe)
         last = self._reader.last
         epoch = (observed.get("ui_rev"), observed.get("scene_rev"), (win.rect.x, win.rect.y, win.rect.w, win.rect.h), last.serial if last is not None else 0, True)
-        ctx = GroundContext(None, None, frame.geometry, pixels, words, layout, None, None, epoch, True, houdini=(probe or {}).get("ui"))
+        ui = (probe or {}).get("ui")
+        if ui is not None:
+            ui = dict(ui, covered_by=[(r.x, r.y, r.w, r.h) for r in self._above], start_here=self._start_here_open(win))
+        ctx = GroundContext(None, None, frame.geometry, pixels, words, layout, None, None, epoch, True, houdini=ui)
         return observed, ctx
+
+    @staticmethod
+    def _start_here_open(win) -> bool:
+        """Houdini's welcome window ("Start Here") is open: it belongs to Houdini's process and covers the middle of the screen at every start until it is closed."""
+        try:
+            from vision import winplatform
+            return any(w.title == "Start Here" and w.pid == win.pid and not w.minimized for w in winplatform.list_windows())
+        except Exception:
+            return False
 
     def reset(self) -> None:
         """Forget what was read, so the next look reads the whole window."""

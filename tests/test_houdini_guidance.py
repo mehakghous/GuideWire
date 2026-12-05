@@ -87,7 +87,7 @@ def test_a_label_the_node_does_not_have_or_that_is_not_read_never_gets_a_guessed
     r = g.ground_target(ctx(), TargetRef(kind="parm", label="Target Pattern", prop="Target Pattern", panel="Pack Folder"))
     assert r.state == g.WORDS and r.rect is None
     r = gate(g.ground_target(ctx(words=[]), TargetRef(kind="parm", label="Reload Names", prop="Reload Names", panel="Pack Folder")))
-    assert r.result.state == g.NOT_OPEN and r.result.rect == Rect(932, 165, 433, 201) and "scroll it or open the folder" in r.result.note       # the pane as a region, not a field
+    assert r.result.state == g.NOT_OPEN and r.result.rect is None and not r.ok and "scroll it or open the folder" in r.result.note       # words only: the whole pane is not a stand-in for the row
     twice = WORDS + [Word("Replace", Rect(992, 300, 50, 14), 9), Word("Method", Rect(1045, 300, 30, 14), 9)]
     assert not gate(g.ground_target(ctx(words=twice), TargetRef(kind="parm", label="Replace Method", prop="Replace Method", panel="Pack Folder"))).ok
 
@@ -153,3 +153,22 @@ def test_the_bridge_draws_the_node_box_from_the_houdini_snapshot(tmp_path):
     tick = bridge.tick(eng, "houdini")
     assert tick.rect == (1110, 532, 87, 21) and tick.phase == "visible"
     db.close()
+
+
+# ---- what blocks pointing at all (Part A of docs/houdini_highlights_plan.md)
+NODE = TargetRef(kind="node", label="Pack Folder", id="packfolder", path=["packfolder1"])
+PARM = TargetRef(kind="parm", label="Replace Method", prop="Replace Method", id="packfolder", panel="Pack Folder")
+PANE = TargetRef(kind="pane", label="network editor", id="NetworkEditor", keys=["Tab"])
+
+
+def test_a_window_over_the_node_means_words_only_not_a_box_over_that_window():
+    covered = dict(SNAP, covered_by=[(753, 479, 606, 242)])                 # Houdini's own Console, measured on 4 Dec 2026, over the lower right of the network editor
+    r = gate(g.ground_target(ctx(covered), NODE))
+    assert not r.ok and r.result.rect is None and "covers" in r.result.note
+    assert gate(g.ground_target(ctx(dict(SNAP, covered_by=[(0, 0, 100, 100)])), NODE)).ok       # a window elsewhere does not matter
+
+
+@pytest.mark.parametrize("ref", [NODE, PARM, PANE])
+def test_the_start_here_window_stops_every_box_and_says_so(ref):
+    r = gate(g.ground_target(ctx(dict(SNAP, start_here=True)), ref))
+    assert not r.ok and r.result.rect is None and "Start Here" in r.result.note

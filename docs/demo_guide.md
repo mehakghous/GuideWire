@@ -79,7 +79,7 @@ Say: "No model was called. A beginner asks where to start in Maya and gets a 12-
 python -m ingestion.cli chat --script demo/chat_tutorial.txt
 python -m ingestion.cli chat --model-tier iterate --script demo/chat_tutorial.txt
 ```
-The first runs offline. Look at the last question, "why do we parent the mesh with automatic weights": the rules say *the source does not say why, I will not guess*; the second (the model, about 0.1 cent a question) gives a real explanation. Say: "Progress commands such as 'done' and 'what's next' stay rule-based so the model can never move the learner. Everything the model says is labelled when it is general knowledge."
+The first runs offline. Look at the last question, "why do we parent the mesh with automatic weights": the rules say *the tutorial does not say why this step is needed*; the second (the model, about 0.1 cent a question) gives a real explanation. Say: "Progress commands such as 'done' and 'what's next' stay rule-based so the model can never move the learner. Everything the model says is labelled when it is general knowledge."
 
 To type your own questions instead of a script, run `python -m ingestion.cli chat --model-tier iterate` and use `/app blender`, then `/load steps demo/data/blender_armature_EBgHRd5tJfE.json`.
 

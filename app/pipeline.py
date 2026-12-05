@@ -37,11 +37,11 @@ MAX_VIDEO_S = 25 * 60                                   # a longer video is refu
 
 def default_video_provider():
     """The real model for turning a video into steps: Gemini 3.6 Flash behind the cost guard (cache, ceilings, log). Raises RuntimeError with a plain message when no key is set."""
-    from dotenv import load_dotenv
+    from shared.paths import load_env
 
     from ingestion.budget import BudgetedProvider, BudgetExceeded, Ceilings, api_key_for
     from ingestion.providers.gemini import GeminiProvider
-    load_dotenv()
+    load_env()
     try:
         return BudgetedProvider(GeminiProvider(api_key=api_key_for("default")), ceilings=Ceilings.from_env(max_usd_run=0.6), label="default")
     except BudgetExceeded as e:
@@ -64,7 +64,7 @@ def _gateway_steps(gateway, url: str, vid: str, app: str, duration: float | None
     return PipelineResult(sl, f"{len(sl.steps)} steps found" + (f" in {len(sl.groups)} groups." if any(s.group_id for s in sl.steps) else "."), notes, "youtube_video", api_calls=1, network_calls=1)
 
 
-def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_meta=None, group: bool = True, on_status=None, gateway=None) -> PipelineResult:
+def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_meta=None, group: bool = True, split: bool = True, on_status=None, gateway=None) -> PipelineResult:
     """A YouTube link in, a step list out: read the video's title and length, have the model watch it (the prompt chosen by measurement for this application), then give the steps display groups.
     Never raises: every failure comes back as a plain message and no steps. `provider_factory` and `fetch_meta` are injected so tests need no network. With a `gateway` (ingestion.gateway_client.GatewayClient) the AI service reads the video and looks it up: no key is needed on this computer."""
     from ingestion.extract import GAP_PASS_APPS, ExtractionError, extract_from_video, fill_gaps, recommended_video_prompt_version
@@ -123,7 +123,10 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
     if title and not sl.title:
         sl = sl.model_copy(update={"title": title})
     notes = [f"Drafted automatically by {sl.model_id} ({sl.prompt_version}) from the video; review the steps before you use them."]
-    if group:
+    if split:
+        from ingestion.split import split_steps
+        sl = split_steps(sl)                                    # one step per how-to line, the original goal as the group label; no model call, no new words
+    if group and not any(s.group_id for s in sl.steps):         # split already gave every step a display group (its original goal): a model call to regroup would only coarsen them again
         say("Grouping the steps...")
         try:
             sl = group_steps(sl, provider_factory())

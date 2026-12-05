@@ -48,7 +48,7 @@ import sys
 from PyQt6 import QtWebEngineWidgets
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QTimer
-app = QApplication([])
+app = QApplication(["guidewire-probe"])        # NOT []: with an empty argument list Chromium aborts ("the program name is not passed to QCoreApplication"), which looked like a crash of Qt WebEngine on every computer
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 v = QWebEngineView()
 v.resize(320, 200)
@@ -103,7 +103,7 @@ def web_engine_problem(probe: bool = True) -> str | None:
         return "Qt WebEngine is not installed (pip install PyQt6-WebEngine)."
     if _minor(qWebEngineVersion()) != _minor(QT_VERSION_STR):
         return f"Qt WebEngine {qWebEngineVersion()} does not match Qt {QT_VERSION_STR}: install the same version of both (see requirements.txt)."
-    return _probe_in_a_separate_process(f"{QT_VERSION_STR}|{qWebEngineVersion()}") if probe else None
+    return _probe_in_a_separate_process(f"{QT_VERSION_STR}|{qWebEngineVersion()}|probe2") if probe else None            # (probe2: answers of the earlier probe, which was itself wrong, are discarded)
 
 
 def web_engine_available() -> bool:
@@ -118,6 +118,7 @@ class VideoPlayer(QWidget):
         self.url: str | None = None
         self.paused = False
         self.view = None
+        self.problem: str | None = None                                    # why the embedded player cannot run here, when the caller already found out (saves another probe)
         self.open_url = lambda url: QDesktopServices.openUrl(QUrl(url))
         self.note = QLabel("")
         self.note.setObjectName("empty")
@@ -161,7 +162,7 @@ class VideoPlayer(QWidget):
             self.stack.setCurrentWidget(self.placeholder)
             return
         if self.view is None:
-            self.note.setText(f"The embedded player cannot be used here: {web_engine_problem() or 'it was switched off'} The video can be watched in the browser.")
+            self.note.setText(f"The embedded player cannot be used here: {self.problem or web_engine_problem() or 'it was switched off'} The video can be watched in the browser.")
             self.open_button.setVisible(bool(url))
             self.stack.setCurrentWidget(self.placeholder)
             return

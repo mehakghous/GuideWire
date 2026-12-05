@@ -96,6 +96,27 @@ def _run_limited(fn, seconds: float):
     return box["value"]
 
 
+@dataclass
+class StepPosition:
+    """Where the learner is in the tutorial they are following, given by the session screen with each question (1-based step numbers): the question is answered about THAT step, knowing which came before.
+    `screen_note` is what GuideWire last saw on their screen, in plain words ("" when it is not watching)."""
+    current: int | None = None
+    done: tuple[int, ...] = ()
+    skipped: tuple[int, ...] = ()
+    screen_note: str = ""
+
+
+# what a learner types in the question box that is really a command: it is never carried out from there (a question never completes, skips or moves a step); the buttons do that
+_ABOUT_THE_STEP = re.compile(r"\b(this|that|it|here|now|step|just|before|previous)\b", re.I)
+PROGRESS_COMMANDS = frozenset({"done_stmt", "skip", "goto", "next", "continue", "resume", "task_change"})
+COMMAND_REPLY = "Questions do not move you through the tutorial. Use the Done, Skip and Previous step buttons for that; ask me anything about the step you are on."
+
+
+def is_progress_command(text: str) -> bool:
+    from ingestion.followup import classify_followup
+    return classify_followup(text) in PROGRESS_COMMANDS
+
+
 class Asker:
     def __init__(self, model_factory=None, discover=None, video_runner=None, video_timeout_s: float = VIDEO_TIMEOUT_S):
         """`model_factory()` returns a ModelAnswerer (or raises when no key is set). None means the AI model is not available.
@@ -109,6 +130,7 @@ class Asker:
         self.video_timeout_s = video_timeout_s
         self.context = ChatContext()
         self._svc: Service | None = None
+        self.position: StepPosition | None = None                 # set by ask(): where the learner is, applied to the answering session on every question
         self._key: tuple | None = None
 
     @property
@@ -126,7 +148,27 @@ class Asker:
                 svc.session.load(tutorial, tutorial=rec)
             svc.answerer = self.model_factory(has_video=bool(url)) if (use_model and self.model_factory) else None
             self._svc, self._key = svc, key
+        self._apply_position(self._svc, tutorial)
         return self._svc
+
+    def _apply_position(self, svc: Service, tutorial: StepList | None) -> None:
+        """Make the answering session say what the session screen says: which step the learner is on, which are done or skipped, what the screen showed. Run on every question, because the answering session
+        outlives the question and the learner moves between them. Only the answering session changes: the learner's real progress belongs to the session screen and no question can touch it."""
+        p, sess = self.position, svc.session
+        if p is None or tutorial is None or sess.steps is None:
+            return
+        ids = [s.id for s in sess.steps.steps]
+        for sid in ids:
+            sess.mark(sid, "pending")
+        for n in p.done:
+            if 1 <= n <= len(ids):
+                sess.mark(ids[n - 1], "done")
+        for n in p.skipped:
+            if 1 <= n <= len(ids):
+                sess.mark(ids[n - 1], "skipped")
+        if p.current is not None and 1 <= p.current <= len(ids):
+            sess.goto(ids[p.current - 1])
+        sess.screen_note = p.screen_note or None
 
     def reset(self) -> None:
         """Forget the answering session (the application or the tutorial changed). What the chat remembers (`context`) stays."""
@@ -139,12 +181,22 @@ class Asker:
 
     # ------------------------------------------------------------------ the one door
     def ask(self, text: str, app: str, *, tutorial: StepList | None = None, title: str | None = None, url: str | None = None, use_model: bool = False,
-            on_status=None, action: str = "", video_key: str = "") -> AskResult:
+            on_status=None, action: str = "", video_key: str = "", position: StepPosition | None = None) -> AskResult:
         """`action` is "steps" or "select" with `video_key` when a card's button was pressed: the video is named outright, nothing is guessed."""
         text = (text or "").strip()
         if not text:
             return AskResult("Type a question first.")
+        if position is not None and is_progress_command(text):
+            return AskResult(COMMAND_REPLY, None, "session_command", False)
+        self.position = position
         say = on_status or (lambda _m: None)
+        if position is not None and position.current is not None and tutorial is not None and not use_model:
+            from .step_help import answer as step_answer
+            from .step_help import kind_of
+            kind = kind_of(text)
+            got = step_answer(kind, tutorial, position.current) if kind else None
+            if got is not None:                                                   # the model is off: answer from the step itself, in plain words
+                return AskResult(got, None, "step_help", False)
         ctx = self.context
         pending, ctx.pending = ctx.pending, ""                                    # a "which one?" question is answered by the next message only
         try:
@@ -385,7 +437,8 @@ class Asker:
                                  "Say \"turn the first one into steps\" (or pick another) and then ask me about it.", None, "context", False)
             return AskResult("There is no tutorial in this chat yet, so I cannot say what an instructor does. Ask me to find tutorials for what you want to learn, "
                              "or pick one of your tutorials below the box. Meanwhile I can answer general questions about the software.", None, "context", False)
-        general = have is not None and clearly_general(text)                        # a question about the software, not the tutorial: answered as one, not from its steps
+        in_session = self.position is not None and _ABOUT_THE_STEP.search(text) is not None     # "why do I need this?" asked on a step is about that step, not about the software in general
+        general = have is not None and clearly_general(text) and not in_session                      # a question about the software, not the tutorial: answered as one, not from its steps
         use_tut = have if (have is not None and not general) else None
         out = self._ask_service(text, app, use_tut, htitle, hurl, use_model)
         if general:
@@ -421,12 +474,12 @@ class Asker:
 def default_model_factory(has_video: bool = False):
     """The real AI for answering: Gemini 3.5 Flash-Lite behind the cost guard, grounded on the knowledge base; with a video link it can also look at a short clip when the steps cannot answer.
     Raises RuntimeError with a plain message when no key is set."""
-    from dotenv import load_dotenv
+    from shared.paths import load_env
 
     from ingestion.answer_model import ModelAnswerer, default_manual
     from ingestion.budget import TIERS, BudgetedProvider, BudgetExceeded, Ceilings, api_key_for
     from ingestion.providers.gemini import GeminiProvider
-    load_dotenv()
+    load_env()
     try:
         provider = BudgetedProvider(GeminiProvider(api_key=api_key_for("default"), model=TIERS["iterate"]), ceilings=Ceilings.from_env(max_usd_run=0.5), label="default")
     except BudgetExceeded as e:

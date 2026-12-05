@@ -5,11 +5,13 @@ Login and Home work. Step Review and Session are placeholders for now (the edito
 from __future__ import annotations
 
 import html
+import time
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QScrollArea, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from .. import key_alternatives
+from ..ask import StepPosition
 from ..accounts import AccountError, AccountNotice, Accounts, User
 from ..db import Database
 from ..pipeline import _YOUTUBE, APPS, request_steps
@@ -18,6 +20,7 @@ from ..prerequisites import prerequisites
 from ..problems import plain
 from ..session_engine import ACTIVE, FINISHED, NOT_STARTED, PAUSED, EngineError, SessionEngine
 from ..step_checks import checkability
+from ..step_timing import range_text, trusted_range
 from ..video_link import watch_url
 from ..step_editor import EditError, StepEditor
 from ..vision_bridge import overlaps
@@ -625,6 +628,7 @@ class SessionScreen(QWidget):
     LOOK_ACTIVE_MS = 400               # looking while the learner works
     LOOK_IDLE_MS = 1500                # looking while they read or are away
     IDLE_AFTER_S = 2.0
+    LOOK_STUCK_S = 20.0                # a look that has not returned after this long is given up on, so the next one can start
     PAUSE_TIP = "Hold the session on this step: nothing is checked or highlighted until you press Resume, so you can read the step, look at the application, or go back."
 
     def __init__(self):
@@ -659,6 +663,8 @@ class SessionScreen(QWidget):
         self.sync = False                       # tests run the look inline and call poll() themselves
         self.guide = ScreenGuide()
         self._busy = False
+        self._busy_since = 0.0
+        self._look_id = 0
         self.timer = QTimer(self)
         self.timer.setInterval(self.LOOK_ACTIVE_MS)
         self.timer.timeout.connect(self.poll)
@@ -669,7 +675,10 @@ class SessionScreen(QWidget):
         self._dismissed_step: str | None = None
         self._last_window = None
         self._last_hint = ""
+        self._last_route = ""
         self._last_keys: tuple[str, ...] = ()
+        self._steady: tuple | None = None                 # what the guide last SHOWED for this step: (phase, message, hint, keys, rect). A different phase must be seen on two looks in a row before it replaces this
+        self._candidate: tuple[str, int] = ("", 0)
         self._shown_step: str | None = None              # the step the guide (highlight, box, status line) is showing: everything is cleared together when it changes
         self._app = "blender"
         self._profile_off = False                        # the learner's profile preference switched screen guidance off for sessions
@@ -800,18 +809,39 @@ class SessionScreen(QWidget):
         steps_tile.body.addWidget(self.steps_list, 1)
         grid.addWidget(head, 0, 0, 1, 3)
         grid.addWidget(step_tile, 1, 0, 1, 2)
-        grid.addWidget(self.prereq_tile, 2, 0, 1, 2)
-        grid.addWidget(progress_tile, 3, 0)
-        grid.addWidget(controls, 3, 1)
-        grid.addWidget(guide, 4, 0, 1, 2)
-        grid.addWidget(steps_tile, 1, 2, 4, 1)
+        grid.addWidget(self.prereq_tile, 3, 0, 1, 2)
+        grid.addWidget(progress_tile, 4, 0)
+        grid.addWidget(controls, 4, 1)
+        grid.addWidget(guide, 5, 0, 1, 2)
+        grid.addWidget(steps_tile, 1, 2, 5, 1)
         self.question_tile = Tile("Ask about this step")
         q_row = QHBoxLayout()
         q_row.addWidget(self.question, 1)
         q_row.addWidget(self.question_button)
         self.question_tile.body.addLayout(q_row)
         self.question_tile.body.addWidget(self.answer, 1)
-        grid.addWidget(self.question_tile, 5, 0, 1, 3)
+        grid.addWidget(self.question_tile, 6, 0, 1, 3)
+        self.video_tile = Tile("The video")                      # the embedded player is put in here only after this computer has shown it can run one (see _attach_player)
+        self.video_tile.setVisible(False)
+        self.video_note = QLabel("")                              # what the tile says while there is no player: no link, checking, or could not start
+        self.video_note.setObjectName("empty")
+        self.video_note.setWordWrap(True)
+        self.video_tile.body.addWidget(self.video_note)
+        self.link_box = QWidget()                                 # for a tutorial that was saved without its video link: paste it here
+        link_row = QHBoxLayout(self.link_box)
+        link_row.setContentsMargins(0, 0, 0, 0)
+        self.link_input = QLineEdit()
+        self.link_input.setPlaceholderText("Paste the YouTube link of this tutorial")
+        self.link_input.returnPressed.connect(self.save_video_link)
+        self.link_button = QPushButton("Add the video link")
+        self.link_button.clicked.connect(self.save_video_link)
+        link_row.addWidget(self.link_input, 1)
+        link_row.addWidget(self.link_button)
+        self.video_tile.body.addWidget(self.link_box)
+        self.link_box.setVisible(False)
+        self.player = None
+        self._player_at = None
+        grid.addWidget(self.video_tile, 2, 0, 1, 2)                 # right under the step it belongs to, where it is seen without scrolling
         self._grid, self._steps_tile, self._narrow = grid, steps_tile, False
         self._main_tiles, self._pair = (step_tile, self.prereq_tile, guide), (progress_tile, controls)
         self.step_tile.setMinimumHeight(210)
@@ -849,12 +879,14 @@ class SessionScreen(QWidget):
         self._narrow = narrow
         self._grid.removeWidget(self._steps_tile)
         if narrow:
-            self._grid.addWidget(self._steps_tile, 5, 0, 1, 3)
-            self._grid.addWidget(self.question_tile, 6, 0, 1, 3)       # the question box goes below the steps list
+            self._grid.addWidget(self._steps_tile, 6, 0, 1, 3)
+            self._grid.addWidget(self.question_tile, 7, 0, 1, 3)       # the question box goes below the steps list
+            self._grid.addWidget(self.video_tile, 2, 0, 1, 3)
             self._grid.setColumnStretch(2, 0)
         else:
-            self._grid.addWidget(self._steps_tile, 1, 2, 4, 1)
-            self._grid.addWidget(self.question_tile, 5, 0, 1, 3)
+            self._grid.addWidget(self._steps_tile, 1, 2, 5, 1)
+            self._grid.addWidget(self.question_tile, 6, 0, 1, 3)
+            self._grid.addWidget(self.video_tile, 2, 0, 1, 2)
             self._grid.setColumnStretch(2, 4)
 
     # ---- screen guidance
@@ -894,11 +926,22 @@ class SessionScreen(QWidget):
     def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().showEvent(event)
         self._window_minimized = False
+        self._resume_if_left_paused()
         self._sync_timer()
+
+    def _resume_if_left_paused(self) -> None:
+        """A session that was paused only because its window was hidden (leaving the screen saves the place by pausing) carries on when the window is shown again. Without this the watching stayed off after
+        the window had been minimized and restored, and only starting the session again brought the highlight back."""
+        e = self.engine
+        if e is not None and e.state == PAUSED and self.isVisible():
+            e.resume()
+            self.refresh()
 
     def set_window_minimized(self, on: bool) -> None:
         """The main window was minimized or restored. A minimized GuideWire keeps watching: the small guide box stays on screen."""
         self._window_minimized = on
+        if not on:
+            self._resume_if_left_paused()
         self._sync_timer()
 
     def _minimized(self) -> bool:
@@ -906,14 +949,21 @@ class SessionScreen(QWidget):
 
     def hideEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().hideEvent(event)
-        if self._minimized():
-            return                                           # GuideWire minimized on purpose: the small guide and the highlight stay and keep watching
+        if self._minimized() or event.spontaneous():
+            # GuideWire minimized on purpose: the small guide and the highlight stay and keep watching. The window system hides a minimized window BEFORE the main window's changeEvent has set the flag,
+            # so the flag alone missed it and the session was paused (found 2026-11-28: the small guide vanished when GuideWire was minimized to open Blender, and never came back). A hide the window
+            # system sends (spontaneous) is a minimize; leaving the session shows another page, which the application hides itself.
+            return
         self.pause_if_active()
         self.timer.stop()
         self.track_timer.stop()
         self.guide.clear()
         if self.panel is not None:
             self.panel.hide()
+        if self.player is not None:
+            self.player.set_video(None, None)                  # leaving the session must stop the video's sound
+            self._player_at = None
+            self.video_tile.setVisible(False)
 
     def close_guides(self) -> None:
         """The overlay and the instruction box must not outlive the window."""
@@ -955,7 +1005,8 @@ class SessionScreen(QWidget):
                 self.panel.hide()
             return
         p = self._ensure_panel()
-        p.set_content(f"GuideWire · step {e.position} of {len(e.steps)}", step.goal, [h.text for h in step.how_to], "Paused: press Resume to continue." if self.paused else self._last_hint, () if self.paused else self._last_keys)
+        p.set_content(f"GuideWire · step {e.position} of {len(e.steps)}", step.goal, [h.text for h in step.how_to], "Paused: press Resume to continue." if self.paused else self._last_hint, () if self.paused else self._last_keys,
+                      "" if self.paused else self._last_route, [h.text for h in step.check])
         p.set_paused(self.paused)
         screen = self.window().screen()
         if screen is None:
@@ -1005,17 +1056,21 @@ class SessionScreen(QWidget):
 
     def poll(self) -> None:
         """One look at the screen for the active step. The look runs off the window's thread; the judging (the database) stays on it."""
+        if self._busy and time.monotonic() - self._busy_since > self.LOOK_STUCK_S:
+            self._busy = False                         # a look that never came back (the screen reader hung): stop waiting for it, its late answer is ignored by the step check in _looked
         if not self.looking or self._busy:
             return
         step = self.engine.current_step()
         if step is None:
             return
         app = self._app
-        self._busy = True
-        run_call(self, lambda _s: self.bridge.look(step, app), lambda look, sid=step.id: self._looked(look, sid), sync=self.sync)
+        self._busy, self._busy_since = True, time.monotonic()
+        self._look_id += 1
+        run_call(self, lambda _s: self.bridge.look(step, app), lambda look, sid=step.id, lid=self._look_id: self._looked(look, sid, lid), sync=self.sync)
 
-    def _looked(self, look, step_id: str) -> None:
-        self._busy = False
+    def _looked(self, look, step_id: str, look_id: int | None = None) -> None:
+        if look_id is None or look_id == self._look_id:
+            self._busy = False                                 # (a late answer from a look that was given up on must not free the look that replaced it)
         if self.paused:                                        # the learner paused while the screen was being read: that look must not highlight or complete anything
             return
         if isinstance(look, Exception):
@@ -1029,10 +1084,12 @@ class SessionScreen(QWidget):
                 self.poll()
             return
         tick = self.bridge.apply(e, look)
-        self.watch_label.setText(tick.message)
-        self._last_window, self._last_hint, self._last_keys = look.window_rect, tick.hint, tick.keys
-        if tick.rect is not None:
-            self.guide.show(tick.rect, look.window_rect)           # a box only: text drawn over the application is read back by the OCR (see docs/vision_integration.md)
+        message, hint, keys, rect = self._steady_view(tick, look)
+        self.watch_label.setText(message)
+        self._last_window, self._last_hint, self._last_keys = look.window_rect, hint, keys
+        self._last_route = look.target or ""
+        if rect is not None:
+            self.guide.show(rect, look.window_rect)                # a box only: text drawn over the application is read back by the OCR (see docs/vision_integration.md)
         else:
             self.guide.clear()
         self._warn_if_covering(look.window_rect)
@@ -1043,6 +1100,23 @@ class SessionScreen(QWidget):
             self.viewing = None
             self.refresh()
 
+    def _steady_view(self, tick, look):
+        """What to show for this look: the message, the hint, the keys and the rectangle. The screen read flickers (a menu that was read on one look is missed on the next), and the words under the heading then
+        flipped between "Click the mode dropdown, then Pose Mode", "Open it first" and "Looking for it", too fast to read. A look whose PHASE differs from what is shown must be seen twice in a row before it
+        replaces it; a look in the same phase updates at once (the rectangle follows a moving window). A finished step (advanced) and a first look are shown immediately."""
+        now = (look.phase or "", tick.message, tick.hint, tick.keys, tick.rect)
+        shown = self._steady
+        if tick.advanced or look.problem is not None or shown is None or now[0] == shown[0]:
+            self._steady, self._candidate = now, ("", 0)
+            return now[1], now[2], now[3], now[4]
+        phase, n = self._candidate
+        n = n + 1 if phase == now[0] else 1
+        self._candidate = (now[0], n)
+        if n >= 2:
+            self._steady, self._candidate = now, ("", 0)
+            return now[1], now[2], now[3], now[4]
+        return shown[1], shown[2], shown[3], shown[4]                  # keep showing what was there for one look
+
     def _on_step_change(self, step) -> None:
         """One step, one guide: when the step changes, the previous step's highlight, hint, keys and animation are cleared in the same call that shows the new goal. Nothing of the old step can
         stay under the new one while the first look of the new step is being read."""
@@ -1050,7 +1124,8 @@ class SessionScreen(QWidget):
         if sid == self._shown_step:
             return
         self._shown_step = sid
-        self._last_hint, self._last_keys = "", ()
+        self._last_hint, self._last_keys, self._last_route = "", (), ""
+        self._steady, self._candidate = None, ("", 0)
         self.guide.clear()
         self.watch_label.setText(self._paused_text() if (sid is not None and self.paused) else "Looking at the screen..." if (sid is not None and self.watching) else self._off_text())
 
@@ -1086,19 +1161,127 @@ class SessionScreen(QWidget):
         return None if self.engine is None else self.engine.db.get_session(self.engine.session_id)["tutorial_id"]
 
     # ---- the tutorial's video, and questions about the step
+    def _attach_player(self) -> None:
+        """Show the tutorial's video beside its steps when this computer can run the embedded player. Whether it can is found out in a separate process first (Qt WebEngine has closed the program on some
+        computers), off the window's thread, and only then is the player made; when it cannot, the button that opens the video in the browser at this step stays the way to watch."""
+        e = self.engine
+        from .player import video_id_of
+        vid = video_id_of(None if e is None else e.source_url)
+        if e is None:
+            self.video_tile.setVisible(False)
+            return
+        self.link_box.setVisible(False)
+        if vid is None:                                                     # the tile is always there for a session, so its absence is never a mystery
+            self._say_in_video_tile("This tutorial was saved without its video link, so there is no video to show. If it was made from a YouTube video, paste that link to add it.")
+            self.link_box.setVisible(True)
+            return
+        if self.sync:
+            self.video_tile.setVisible(False)
+            return                                                          # tests never start a web engine
+        if self.player is not None:
+            self._show_in_player()
+            return
+        self._say_in_video_tile("Checking whether the video player works on this computer...")
+        from .player import web_engine_problem
+        run_call(self, lambda _s: web_engine_problem(), self._player_probed, sync=self.sync)
+
+    def save_video_link(self) -> None:
+        """Attach the pasted YouTube link to this tutorial and show its video."""
+        from .player import video_id_of
+        e = self.engine
+        text = self.link_input.text().strip()
+        if e is None:
+            return
+        if video_id_of(text) is None:
+            self.video_note.setText("That does not look like a YouTube link. Paste the full address of the video, for example https://www.youtube.com/watch?v=...")
+            return
+        try:
+            e.db.set_source_url(e.user_id, e.tutorial_id, text)
+        except Exception:                                                   # the tutorial could not be updated: nothing changed, say so
+            self.video_note.setText("The link could not be saved. Try again.")
+            return
+        self.link_input.clear()
+        self.link_box.setVisible(False)
+        self._attach_player()
+        self.refresh()
+
+    def _say_in_video_tile(self, text: str) -> None:
+        self.video_note.setText(text)
+        self.video_note.setVisible(True)
+        if self.player is not None:
+            self.player.setVisible(False)
+        self.video_tile.setVisible(True)
+
+    def _player_probed(self, problem) -> None:
+        """The probe has answered: None means the embedded player can run here. Anything else (a reason, or the probe itself failing) puts a plain card in the same place that says so and opens the video in the
+        browser at the step, so the learner always sees where the video is."""
+        if self.player is not None or self.engine is None:
+            return
+        works = problem is None
+        try:
+            from .player import VideoPlayer
+            self.player = VideoPlayer(web=works)
+        except Exception as e:
+            self.player = None
+            import logging
+            logging.getLogger("guidewire.problems").warning("the video player could not be started: %s: %s", type(e).__name__, e)      # the detail goes to the log
+            self._say_in_video_tile("The video player could not be started on this computer. Use the button above that watches this step in the video: it opens the browser at the right moment.")
+            return
+        if not works:
+            self.player.problem = problem if isinstance(problem, str) else "it could not be tried here."
+        self.video_tile.body.addWidget(self.player)
+        self._show_in_player()
+
+    def _show_in_player(self) -> None:
+        from .player import video_id_of
+        e = self.engine
+        vid = video_id_of(None if e is None else e.source_url)
+        if self.player is None or e is None or vid is None:
+            self.video_tile.setVisible(False)
+            return
+        r = trusted_range(self._video_step())
+        self.player.set_video(vid, self._video_url() or e.source_url, 0.0 if r is None else r[0])
+        self.video_note.setVisible(False)
+        self.player.setVisible(True)
+        self.video_tile.setVisible(True)                                    # the player, or the card that says why there is none and opens the browser
+
+    def _sync_player(self) -> None:
+        """The video follows the step being read: when the step changes, or the learner clicks another step, it jumps to that step's start. A step with no trustworthy time leaves the video where it is."""
+        if self.player is None:
+            return
+        if not self.player.showing_video:
+            self.player.url = self._video_url() or self.player.url             # the card's button opens the video at the step being read
+            return
+        r = trusted_range(self._video_step())
+        key = (self._video_step() and self._video_step().id, None if r is None else r[0])
+        if r is not None and key != getattr(self, "_player_at", None):
+            self._player_at = key
+            self.player.seek(r[0])
+
     def watch_video(self) -> None:
         """Open the tutorial's video at the moment this step is shown in it (in the web browser; GuideWire only opens a normal web link)."""
         url = self._video_url()
         if url:
             self.open_url(url)
 
+    def _video_step(self):
+        """The step the video should show: the one being read (when the learner is looking at another step), else the one they are on."""
+        e = self.engine
+        if e is None:
+            return None
+        pos = self.viewing or e.position or e.paused_at
+        return e.steps[pos - 1][1] if pos else None
+
     def _video_url(self) -> str | None:
         e = self.engine
         if e is None:
             return None
-        pos = e.position or e.paused_at
-        step = e.steps[pos - 1][1] if pos else None
-        return watch_url(e.source_url, None if step is None else step.video_start_s)
+        r = trusted_range(self._video_step())
+        return watch_url(e.source_url, None if r is None else r[0])        # no trustworthy time: the video opens at the start, never at an invented moment
+
+    def _video_label(self) -> str:
+        when = range_text(self._video_step())
+        return f"Watch this step in the video ({when})" if when else "Open the video (this step has no reliable time in it)"
 
     def ask_question(self) -> None:
         """Answer a question about the tutorial, knowing which step the learner is on. The AI model is only used if the learner allows it (Privacy)."""
@@ -1115,14 +1298,19 @@ class SessionScreen(QWidget):
             self.answer.setText("This tutorial could not be read for a question. Try the Ask screen from Home.")
             return
         pos = e.position or e.paused_at
-        goal = e.steps[pos - 1][1].goal if pos else ""
-        context = f"I am on step {pos} of this tutorial: {goal}. {text}" if pos else text
+        statuses = e.statuses()
+        where = StepPosition(current=pos, done=tuple(i for i, s in enumerate(statuses, 1) if s == "done"), skipped=tuple(i for i, s in enumerate(statuses, 1) if s == "skipped"),
+                             screen_note=self._screen_note())
         use_model = bool(self.ai_allowed and self.asker.model_available)
         self.question_button.setEnabled(False)
         self.answer.setText("Thinking..." if use_model else "")
         app, asker = self._app, self.asker
         from .workers import run_call
-        run_call(self, lambda _s: asker.ask(context, app, tutorial=steps, title=title, url=url, use_model=use_model), self._answered, sync=self.sync)
+        run_call(self, lambda _s: asker.ask(text, app, tutorial=steps, title=title, url=url, use_model=use_model, position=where), self._answered, sync=self.sync)
+
+    def _screen_note(self) -> str:
+        """What GuideWire last saw on the learner's screen, in the words the session shows, for answers that need it ("why is nothing highlighted?"). Empty when it is not watching."""
+        return self.watch_label.text().strip() if self.watching else ""
 
     def _answered(self, result) -> None:
         self.question_button.setEnabled(True)
@@ -1165,6 +1353,7 @@ class SessionScreen(QWidget):
         self._profile_off = not guidance
         self.watch_label.setText(self._off_text())
         self.refresh()
+        self._attach_player()
 
     def _leave(self) -> None:
         self.stop_guidance()
@@ -1271,6 +1460,9 @@ class SessionScreen(QWidget):
     def _detail_for(step, viewed: bool = False, mode: str | None = None) -> str:
         """What someone following the step needs: how to do it, how to tell it worked, and whether GuideWire can check it. The validator's notes (where a step's expected state came from, vocabulary warnings) are for the editor and stay on the Review screen."""
         parts: list[str] = []
+        when = range_text(step)
+        if when:
+            parts.append(f"In the video: {when}")
         if step.why:
             parts.append("Why\n" + step.why)
         if step.how_to:
@@ -1336,6 +1528,8 @@ class SessionScreen(QWidget):
         self.pause_button.setEnabled(active and (self.paused or self.watching))
         self.pause_button.setToolTip(self.PAUSE_TIP if self.pause_button.isEnabled() or not active else "Pausing holds GuideWire's watching. It is not watching your screen now, so the step already waits for you.")
         self.video_button.setVisible(e.state == ACTIVE and self._video_url() is not None)
+        self.video_button.setText(self._video_label())
+        self._sync_player()
         self.question_button.setEnabled(True)
         self._sync_timer()
         self._refresh_panel()
@@ -1464,9 +1658,35 @@ class ProfileScreen(QWidget):
         pw_tile.body.addWidget(self.password_button)
         grid.addWidget(me, 1, 0)
         grid.addWidget(pw_tile, 1, 1)
-        grid.setRowStretch(2, 1)                  # spare height goes below the tiles instead of stretching them
+        # Logs and crash reports: local files only, nothing is ever sent (app/crash_ui.py, shared/diagnostics.py)
+        self.logs_button = QPushButton("Open logs folder")
+        self.report_button = QPushButton("Open last crash report")
+        self.logs_hint = QLabel("GuideWire keeps a log and, if it ever hits a problem, a crash report. They stay on this computer; GuideWire never sends them anywhere.")
+        self.logs_hint.setWordWrap(True)
+        self.logs_hint.setObjectName("hint")
+        diag_tile = Tile("Problems and logs", variant="soft")
+        diag_tile.body.addWidget(self.logs_hint)
+        row = QHBoxLayout()
+        row.addWidget(self.logs_button)
+        row.addWidget(self.report_button)
+        row.addStretch()
+        diag_tile.body.addLayout(row)
+        self.logs_button.clicked.connect(lambda: self._open("logs"))
+        self.report_button.clicked.connect(lambda: self._open("report"))
+        grid.addWidget(diag_tile, 2, 0, 1, 2)
+        grid.setRowStretch(3, 1)                  # spare height goes below the tiles instead of stretching them
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
+
+    def _open(self, what: str) -> None:
+        from .. import crash_ui
+        from shared import diagnostics
+        if what == "logs":
+            ok = crash_ui.open_log_folder()
+            self.message.setText("" if ok else f"Could not open the folder. The logs are in {diagnostics.log_dir()}")
+        else:
+            ok = crash_ui.open_latest_report()
+            self.message.setText("" if ok else "There is no crash report: GuideWire has not hit a problem.")
 
     def load(self, user: User) -> None:
         self.user = user
@@ -1571,6 +1791,7 @@ class NewTutorialScreen(QWidget):
         if link and not self.ai_allowed:
             self.message.setText("The AI model is turned off in Privacy, so a video link cannot be turned into steps. Paste the instructions as text instead, or turn it on in Privacy.")
             return
+        self._link = link.group(0) if link else None                  # remembered for the tutorial that is saved from the review screen
         if link and self.video_runner is not None:
             self.create_button.setEnabled(False)
             self.message.setText("Starting...")
@@ -1590,4 +1811,4 @@ class NewTutorialScreen(QWidget):
         if result.steps is None:
             return
         title = self.title.text().strip() or result.steps.title or "Untitled tutorial"
-        self.created.emit(StepEditor(result.steps, title=title))
+        self.created.emit(StepEditor(result.steps, title=title, source_url=getattr(self, "_link", None)))

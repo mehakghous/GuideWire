@@ -315,3 +315,20 @@ def test_maya_and_houdini_are_not_called_out_of_view_when_they_are_simply_not_re
         pytest.skip("Maya is read from the screen in this build")
     t = bridge_with(FakeService(found=False)).look(eng.current_step(), "maya")
     assert "Blender only" in t.problem and "in front" not in t.problem and t.problem_state == "unavailable"
+
+
+def test_a_vision_service_that_failed_is_tried_again_after_a_while_not_never():
+    import time
+    made = []
+
+    def factory(app):
+        made.append(app)
+        if len(made) == 1:
+            raise RuntimeError("the screen reader was not ready")
+        return FakeService()
+    bridge = vb.VisionBridge(factory)
+    bridge.retry_after_s = 0.05
+    assert bridge._service("blender") is None and made == ["blender"]
+    assert bridge._service("blender") is None and made == ["blender"]              # inside the wait it is not retried on every look
+    time.sleep(0.08)
+    assert bridge._service("blender") is not None and made == ["blender", "blender"]

@@ -162,8 +162,9 @@ def test_a_look_that_finishes_after_the_learner_moved_on_is_ignored(env):
 
 
 def test_a_second_poll_while_one_is_running_is_skipped(env):
+    import time
     screen, _e, _svc, _o = env
-    screen._busy = True
+    screen._busy, screen._busy_since = True, time.monotonic()          # a look that has just started
     before = screen.watch_label.text()
     screen.poll()
     assert screen.watch_label.text() == before and not _svc.looks
@@ -512,7 +513,7 @@ def test_the_list_of_steps_sits_beside_the_tiles_on_a_wide_window_and_below_them
     screen.show()
     assert not screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[1] == 2
     screen.resize(700, 700)
-    assert screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[:2] == (5, 0)
+    assert screen._narrow and screen._grid.getItemPosition(screen._grid.indexOf(screen._steps_tile))[:2] == (6, 0)
     screen.resize(1200, 700)
     assert not screen._narrow
     screen.close()
@@ -577,3 +578,131 @@ def test_a_scene_with_a_mesh_or_one_that_cannot_be_read_gives_no_warning(leg_ses
     svc.observed = {"mode": "OBJECT", "nodes": ["MESH", "ARMATURE"]}
     screen.poll()
     assert screen._prereq_checked and not screen.prereq_missing
+
+
+def test_the_small_guide_opens_the_details_by_default_and_does_not_say_a_one_line_step_twice():
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PyQt6.QtWidgets import QApplication
+
+    from app.ui.screen_guide import InstructionPanel
+    qapp = QApplication.instance() or QApplication([])
+    p = InstructionPanel()
+    p.set_content("GuideWire · step 2 of 5", "Add a bone", ["Click Add.", "Choose Armature > Single Bone."], "")
+    assert p.lines.isHidden() is False and "Armature > Single Bone" in p.lines.text() and p.more_button.text() == "Details ▴"
+    p.set_content("GuideWire · step 3 of 5", "Select Armature > Single Bone.", ["Select Armature > Single Bone"], "")
+    assert p.lines.text() == "" and p.more_button.isHidden()
+    p.set_content("GuideWire · step 4 of 5", "Add a bone", ["Click Add.", "Choose it."], "")
+    p._toggle_details()
+    p.set_content("GuideWire · step 4 of 5", "Add a bone", ["Click Add.", "Choose it."], "a new hint")
+    assert p.lines.isHidden()                                       # folding them is remembered when the hint changes
+    del qapp
+
+
+def test_a_different_phase_must_be_seen_twice_before_the_text_under_the_heading_changes(env):
+    """2026-11-23: on a step like "Switch to Pose Mode" the message flipped between "Click the mode dropdown...", "Open it first" and "Looking for it" as single looks missed a word, too fast to read."""
+    from types import SimpleNamespace as NS
+    screen = env[0]
+
+    def view(phase, message, rect=None, advanced=False, problem=None):
+        return screen._steady_view(NS(message=message, hint=message, keys=(), rect=rect, advanced=advanced), NS(phase=phase, problem=problem))
+    assert view("visible", "Click Pose Mode", (1, 2, 3, 4))[0] == "Click Pose Mode"               # the first look is shown at once
+    assert view("visible", "Click Pose Mode now", (5, 6, 3, 4))[0] == "Click Pose Mode now"        # the same phase updates at once: the box follows a moving window
+    assert view("locating", "Looking for it", None) == ("Click Pose Mode now", "Click Pose Mode now", (), (5, 6, 3, 4))   # one look of another phase: what was shown stays, box included
+    assert view("locating", "Looking for it", None)[0] == "Looking for it"                         # the second look in a row: it replaces it
+    assert view("visible", "Click Pose Mode", (1, 2, 3, 4))[0] == "Looking for it"
+    assert view("visible", "Done", None, advanced=True)[0] == "Done"                               # a finished step is shown at once
+    assert view("", "Open Blender", None, problem="no window")[0] == "Open Blender"                # no window to look at: said at once
+
+
+def test_the_small_guide_writes_where_and_what_to_do_now_and_keeps_how_you_can_tell_it_worked_closed_until_opened():
+    """2026-11-24, learner request: the text under the heading flipped between variants. The route ("Add > Armature") is written once and stays; the line under it says what to do now. The check lines are
+    there but closed, and opening them is remembered."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PyQt6.QtWidgets import QApplication
+
+    from app.ui.screen_guide import InstructionPanel
+    qapp = QApplication.instance() or QApplication([])
+    p = InstructionPanel()
+    check = ["The foot does not move: that is expected.", "The Armature object now shows in the Outliner."]
+    p.set_content("GuideWire · step 1 of 5", "Add a bone", ["Click Add.", "Choose Armature."], "Click Add, then Armature", route="Add > Armature", check=check)
+    assert p.route.text() == "Where: Add > Armature" and not p.route.isHidden() and "Click Add" in p.hint.text()
+    p.set_content("GuideWire · step 1 of 5", "Add a bone", ["Click Add.", "Choose Armature."], "Click Armature", route="Add > Armature", check=check)
+    assert p.route.text() == "Where: Add > Armature" and p.hint.text() == "Click Armature"      # the route did not change while the step went on
+    assert not p.check_button.isHidden() and p.check_lines.isHidden() and "▾" in p.check_button.text() and "expected" in p.check_lines.text()
+    p._toggle_check()
+    assert not p.check_lines.isHidden() and "▴" in p.check_button.text()
+    p.set_content("GuideWire · step 1 of 5", "Add a bone", ["Click Add."], "Click Armature", route="Add > Armature", check=check)
+    assert not p.check_lines.isHidden()                                                         # opened once, stays open
+    p.set_content("GuideWire · step 2 of 5", "Switch to Edit Mode", [], "", route="Switch to Edit Mode", check=[])
+    assert p.route.isHidden() and p.check_button.isHidden()                                     # nothing to say twice, nothing to check
+    del qapp
+
+
+def test_minimizing_guidewire_does_not_pause_the_session_and_the_small_guide_stays(env):
+    """2026-11-28, learner report: the small guide vanished when GuideWire was minimized to open Blender, and never came back. The window system hides a minimized window before the main window has set the
+    "minimized" flag, so the hide was taken for leaving the session and the engine was paused (a paused engine is not watched, so the guide was hidden for good)."""
+    from PyQt6.QtGui import QHideEvent
+    from app.session_engine import ACTIVE
+    screen, engine, _svc, _o = env
+
+    class FromTheWindowSystem(QHideEvent):                  # what Qt sends to a window that was minimized: a spontaneous hide
+        def spontaneous(self) -> bool:
+            return True
+    screen.show()
+    screen.poll()
+    assert screen.panel is not None and not screen.panel.isHidden()
+    screen.hideEvent(FromTheWindowSystem())                  # arrives BEFORE set_window_minimized(True)
+    screen.set_window_minimized(True)
+    assert engine.state == ACTIVE and screen.watching
+    assert not screen.panel.isHidden()
+    screen.set_window_minimized(False)
+    assert engine.state == ACTIVE and screen.watching
+
+
+def test_leaving_the_session_page_still_pauses_it_where_it_is(env):
+    """The pause on leaving (the learner's progress is saved) is kept: the application itself hides the page, which is not a spontaneous hide."""
+    from PyQt6.QtGui import QHideEvent
+    from app.session_engine import PAUSED
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.hideEvent(QHideEvent())
+    assert engine.state == PAUSED and not screen.watching
+
+
+# ---- the highlight that never came back (2026-11-29)
+def test_a_window_that_was_hidden_and_shown_again_carries_on_watching(env):
+    """Hiding the page saves the place by pausing the session; showing the window again must resume it. Before, the watching stayed off and only starting the session again brought the highlight back."""
+    from PyQt6.QtGui import QHideEvent
+    from app.session_engine import ACTIVE, PAUSED
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.hideEvent(QHideEvent())                           # the application hides the page: paused, place saved
+    assert engine.state == PAUSED and not screen.watching
+    screen.hide()
+    screen.show()                                            # the window is shown again without a new load()
+    assert engine.state == ACTIVE and screen.watching
+
+
+def test_a_look_that_never_comes_back_does_not_stop_the_highlight_for_good(env, monkeypatch):
+    import app.ui.screens as screens
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen.sync = True
+    screen._busy, screen._busy_since = True, 0.0             # a look that was started long ago and never answered
+    screen.poll()                                            # past the limit: given up on, a new look starts (and, in sync mode, completes)
+    assert screen._busy is False and screen._look_id == 1
+    screen._busy, screen._busy_since = True, screens.time.monotonic()
+    before = screen._look_id
+    screen.poll()                                            # a recent look is still waited for
+    assert screen._look_id == before
+
+
+def test_a_late_answer_does_not_free_the_look_that_replaced_it(env):
+    screen, engine, _svc, _o = env
+    screen.show()
+    screen._busy, screen._look_id = True, 5                  # look 5 is in flight
+    from app.vision_bridge import Look
+    screen._looked(Look(None), engine.current_step().id, 4)  # look 4 (given up on earlier) answers late
+    assert screen._busy is True
+    screen._looked(Look(None), engine.current_step().id, 5)
+    assert screen._busy is False

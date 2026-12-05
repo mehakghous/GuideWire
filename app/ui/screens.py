@@ -1727,9 +1727,12 @@ class NewTutorialScreen(QWidget):
         self.title.setPlaceholderText("Tutorial title")
         self.app = QComboBox()
         self.app.addItems(APPS)
+        self.part_from, self.part_to = QLineEdit(), QLineEdit()
+        for box, hint in ((self.part_from, "start, e.g. 10:00"), (self.part_to, "end, e.g. 30:00")):
+            box.setPlaceholderText(hint)
         self.text = QPlainTextEdit()
         self.text.setPlaceholderText("One instruction per line, e.g.\nPress Tab to enter Edit Mode\nSelect the cube\n\nor paste a timed transcript, or a YouTube link to a rigging tutorial")
-        self.video_runner = None      # set by the main window: (url, app, on_status) -> PipelineResult; None = no AI model on this computer
+        self.video_runner = None      # set by the main window: (url, app, on_status, start_s=, end_s=) -> PipelineResult; None = no AI model on this computer
         self.ai_allowed = True        # the learner's Privacy choice: when off, nothing is sent to the AI model
         self.sync = False             # tests run the call inline
         self.message = QLabel("")
@@ -1750,6 +1753,8 @@ class NewTutorialScreen(QWidget):
         form.setSpacing(10)
         form.addRow("Title", self.title)
         form.addRow("Application", self.app)
+        form.addRow("Video part: from", self.part_from)
+        form.addRow("Video part: to", self.part_to)
         details.body.addLayout(form)
         details.body.addStretch()
         tips = Tile("What you can paste", variant="mint")
@@ -1781,6 +1786,8 @@ class NewTutorialScreen(QWidget):
     def reset(self) -> None:
         self.title.clear()
         self.text.clear()
+        self.part_from.clear()
+        self.part_to.clear()
         self.message.setText("")
         self.notes.setText("")
 
@@ -1796,7 +1803,14 @@ class NewTutorialScreen(QWidget):
             self.message.setText("Starting...")
             self.notes.setText("")
             runner = self.video_runner
-            run_call(self, lambda status: runner(link.group(0), app, status), self._on_result, on_status=self.message.setText, sync=self.sync)
+            try:
+                from ..pipeline import parse_clock
+                part = {k: v for k, v in (("start_s", parse_clock(self.part_from.text())), ("end_s", parse_clock(self.part_to.text()))) if v is not None}
+            except ValueError as e:
+                self.create_button.setEnabled(True)
+                self.message.setText(str(e))
+                return
+            run_call(self, lambda status: runner(link.group(0), app, status, **part), self._on_result, on_status=self.message.setText, sync=self.sync)
             return
         self._on_result(request_steps(text, app))
 

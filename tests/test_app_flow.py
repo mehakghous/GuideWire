@@ -265,3 +265,20 @@ def test_a_video_step_with_several_how_to_lines_becomes_finer_steps_grouped_by_i
     assert not any("could not be grouped" in n for n in r.notes)
     off = video_steps("https://youtu.be/AAAAAAAAAAA", "maya", provider_factory=lambda: ScriptedProvider([{"steps": [two]}, RuntimeError("x")]), fetch_meta=_meta(), split=False)
     assert [s.goal for s in off.steps.steps] == ["Create the hip joint"]
+
+
+def test_a_long_video_can_be_read_one_part_at_a_time():
+    from app.pipeline import parse_clock
+    assert parse_clock("12:30") == 750 and parse_clock("1:02:03") == 3723 and parse_clock("90") == 90 and parse_clock("  ") is None
+    with pytest.raises(ValueError):
+        parse_clock("abc")
+    link = "https://www.youtube.com/watch?v=AAAAAAAAAAA"
+    long = _meta(duration=MAX_VIDEO_S * 2)
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long)
+    assert r.steps is None and "Fill in From and To" in r.message
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long, start_s=0, end_s=MAX_VIDEO_S + 60)
+    assert r.steps is None and "make From and To closer" in r.message
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long, start_s=600, end_s=610)
+    assert r.steps is None and "at least 30 seconds" in r.message
+    r = video_steps(link, "maya", provider_factory=_good_provider_once(), fetch_meta=long, start_s=600, end_s=1200)
+    assert r.steps is not None and any("10:00 to 20:00" in n for n in r.notes)

@@ -56,7 +56,7 @@ def test_the_demo_tutorials_resolve_what_maya_can_be_asked_about():
     for f in sorted((ROOT / "demo" / "data").glob("maya_*.json")):
         for s in tm.resolve_steps(StepList.model_validate(json.loads(f.read_text(encoding="utf-8"))).steps):
             got += [a.target.path for a in s.actions if a.target]
-    assert len(got) == 29                                                                          # of 53 phrases: menus, shelf, Channel Box rows, option-window controls, the Outliner pane, objects by name
+    assert len(got) == 39                                                                          # of 53 phrases: menus, shelf, Channel Box rows, option-window and Quick Rig controls, the Outliner pane, objects by name
     assert ["Skeleton", "Mirror Joints"] in got and ["Shelf", "Rigging", "Quick Rig"] in got and ["Mirror Joint Options", "Search For"] in got
 
 
@@ -118,3 +118,28 @@ def test_the_probe_never_changes_the_scene():
     import re
     src = (ROOT / "vision" / "probes" / "maya_probe.py").read_text(encoding="utf-8")
     assert not re.search(r"cmds\.(setAttr|delete|select|file|createNode|parent|rename|setToolTo)\(|mel\.eval", src)
+
+
+def test_quick_rig_controls_resolve_to_the_open_window_with_the_names_maya_carries():
+    from shared.step_record import Action
+    from ingestion.targets_maya import resolve_action
+    add = resolve_action(Action(verb="click", ui_element="Quick Rig > Add Character Button"))
+    assert (add.kind, add.panel, add.prop) == ("parm", "Quick Rig", "Create a new character")          # Maya's button carries its tooltip as its name
+    mode = resolve_action(Action(verb="click", ui_element="Quick Rig > Step-by-Step Radio Button"))
+    assert (mode.panel, mode.prop) == ("Quick Rig", "Step-by-Step")                                      # "Radio Button" is the tutorial's word, not Maya's
+
+
+def test_quick_rig_sections_pick_the_right_create_update_and_use_mayas_names():
+    from shared.grounding import Rect
+    from shared.step_record import Action
+    from ingestion.targets_maya import resolve_action
+    from vision.mayaui import MayaUi
+    guides = resolve_action(Action(verb="click", ui_element="Quick Rig > 2) Guides > Create / Update"))
+    skel = resolve_action(Action(verb="click", ui_element="Quick Rig > 4) Skeleton and Control Rig > Create / Update"))
+    assert (guides.prop, guides.id, skel.id) == ("Create / Update", "2", "4")
+    assert resolve_action(Action(verb="click", ui_element="Quick Rig > 1) Geometry > Add Selected Geometry (+)")).prop == "Add selected meshes"
+    assert resolve_action(Action(verb="click", ui_element="Quick Rig > 5) Binding > Settings Dropdown")).prop == "Binding Method"
+    btn = lambda y: {"name": "Create / Update", "rect": {"x": 586, "y": y, "w": 253, "h": 25}}
+    ui = MayaUi.parse({"interface": {"window": {"x": 0, "y": 0, "w": 1366, "h": 728}, "panels": {"dialogs": [{"title": "Quick Rig", "rect": {"x": 556, "y": 45, "w": 350, "h": 610}, "controls": [], "buttons": [btn(556), btn(350), btn(642)]}]}}})
+    assert ui.dialog_button("Quick Rig", "Create / Update") is None                                   # three of them and no section: not a clear target
+    assert [ui.dialog_button("Quick Rig", "Create / Update", n).rect.y for n in ("2", "4", "5")] == [350, 556, 642]

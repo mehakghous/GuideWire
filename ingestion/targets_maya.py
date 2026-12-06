@@ -32,6 +32,12 @@ PANES = {"channel box": ("ChannelBox", "Channel Box"), "channelbox": ("ChannelBo
          "time slider": ("TimeSlider", "Time Slider"), "timeslider": ("TimeSlider", "Time Slider"), "timeline": ("TimeSlider", "Time Slider"), "range slider": ("RangeSlider", "Range Slider"),
          "status line": ("StatusLine", "Status Line"), "command line": ("CommandLine", "Command Line")}
 _WINDOW_TITLE = re.compile(r"(options?|settings|dialog|window)$")          # "Mirror Joint Options", "Tool Settings": an open window with a title
+WINDOWS = ("quick rig",)                                                     # windows whose title says nothing about being one
+_CONTROL_NOISE = re.compile(r"\s+(?:radio button|button|drop ?down|check ?box)$", re.I)       # what a tutorial adds to a control's name: "Step-by-Step Radio Button"
+CONTROL_ALIASES = {"add character": "Create a new character"}               # what the tutorial says -> the name Maya's own widget carries (its tooltip)
+_SECTION = re.compile(r"^(\d)\)")                                              # Quick Rig's numbered sections: "2) Guides"
+QUICK_RIG_NAMES = {("1", "add selected geometry"): "Add selected meshes", ("5", "settings"): "Binding Method",
+                   ("3", "mirror left to right guides"): "Use selected guides as source for mirroring left guides to right guides (when facing the character)."}   # (section, what the tutorial says) -> Maya's name
 
 
 def _n(s: str) -> str:
@@ -135,8 +141,12 @@ def panel_target(parts: list[str]) -> TargetRef | None:
         return TargetRef(kind="pane", label=pane[1], id=pane[0], confidence=1.0)
     if pane is not None and pane[0] in ("ChannelBox", "AttributeEditor"):
         return TargetRef(kind="parm", label=parts[-1], prop=parts[-1], panel=pane[1], id=pane[0], path=[pane[1], *parts[1:]], confidence=1.0)
-    if pane is None and len(parts) >= 2 and _WINDOW_TITLE.search(_n(parts[0])):
-        return TargetRef(kind="parm", label=parts[-1], prop=parts[-1], panel=parts[0], path=list(parts), confidence=0.9)    # found only if a window with this title is open and has a control with this label
+    if pane is None and len(parts) >= 2 and (_WINDOW_TITLE.search(_n(parts[0])) or _n(parts[0]) in WINDOWS):
+        label = _CONTROL_NOISE.sub("", parts[-1]).strip() or parts[-1]
+        sec = _SECTION.match(parts[-2]) if len(parts) >= 3 else None
+        section = sec.group(1) if sec else None                      # the section tells apart the three "Create / Update" buttons
+        label = QUICK_RIG_NAMES.get((section, _n(label))) or CONTROL_ALIASES.get(_n(label), label)
+        return TargetRef(kind="parm", label=label, prop=label, panel=parts[0], path=[*parts[:-1], label], id=section, confidence=0.9)    # found only if a window with this title is open and has a control with this label
     return None
 
 

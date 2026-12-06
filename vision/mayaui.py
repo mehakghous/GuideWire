@@ -36,6 +36,9 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", text.lower())).strip()
 
 
+QUICK_RIG_REPEATED = {"create update": (2, 4, 5)}          # a Quick Rig button name used once in each of these numbered sections
+
+
 def _rect(d: dict[str, Any] | None) -> Rect | None:
     if not d:
         return None
@@ -262,9 +265,13 @@ class MayaUi:
         rect = _rect(c["rects"][0]) if c.get("rects") else _rect(c.get("label_rect"))
         return MayaHit("dialog_field", c["label"], rect, True, label_rect=_rect(c.get("label_rect"))) if rect is not None else None
 
-    def dialog_button(self, title: str, name: str) -> MayaHit | None:
+    def dialog_button(self, title: str, name: str, section: str | None = None) -> MayaHit | None:
+        """A button of an open window by its name. Quick Rig repeats "Create / Update" in sections 2, 4 and 5: with the step's section number the one at that place (top to bottom) is meant, when all of them are showing."""
         d = self.dialog(title)
         found = [b for b in (d or {}).get("buttons", []) if self._key(b["name"]) == self._key(name)]
+        order = QUICK_RIG_REPEATED.get(self._key(name))
+        if len(found) > 1 and section and order and section.isdigit() and int(section) in order and len(found) == len(order):
+            found = [sorted(found, key=lambda b: b["rect"]["y"])[order.index(int(section))]]
         return MayaHit("dialog_button", found[0]["name"], r, True) if len(found) == 1 and (r := _rect(found[0]["rect"])) is not None else None
 
     def open_menu_item(self, path: list[str]) -> MayaHit | None:

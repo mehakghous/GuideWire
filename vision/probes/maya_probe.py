@@ -293,14 +293,14 @@ class QtApi:
                     continue
                 controls: dict[str, dict] = {}
                 buttons: list[dict] = []
-                for a in self.accessible(w, 8, 400):
+                for a in self.accessible(w, 12, 1500):                  # Quick Rig has five sections under a scroll area: the old 8 / 400 stopped before the first section
                     if a["role"] in (42, 44, 45, 46, 51) and a["name"]:
                         controls.setdefault(a["name"], {"label": a["name"], "kind": {42: "text", 44: "check", 45: "radio", 46: "combo", 51: "slider"}[a["role"]], "rects": []})["rects"].append(a["rect"])
                     elif a["role"] == 41 and a["name"]:
                         controls.setdefault(a["name"], {"label": a["name"], "kind": "label", "rects": []})["label_rect"] = a["rect"]
                     elif a["role"] == 43 and a["name"]:
                         buttons.append({"name": a["name"], "rect": a["rect"]})
-                out.append({"title": w.windowTitle(), "rect": self._rect(w), "controls": list(controls.values())[:60], "buttons": buttons[:30]})
+                out.append({"title": w.windowTitle(), "rect": self._rect(w), "controls": list(controls.values())[:200], "buttons": buttons[:80]})
             except RuntimeError:                                           # a window whose C++ side is already gone
                 continue
         return out

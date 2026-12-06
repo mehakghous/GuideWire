@@ -604,7 +604,7 @@ def _ground_maya_panel(ctx: GroundContext, ref: TargetRef) -> Grounded:
         return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the Attribute Editor here",), f"Use {hit.name} in the Attribute Editor.", matched=hit.name, complete=True, label=label)
     if ui.dialog(panel) is None:
         return Grounded("parm", NOT_OPEN, None, 0.0, (f"no open window is titled '{panel}'",), f"Open {panel} first.", label=label)
-    hit = ui.dialog_field(panel, label) or ui.dialog_button(panel, label)
+    hit = ui.dialog_field(panel, label) or ui.dialog_button(panel, label, ref.id)
     if hit is None:
         return Grounded("parm", NOT_FOUND, None, 0.0, (f"'{panel}' is open but has no control '{label}'",), f"Find {label} in {panel}.", label=label)
     return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the open window '{panel}' here",), f"Use {hit.name} in {panel}.", matched=hit.name, complete=True, label=label)

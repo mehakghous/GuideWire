@@ -62,6 +62,6 @@ Smooth-shaded view, a big `pSphere1` with a small `pCube1` fully inside it.
 ## Display scaling and Connect
 | # | Do | Expect |
 |---|---|---|
-| 34 | Windows Settings > Display > Scale 125%, sign out and in, start Maya, repeat tests 2, 9, 21 | boxes still on the same things (menu, Channel Box row, cube); if off by a constant ratio, write the ratio down |
+| 34 | (125% was checked live on 6 Dec 2026: all matched. Still worth 150% on a screen that offers it.) Windows Settings > Display > Scale 150%, restart Maya, start Maya, repeat tests 2, 9, 21 | boxes still on the same things (menu, Channel Box row, cube); if off by a constant ratio, write the ratio down |
 | 35 | Press Connect Maya with Maya closed, then start Maya | the probe comes up without typing anything; the session says connected |
 | 36 | Press Disconnect Maya | the file is gone; the running Maya keeps the probe until restarted (the message says so) |

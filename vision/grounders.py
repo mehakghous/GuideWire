@@ -535,6 +535,8 @@ def ground_maya(ctx: GroundContext, ref: TargetRef) -> Grounded:
     path = " > ".join(ref.path or [ref.label])
     if ref.kind in ("parm", "pane"):
         return _ground_maya_panel(ctx, ref)
+    if ref.kind == "node":
+        return _ground_maya_node(ctx, ref)
     if ref.kind == "menu" and len(ref.path) >= 2 and (opened := ctx.maya.open_menu_item(ref.path)) is not None:                 # a menu is open: its rows are Maya's own, exact
         return Grounded("menu", VISIBLE, opened.rect, 0.97, (f"Maya reports the open menu row '{opened.name}' here",), hint_for(path, opened.name, opened.complete), matched=opened.name, complete=opened.complete, label=ref.label)
     found = locate(ctx.words, path)
@@ -608,6 +610,24 @@ def _ground_maya_panel(ctx: GroundContext, ref: TargetRef) -> Grounded:
     return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the open window '{panel}' here",), f"Use {hit.name} in {panel}.", matched=hit.name, complete=True, label=label)
 
 
+def _ground_maya_node(ctx: GroundContext, ref: TargetRef) -> Grounded:
+    """An object of the scene, in the 3D view: Maya projects the node's pivot (and bounding box) to screen pixels. Only when the scene has exactly one node with that name; a node outside the view says so."""
+    ui, name = ctx.maya, ref.label
+    nodes = ui.scene.get("nodes") or {}
+    if name not in nodes:
+        return Grounded("node", NOT_FOUND, None, 0.0, (f"Maya has no node named '{name}' in the scene",), f"There is no {name} in the scene yet: create it, or find it in the Outliner.", label=name)
+    if nodes[name].get("ambiguous"):
+        return Grounded("node", AMBIGUOUS, None, 0.3, (f"more than one node is named '{name}'",), "", ambiguous=True, label=name)
+    hit = ui.viewport_node(name)
+    view = _mrect(ui.scene.get("viewport"))
+    if hit is None or view is None:
+        return Grounded("node", UNKNOWN, None, 0.0, ("the 3D view was not read",), f"Find {name} in the Outliner or the viewport.", label=name)
+    if not hit.complete:
+        return Grounded("node", HIDDEN, view, 0.9, (f"Maya places '{name}' outside the 3D view",), f"{name} is outside the 3D view: select it and press F to frame it.", label=name)
+    box = hit.rect.w > 28 or hit.rect.h > 28
+    return Grounded("node", VISIBLE, hit.rect, 0.9 if box else 0.85, (f"Maya projects the node '{name}' here",), f"Select {name} in the viewport.", matched=name, complete=True, label=name)
+
+
 def _maya_set_names(ids: list[str]) -> str:
     """"Rigging" or "Rigging or Animation" for menu-set ids, as Maya's own dropdown writes them."""
     try:
@@ -654,7 +674,7 @@ def _ground_maya_shelf(ctx: GroundContext, ref: TargetRef) -> Grounded:
 
 def ground_target(ctx: GroundContext, ref: TargetRef) -> Grounded:
     """The grounder for this kind of target. Keys and viewport items have nothing on screen to find: the answer is `words_only`."""
-    if ctx.maya is not None and ref.kind in ("tool", "menu", "mode", "property", "parm", "pane"):
+    if ctx.maya is not None and ref.kind in ("tool", "menu", "mode", "property", "parm", "pane", "node"):
         return ground_maya(ctx, ref)
     if ref.kind == "tool":
         return ground_tool(ctx, ref)

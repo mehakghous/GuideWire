@@ -6,6 +6,7 @@ Resolved kinds (what a grounder can find from Maya's own widgets):
   tool   a shelf button: tab = its shelf tab, path = ["Shelf", tab, button]; a shelf tab itself: label = tab, path = ["Shelf", tab]; a tool-box tool: id = Maya's object name (moveTool);
          the menu-set dropdown: label "Menu Set Selector".
   pane   a part of Maya's window: id = ChannelBox | AttributeEditor | Outliner | TimeSlider | RangeSlider | StatusLine | CommandLine;
+  node   an object named in the scene ("joint1", "Viewport > leftKnee"): label = its name; found in the 3D view only when the scene really has exactly one node with that name;
   parm   a row of the Channel Box or Attribute Editor, or a control of an open window ("Mirror Joint Options > Search For"): panel = the window's title or panel name, prop = the control's label.
 Anything else (viewport objects, items in the Outliner, a window Maya has no title for) stays unresolved: guidance then says the step's words and points at nothing.
 A name that is not in Maya's own list is never guessed: it stays unresolved. The few ALIASES are tutorial names for things Maya calls differently, each checked against the dumped list.
@@ -139,6 +140,18 @@ def panel_target(parts: list[str]) -> TargetRef | None:
     return None
 
 
+_NODE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_:|]*$")
+_VIEW_WORDS = ("viewport", "scene view", "perspective view", "persp", "3d view", "view panel")
+
+
+def node_target(parts: list[str]) -> TargetRef | None:
+    """An object by its name: a bare identifier that reads as a name, not a word ("joint1", "leftThigh", "L_arm"; "Mesh" and "hip" are left to the words) or one under a viewport word. Whether the scene has it is the grounder's question, answered from Maya itself."""
+    leaf = parts[-1].strip()
+    if not _NODE_NAME.match(leaf) or not re.search(r"\d|_|[a-z][A-Z]", leaf) or (len(parts) > 1 and (len(parts) != 2 or _n(parts[0]) not in _VIEW_WORDS)):
+        return None
+    return TargetRef(kind="node", label=leaf, id=leaf, path=[leaf], confidence=0.9)
+
+
 def resolve_action(a: Action) -> TargetRef | None:
     text = (a.ui_element or "").strip()
     if not text or a.verb in ("press_keys", "drag"):
@@ -148,7 +161,7 @@ def resolve_action(a: Action) -> TargetRef | None:
     parts = [p.strip() for p in _SEP.split(text) if p.strip()]
     if not parts:
         return None
-    return menu_target(parts) or shelf_target(parts) or toolbox_target(parts) or panel_target(parts)
+    return menu_target(parts) or shelf_target(parts) or toolbox_target(parts) or panel_target(parts) or node_target(parts)
 
 
 def resolve_step(step: Step) -> Step:

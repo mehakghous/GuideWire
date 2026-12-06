@@ -124,6 +124,11 @@ def probe_paths_of(step: Step) -> tuple[list[str], list[str]]:
     return props, attrs
 
 
+def scene_nodes_of(step: Step) -> list[str]:
+    """Names of the objects this step points at (Maya): the probe is asked where each is in the 3D view (it rides on `attributes`, which also answers whether the node exists)."""
+    return [a.target.label for a in step.actions if a.target is not None and a.target.kind == "node"]
+
+
 def keys_wanted(step: Step) -> list[str]:
     """Operators whose keymap entries the probe should report for this step: the ones its tools and key presses run (the learner's own keymap decides which key to show)."""
     out: list[str] = []
@@ -240,6 +245,8 @@ class VisionBridge:
         t_start = time.perf_counter()
         try:
             props, attrs = probe_paths_of(step)
+            if app == "maya":
+                attrs = attrs + [n for n in scene_nodes_of(step) if n not in attrs]
             wanted = keys_wanted(step)
             observed, ctx = svc.look(props or None, attrs or None, wanted or None)
             t_look = time.perf_counter()

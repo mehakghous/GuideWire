@@ -40,7 +40,7 @@ def test_shelf_tabs_and_buttons_resolve_and_a_wrong_tab_is_marked_less_sure():
 def test_things_that_are_not_in_mayas_lists_are_never_guessed():
     t = target("Mirror Joint Options > Mirror")
     assert t.kind == "parm" and t.panel == "Mirror Joint Options"                              # the window's own button, never the Polygons shelf's "Mirror"
-    assert target("Viewport > Mesh") is None and target("Skeleton > Flatten the horizon") is None and target("Outliner > LeftUpLeg Guide") is None
+    assert target("Viewport > Right Wrist Control Effector") is None and target("Skeleton > Flatten the horizon") is None and target("Outliner > LeftUpLeg Guide") is None
     assert target("Skeleton > Mirror Joints", verb="press_keys") is None
 
 
@@ -56,7 +56,7 @@ def test_the_demo_tutorials_resolve_what_maya_can_be_asked_about():
     for f in sorted((ROOT / "demo" / "data").glob("maya_*.json")):
         for s in tm.resolve_steps(StepList.model_validate(json.loads(f.read_text(encoding="utf-8"))).steps):
             got += [a.target.path for a in s.actions if a.target]
-    assert len(got) == 22                                                                          # of 53 phrases: menus, shelf, Channel Box rows, option-window controls, the Outliner pane
+    assert len(got) == 29                                                                          # of 53 phrases: menus, shelf, Channel Box rows, option-window controls, the Outliner pane, objects by name
     assert ["Skeleton", "Mirror Joints"] in got and ["Shelf", "Rigging", "Quick Rig"] in got and ["Mirror Joint Options", "Search For"] in got
 
 

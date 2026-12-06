@@ -58,3 +58,10 @@ Smooth-shaded view, a big `pSphere1` with a small `pCube1` fully inside it.
 | 31 | Give the sphere a see-through material (transparency up), cube inside | the cube is not called hidden (a see-through blocker hides nothing) |
 | 32 | A joint inside a mesh with X-ray joints on | normal square at the pivot |
 | 33 | A cube half out of the sphere | normal box (some rays get through) |
+
+## Display scaling and Connect
+| # | Do | Expect |
+|---|---|---|
+| 34 | Windows Settings > Display > Scale 125%, sign out and in, start Maya, repeat tests 2, 9, 21 | boxes still on the same things (menu, Channel Box row, cube); if off by a constant ratio, write the ratio down |
+| 35 | Press Connect Maya with Maya closed, then start Maya | the probe comes up without typing anything; the session says connected |
+| 36 | Press Disconnect Maya | the file is gone; the running Maya keeps the probe until restarted (the message says so) |

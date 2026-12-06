@@ -33,7 +33,7 @@ function onYouTubeIframeAPIReady() {{
   player = new YT.Player('p', {{width: '100%', height: '100%', videoId: '{video_id}', playerVars: {{rel: 0, playsinline: 1, hl: 'en', cc_lang_pref: 'en', origin: '{ORIGIN.rstrip('/')}'}},
     events: {{onReady: function () {{ if (pending > 0) {{ player.seekTo(pending, true); if (!pendingPlay) {{ player.pauseVideo(); }} }} }}}}}});
 }}
-var pendingPlay = true;
+var pendingPlay = false;   // the first load also waits paused on the step's picture
 function gwSeek(s, play) {{ if (play === undefined) {{ play = true; }} if (player && player.seekTo) {{ player.seekTo(s, true); if (play) {{ player.playVideo(); }} else {{ player.pauseVideo(); }} }} else {{ pending = s; pendingPlay = play; }} }}
 function gwTime() {{ return (player && player.getCurrentTime) ? player.getCurrentTime() : null; }}
 function gwToggle() {{ if (!player || !player.getPlayerState) return; if (player.getPlayerState() == 1) {{ player.pauseVideo(); }} else {{ player.playVideo(); }} }}
@@ -139,7 +139,10 @@ class VideoPlayer(QWidget):
         self.stack.addWidget(self.placeholder)
         if web and web_engine_available():
             from PyQt6.QtWebEngineWidgets import QWebEngineView
+            from PyQt6.QtWebEngineCore import QWebEngineSettings
             self.view = QWebEngineView()
+            self.view.settings().setAttribute(QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True)   # without this YouTube's fullscreen button does nothing
+            self.view.page().fullScreenRequested.connect(self._full_screen)
             self.stack.addWidget(self.view)
         self.setMinimumHeight(240)
         self.set_video(None, None)
@@ -170,6 +173,18 @@ class VideoPlayer(QWidget):
             return
         self.view.setHtml(page_html(video_id, start), QUrl(ORIGIN))
         self.stack.setCurrentWidget(self.view)
+
+    def _full_screen(self, request) -> None:
+        """YouTube's fullscreen button: the web view leaves this layout and fills the screen; leaving fullscreen (Esc or the button) puts it back."""
+        request.accept()
+        if request.toggleOn():
+            self.stack.removeWidget(self.view)
+            self.view.setParent(None)
+            self.view.showFullScreen()
+        else:
+            self.view.showNormal()
+            self.stack.addWidget(self.view)
+            self.stack.setCurrentWidget(self.view)
 
     def seek(self, seconds: float | None, play: bool = True) -> None:
         """Jump to a time in the video (a step's start), playing, or paused on that picture with play=False. Does nothing without an embedded video."""

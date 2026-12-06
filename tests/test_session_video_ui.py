@@ -96,9 +96,9 @@ def test_the_embedded_video_follows_the_step_and_stops_when_leaving(win, monkeyp
     p = s.player
     assert isinstance(p, FakePlayer) and p.calls[0] == ("set", "abcdefghijk", 10.0) and s.video_tile.isVisibleTo(s)
     s.done_button.click()
-    assert p.calls[-1] == ("seek", 75.0)
+    assert p.calls[-1] == ("seek-paused", 75.0)
     s.done_button.click()                                                # no trustworthy time: the video stays where it is
-    assert p.calls[-1] == ("seek", 75.0)
+    assert p.calls[-1] == ("seek-paused", 75.0)
     s.back_button.click()
     assert p.calls[-1] == ("set", None, 0.0) or p.calls[-1][1] is None
 

@@ -54,7 +54,12 @@ def split_clauses(text: str) -> list[str]:
     if _NUMBERED.search(text):
         parts = [_NUMBERED.sub("", ln).strip() for ln in text.splitlines() if ln.strip()]
     else:
-        parts = [text]
+        parts = []                      # unnumbered text: each line is its own instruction; a line starting lowercase continues the one before (a wrapped sentence)
+        for ln in (x.strip() for x in text.splitlines()):
+            if ln and parts and ln[0].islower():
+                parts[-1] += " " + ln
+            elif ln:
+                parts.append(ln)
     out: list[str] = []
     for part in parts:
         for sent in re.split(r"(?<=[.!?;])\s+|\s*->\s*|\s*→\s*", part):

@@ -127,8 +127,10 @@ class QtApi:
         """The shelf's tab bar: each tab's label, rectangle and whether it is the selected one."""
         box = self.widget("ShelfLayout")
         bar = next((b for b in (box.findChildren(self.QtWidgets.QTabBar) if box is not None else []) if b.isVisible()), None)
+        if bar is None:
+            return []
         out = []
-        for i in range(bar.count() if bar is not None else 0):
+        for i in range(bar.count()):
             r = bar.tabRect(i)
             if r.width() > 0 and r.height() > 0:
                 p, k = bar.mapToGlobal(r.topLeft()), bar.devicePixelRatioF()

@@ -1,6 +1,6 @@
 # Later: things decided to leave for now
 
-Kept so they can be picked up again. Each says what it is, why it is not done now, and where it is described. Last updated 3 Dec 2026.
+Kept so they can be picked up again. Each says what it is, why it is not done now, and where it is described. Last updated 6 Dec 2026.
 
 ## Left out on purpose for now (decided 17 Nov 2026)
 
@@ -43,6 +43,7 @@ Kept so they can be picked up again. Each says what it is, why it is not done no
 | A screenshot flow: the learner shares a screenshot, GuideWire finds the element or the problem in it, and the result is compared with the current live-screen guidance | Would be a new requirement (new ID, new version of the SRS, supervisor sign-off) and a new gateway operation. |
 | A general interface understanding for any Blender feature (find any element, navigate through hidden menus, panels and editors, refuse to guess) | Brief written on 17 Nov 2026; start by inspecting the current mapping and proposing the design before building. |
 | Per-step screenshots in the SDS GUI section after every UI change | Figures 32 to 40. |
+| "From scratch, nothing already set up" is ignored when finding a tutorial (seen 6 Dec 2026, Houdini rigging) | The request was read as "ik chains"; `from scratch` is a filler word in `ingestion/rigging_discovery.py` (`_REQUEST_WORDS`), and ranking never checks whether a video starts from an empty scene or opens a pre-made rig/file. The starter plan (`ingestion/starter_plan.py`) assumes a finished mesh, and the knowledge base has no Houdini scene setup or mesh import. Fix: treat it as an intent, rank on setup chapters and penalise "pre-made" or "download the file" titles, add the missing knowledge base entries. Metadata only, so check the video itself. |
 
 ## Removed from scope (17 Nov 2026)
 

@@ -76,6 +76,7 @@ class MayaHit:
     rect: Rect                # screen pixels
     complete: bool            # True when this is the thing to click now; False for the first part of a longer menu path
     active: bool | None = None
+    label_rect: Rect | None = None   # rows: where the label is (rect is the field or value)
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,7 @@ class MayaUi:
     shelf_tabs: tuple[MayaShelfTab, ...] = ()
     menu_set: tuple[str, str, Rect] | None = None             # (label, id, dropdown rect)
     regions: dict[str, Rect] = field(default_factory=dict)
+    panels: dict[str, Any] = field(default_factory=dict)      # Channel Box rows, Attribute Editor frames, open dialogs, open menus (the probe's `panels` block, screen pixels)
 
     # ---- reading
     @classmethod
@@ -110,7 +112,7 @@ class MayaUi:
         menu_set = (ms.get("label", ""), ms.get("id", ""), r) if ms and (r := _rect(ms.get("rect"))) is not None else None
         regions = {k: r for k, v in (ui.get("regions") or {}).items() if (r := _rect(v)) is not None}
         tabs = tuple(MayaShelfTab(t["label"], r, bool(t.get("selected")), t.get("name", "")) for t in (ui.get("shelf") or {}).get("tabs", []) if t.get("label") and (r := _rect(t.get("rect"))) is not None)
-        return cls(window, tools, (ui.get("shelf") or {}).get("tab", ""), tuple(shelf), menubar, tabs, menu_set, regions)
+        return cls(window, tools, (ui.get("shelf") or {}).get("tab", ""), tuple(shelf), menubar, tabs, menu_set, regions, ui.get("panels") or {})
 
     def valid_for(self, client: Rect | None) -> bool:
         """True when the snapshot describes the window as it is now (same place and size, within a border's rounding)."""
@@ -192,6 +194,66 @@ class MayaUi:
         if self.menu_set is None:
             return None
         return MayaHit("menu_set", self.menu_set[0], self.menu_set[2], True)
+
+    # ---- panels (Part B): rows of the Channel Box and Attribute Editor, dialogs and open menus
+    @staticmethod
+    def _key(text: str) -> str:
+        return _norm(text.rstrip(": ").removesuffix("..."))
+
+    def channel_box(self) -> dict | None:
+        return self.panels.get("channel_box")
+
+    def attribute_editor(self) -> dict | None:
+        return self.panels.get("attribute_editor")
+
+    def channel_row(self, label: str) -> MayaHit | None:
+        """An attribute row of the Channel Box by its label ("Translate X"): the VALUE cell is the hit, the label's rectangle comes with it."""
+        cb = self.channel_box()
+        rows = [r for r in (cb or {}).get("rows", []) if self._key(r["label"]) == self._key(label)]
+        if len(rows) != 1 or (value := _rect(rows[0].get("value_rect"))) is None:
+            return None
+        return MayaHit("channel_box", rows[0]["label"], value, True, label_rect=_rect(rows[0].get("rect")))
+
+    def attribute_row(self, label: str) -> MayaHit | None:
+        """A frame, button or labelled control of the Attribute Editor by its label ("Tessellation Attributes", "Focus")."""
+        ae = self.attribute_editor()
+        rows = [r for r in (ae or {}).get("rows", []) if self._key(r["label"]) == self._key(label)]
+        if len(rows) != 1 or (rect := _rect(rows[0].get("rect"))) is None:
+            return None
+        return MayaHit("attribute_editor", rows[0]["label"], rect, True)
+
+    def dialog(self, title: str) -> dict | None:
+        """An open window by its title ("Mirror Joint Options"); None unless exactly one open window has it."""
+        hits = [d for d in self.panels.get("dialogs", []) if self._key(d.get("title", "")) == self._key(title)]
+        return hits[0] if len(hits) == 1 else None
+
+    def dialog_field(self, title: str, label: str) -> MayaHit | None:
+        """A labelled control of an open window ("Mirror Joint Options" > "Search for"): the input's rectangle, or the label's when it has no input of its own. None unless exactly one control has the label."""
+        d = self.dialog(title)
+        found = [c for c in (d or {}).get("controls", []) if self._key(c["label"]) == self._key(label)]
+        if len(found) != 1:
+            return None
+        c = found[0]
+        rect = _rect(c["rects"][0]) if c.get("rects") else _rect(c.get("label_rect"))
+        return MayaHit("dialog_field", c["label"], rect, True, label_rect=_rect(c.get("label_rect"))) if rect is not None else None
+
+    def dialog_button(self, title: str, name: str) -> MayaHit | None:
+        d = self.dialog(title)
+        found = [b for b in (d or {}).get("buttons", []) if self._key(b["name"]) == self._key(name)]
+        return MayaHit("dialog_button", found[0]["name"], r, True) if len(found) == 1 and (r := _rect(found[0]["rect"])) is not None else None
+
+    def open_menu_item(self, path: list[str]) -> MayaHit | None:
+        """The row of an OPEN menu that a menu path names, read from Maya's own menu window: the deepest open menu on the path wins ("Create" open, path Create > Polygon Primitives > Cube: the Polygon Primitives row,
+        `complete` False; with that submenu open too: the Cube row, `complete`)."""
+        menus = self.panels.get("open_menus", [])
+        for i in range(len(path) - 1, 0, -1):
+            for m in menus:
+                if self._key(m.get("title", "")) != self._key(path[i - 1]):
+                    continue
+                rows = [r for r in m.get("items", []) if self._key(r["text"]) == self._key(path[i])]
+                if len(rows) == 1 and (rect := _rect(rows[0]["rect"])) is not None:
+                    return MayaHit("menu_item", rows[0]["text"], rect, i == len(path) - 1)
+        return None
 
     def region(self, name: str) -> Rect | None:
         return self.regions.get(name)

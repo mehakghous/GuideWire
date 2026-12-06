@@ -533,6 +533,10 @@ def ground_context_menu(ctx: GroundContext, ref: TargetRef) -> Grounded:
 def ground_maya(ctx: GroundContext, ref: TargetRef) -> Grounded:
     """A target in Maya: a menu opened on screen is read from its text (the most specific answer); the tool box, shelf buttons and the menu bar are exact, from Maya's own widgets (`ctx.maya`)."""
     path = " > ".join(ref.path or [ref.label])
+    if ref.kind in ("parm", "pane"):
+        return _ground_maya_panel(ctx, ref)
+    if ref.kind == "menu" and len(ref.path) >= 2 and (opened := ctx.maya.open_menu_item(ref.path)) is not None:                 # a menu is open: its rows are Maya's own, exact
+        return Grounded("menu", VISIBLE, opened.rect, 0.97, (f"Maya reports the open menu row '{opened.name}' here",), hint_for(path, opened.name, opened.complete), matched=opened.name, complete=opened.complete, label=ref.label)
     found = locate(ctx.words, path)
     if found is not None and found.depth >= 1:                                           # a menu is open and its item was read from the screen
         return _from_located("menu", found, ctx, "", path)
@@ -552,6 +556,56 @@ def ground_maya(ctx: GroundContext, ref: TargetRef) -> Grounded:
     if not (w.x <= hit.rect.x and w.y <= hit.rect.y and hit.rect.x + hit.rect.w <= w.x + w.w and hit.rect.y + hit.rect.h <= w.y + w.h):
         return Grounded(ref.kind, HIDDEN, None, 0.6, ("that part of Maya is outside its window",), "That part of Maya is not visible.", label=ref.label)
     return Grounded(ref.kind, VISIBLE, hit.rect, 0.95, (f"Maya reports the {hit.kind} '{hit.name}' here",), hint_for(path, hit.name, hit.complete), matched=hit.name, complete=hit.complete, label=ref.label)
+
+
+MAYA_REGIONS = {"ChannelBox": "channelbox", "Outliner": "outliner", "TimeSlider": "timeslider", "RangeSlider": "rangeslider", "StatusLine": "statusline", "CommandLine": "commandline"}
+MAYA_PANE_NAMES = {"ChannelBox": "the Channel Box", "AttributeEditor": "the Attribute Editor", "Outliner": "the Outliner", "TimeSlider": "the Time Slider", "RangeSlider": "the Range Slider", "StatusLine": "the Status Line", "CommandLine": "the Command Line"}
+_SHARED_COLUMN = {"ChannelBox": "It shares the right-hand column with the Attribute Editor: click its tab on the right edge.", "AttributeEditor": "It shares the right-hand column with the Channel Box: click its tab on the right edge."}
+
+
+def _maya_pane_rect(ui, pane_id: str) -> Rect | None:
+    if pane_id == "AttributeEditor":
+        return _mrect((ui.attribute_editor() or {}).get("rect"))
+    return ui.region(MAYA_REGIONS.get(pane_id, "")) if pane_id in MAYA_REGIONS else None
+
+
+def _mrect(d) -> Rect | None:
+    try:
+        return Rect(int(d["x"]), int(d["y"]), int(d["w"]), int(d["h"]))
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _ground_maya_panel(ctx: GroundContext, ref: TargetRef) -> Grounded:
+    """A pane of Maya's window (a region to act in) or a row of the Channel Box / Attribute Editor / an open window, from Maya's own widgets. A pane that is not showing says so; a row that is not there is words, never a guess."""
+    ui = ctx.maya
+    if ref.kind == "pane":
+        where = MAYA_PANE_NAMES.get(ref.id or "", ref.label)
+        rect = _maya_pane_rect(ui, ref.id or "")
+        if rect is None:
+            return Grounded("pane", WORDS, None, 1.0, (f"Maya reports no {ref.id} on screen",), f"Open {where}. " + _SHARED_COLUMN.get(ref.id or "", ""), label=ref.label)
+        return Grounded("pane", HIDDEN, rect, 0.9, ("Maya reports the panel's rectangle",), f"Work in {where}.", label=ref.label)
+    label, panel = ref.prop or ref.label, ref.panel or ""
+    if ref.id == "ChannelBox":
+        if ui.channel_box() is None:
+            return Grounded("parm", WORDS, None, 1.0, ("the Channel Box is not showing",), f"Open the Channel Box to set {label}. " + _SHARED_COLUMN["ChannelBox"], label=label)
+        hit = ui.channel_row(label)
+        if hit is None:
+            return Grounded("parm", NOT_FOUND, None, 0.0, (f"the Channel Box (showing {ui.channel_box().get('node', '?')}) has no row '{label}'",), f"Select the object, then find {label} in the Channel Box.", label=label)
+        return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports the Channel Box row '{hit.name}' here",), f"Set {hit.name} in the Channel Box.", matched=hit.name, complete=True, label=label)
+    if ref.id == "AttributeEditor":
+        if ui.attribute_editor() is None:
+            return Grounded("parm", WORDS, None, 1.0, ("the Attribute Editor is not showing",), f"Open the Attribute Editor to find {label}. " + _SHARED_COLUMN["AttributeEditor"], label=label)
+        hit = ui.attribute_row(label)
+        if hit is None:
+            return Grounded("parm", NOT_FOUND, None, 0.0, (f"no '{label}' on the Attribute Editor's visible part",), f"Find {label} in the Attribute Editor (scroll or open its section).", label=label)
+        return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the Attribute Editor here",), f"Use {hit.name} in the Attribute Editor.", matched=hit.name, complete=True, label=label)
+    if ui.dialog(panel) is None:
+        return Grounded("parm", NOT_OPEN, None, 0.0, (f"no open window is titled '{panel}'",), f"Open {panel} first.", label=label)
+    hit = ui.dialog_field(panel, label) or ui.dialog_button(panel, label)
+    if hit is None:
+        return Grounded("parm", NOT_FOUND, None, 0.0, (f"'{panel}' is open but has no control '{label}'",), f"Find {label} in {panel}.", label=label)
+    return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the open window '{panel}' here",), f"Use {hit.name} in {panel}.", matched=hit.name, complete=True, label=label)
 
 
 def _maya_set_names(ids: list[str]) -> str:
@@ -600,7 +654,7 @@ def _ground_maya_shelf(ctx: GroundContext, ref: TargetRef) -> Grounded:
 
 def ground_target(ctx: GroundContext, ref: TargetRef) -> Grounded:
     """The grounder for this kind of target. Keys and viewport items have nothing on screen to find: the answer is `words_only`."""
-    if ctx.maya is not None and ref.kind in ("tool", "menu", "mode", "property"):
+    if ctx.maya is not None and ref.kind in ("tool", "menu", "mode", "property", "parm", "pane"):
         return ground_maya(ctx, ref)
     if ref.kind == "tool":
         return ground_tool(ctx, ref)

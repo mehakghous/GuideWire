@@ -5,7 +5,9 @@ Resolved kinds (what a grounder can find from Maya's own widgets):
   menu   path = [menu, ..., item]; candidates = the menu sets that show this menu (Skeleton exists only in the Rigging set), so guidance can say "switch the menu set first";
   tool   a shelf button: tab = its shelf tab, path = ["Shelf", tab, button]; a shelf tab itself: label = tab, path = ["Shelf", tab]; a tool-box tool: id = Maya's object name (moveTool);
          the menu-set dropdown: label "Menu Set Selector".
-Anything else (Channel Box, Attribute Editor, Outliner, option-box fields, viewport objects) stays unresolved: guidance then says the step's words and points at nothing (Part B of docs/maya_highlights_plan.md).
+  pane   a part of Maya's window: id = ChannelBox | AttributeEditor | Outliner | TimeSlider | RangeSlider | StatusLine | CommandLine;
+  parm   a row of the Channel Box or Attribute Editor, or a control of an open window ("Mirror Joint Options > Search For"): panel = the window's title or panel name, prop = the control's label.
+Anything else (viewport objects, items in the Outliner, a window Maya has no title for) stays unresolved: guidance then says the step's words and points at nothing.
 A name that is not in Maya's own list is never guessed: it stays unresolved. The few ALIASES are tutorial names for things Maya calls differently, each checked against the dumped list.
 """
 from __future__ import annotations
@@ -24,6 +26,11 @@ _SEP = re.compile(r"\s*(?:>|›|→|‣|->)\s*")
 ALIASES = {"joint tool": "create joints", "ik handle tool": "create ik handle", "ik spline handle tool": "create ik spline handle", "mirror joint": "mirror joints",
            "bind skin": "bind skin", "smooth bind": "bind skin"}
 _NOISE_SUFFIX = ("icon", "button", "shelf tab", "tab", "shelf", "menu")
+PANES = {"channel box": ("ChannelBox", "Channel Box"), "channelbox": ("ChannelBox", "Channel Box"), "channel box layer editor": ("ChannelBox", "Channel Box"),
+         "attribute editor": ("AttributeEditor", "Attribute Editor"), "attributes editor": ("AttributeEditor", "Attribute Editor"), "outliner": ("Outliner", "Outliner"),
+         "time slider": ("TimeSlider", "Time Slider"), "timeslider": ("TimeSlider", "Time Slider"), "timeline": ("TimeSlider", "Time Slider"), "range slider": ("RangeSlider", "Range Slider"),
+         "status line": ("StatusLine", "Status Line"), "command line": ("CommandLine", "Command Line")}
+_WINDOW_TITLE = re.compile(r"(options?|settings|dialog|window)$")          # "Mirror Joint Options", "Tool Settings": an open window with a title
 
 
 def _n(s: str) -> str:
@@ -120,16 +127,28 @@ def toolbox_target(parts: list[str]) -> TargetRef | None:
     return TargetRef(kind="tool", label=parts[-1], id=name, path=["Tool Box", parts[-1]], confidence=1.0)
 
 
+def panel_target(parts: list[str]) -> TargetRef | None:
+    head = _strip(parts[0]).removesuffix(" panel").removesuffix(" window").strip()
+    pane = PANES.get(head)
+    if pane is not None and len(parts) == 1:
+        return TargetRef(kind="pane", label=pane[1], id=pane[0], confidence=1.0)
+    if pane is not None and pane[0] in ("ChannelBox", "AttributeEditor"):
+        return TargetRef(kind="parm", label=parts[-1], prop=parts[-1], panel=pane[1], id=pane[0], path=[pane[1], *parts[1:]], confidence=1.0)
+    if pane is None and len(parts) >= 2 and _WINDOW_TITLE.search(_n(parts[0])):
+        return TargetRef(kind="parm", label=parts[-1], prop=parts[-1], panel=parts[0], path=list(parts), confidence=0.9)    # found only if a window with this title is open and has a control with this label
+    return None
+
+
 def resolve_action(a: Action) -> TargetRef | None:
     text = (a.ui_element or "").strip()
-    if not text or a.verb in ("press_keys", "drag", "set_value"):
+    if not text or a.verb in ("press_keys", "drag"):
         return None
     if "menu set" in _n(text):
         return TargetRef(kind="menu", label="Menu Set Selector", path=["Menu Set Selector"], confidence=1.0)
     parts = [p.strip() for p in _SEP.split(text) if p.strip()]
     if not parts:
         return None
-    return menu_target(parts) or shelf_target(parts) or toolbox_target(parts)
+    return menu_target(parts) or shelf_target(parts) or toolbox_target(parts) or panel_target(parts)
 
 
 def resolve_step(step: Step) -> Step:

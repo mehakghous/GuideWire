@@ -17,3 +17,18 @@ Run the app with `python -m app.ui.main_window`, log in, **Add demo tutorials**,
 | 10 | Any step with Channel Box, Outliner, a dialog field or a viewport item | words only, no box (Parts B and C) |
 
 What to write down if something fails: the step, the menu set and shelf tab showing, the Windows display scaling, and the line from `python scripts/vision_check.py`.
+
+## Part B (panels, windows, open menus)
+Select a cube (Create > Polygon Primitives > Cube) so the Channel Box and Attribute Editor have something to show.
+
+| # | Do | Expect |
+|---|---|---|
+| 11 | A step "Channel Box > Translate X" with the **Channel Box** showing | a box on the Translate X **value** cell |
+| 12 | Click the **Attribute Editor** tab on the right edge, same step | no box; words: "Open the Channel Box ... click its tab on the right edge" |
+| 13 | Step "Mirror Joint Options > Search For" with Skeleton > Mirror Joints > option box **closed** | words only: "Open Mirror Joint Options first" |
+| 14 | Open the option box (Skeleton > Mirror Joints, the small box beside it) | a box on the Search for field; "Replace with" the same; the Mirror button for "Mirror Joint Options > Mirror" |
+| 15 | Move the option window | the box follows within a second |
+| 16 | Step "Attribute Editor > Tessellation Attributes" with a mesh selected and the Attribute Editor showing | a box on that section header; scroll it out of view: no box |
+| 17 | Step "Outliner" | a region box on the Outliner panel; "Outliner > <a node>" stays words only |
+| 18 | Open Create (leave it open) with a step "Create > Polygon Primitives > Cube" | a box on Polygon Primitives; open it: a box on Cube |
+| 19 | Type quickly in the Channel Box while the guide runs | Maya stays responsive (the probe reads at most once a second); if it stutters, write it down |

@@ -557,7 +557,7 @@ def ground_maya(ctx: GroundContext, ref: TargetRef) -> Grounded:
     w = ctx.maya.window
     if not (w.x <= hit.rect.x and w.y <= hit.rect.y and hit.rect.x + hit.rect.w <= w.x + w.w and hit.rect.y + hit.rect.h <= w.y + w.h):
         return Grounded(ref.kind, HIDDEN, None, 0.6, ("that part of Maya is outside its window",), "That part of Maya is not visible.", label=ref.label)
-    return Grounded(ref.kind, VISIBLE, hit.rect, 0.95, (f"Maya reports the {hit.kind} '{hit.name}' here",), hint_for(path, hit.name, hit.complete), matched=hit.name, complete=hit.complete, label=ref.label)
+    return Grounded(ref.kind, VISIBLE, hit.rect, 0.95, (f"Maya reports the {hit.kind} '{hit.name}' here", _IN_WINDOW), hint_for(path, hit.name, hit.complete), matched=hit.name, complete=hit.complete, label=ref.label)
 
 
 MAYA_REGIONS = {"ChannelBox": "channelbox", "Outliner": "outliner", "TimeSlider": "timeslider", "RangeSlider": "rangeslider", "StatusLine": "statusline", "CommandLine": "commandline"}
@@ -655,6 +655,10 @@ def _maya_wrong_menu_set(ctx: GroundContext, ref: TargetRef) -> Grounded | None:
                     f"The {ref.path[0] if ref.path else ref.label} menu is in the {_maya_set_names(ref.candidates)} menu set. Switch the menu set first.", label=ref.label)
 
 
+# Maya's widgets give the rectangle exactly; this is the second signal the gate wants for a tool (verify.MIN_TOOL_SIGNALS), true because the snapshot was refused unless it matched the window.
+_IN_WINDOW = "the rectangle lies inside the Maya window the probe reported"
+
+
 def _ground_maya_shelf(ctx: GroundContext, ref: TargetRef) -> Grounded:
     """A shelf tab (path ["Shelf", tab]) or a shelf button (path ["Shelf", tab, button]), from Maya's own shelf widgets. A button on a tab that is not showing: the tab is pointed at, not the button."""
     ui, tab = ctx.maya, ref.tab or ""
@@ -664,7 +668,7 @@ def _ground_maya_shelf(ctx: GroundContext, ref: TargetRef) -> Grounded:
     if len(ref.path) == 2:
         if tab_hit is None:
             return Grounded("tool", NOT_FOUND, None, 0.0, ("Maya does not list that shelf tab",), f"Open the {shown} shelf tab.", label=ref.label)
-        return Grounded("tool", VISIBLE, tab_hit.rect, 0.95, (f"Maya reports the shelf tab '{tab_hit.name}' here",), f"The {shown} shelf is already showing." if showing else f"Click the {shown} shelf tab.",
+        return Grounded("tool", VISIBLE, tab_hit.rect, 0.95, (f"Maya reports the shelf tab '{tab_hit.name}' here", _IN_WINDOW), f"The {shown} shelf is already showing." if showing else f"Click the {shown} shelf tab.",
                         matched=tab_hit.name, complete=True, label=ref.label)
     if not showing:
         if tab_hit is None:
@@ -674,7 +678,7 @@ def _ground_maya_shelf(ctx: GroundContext, ref: TargetRef) -> Grounded:
     if hit is None:
         return Grounded("tool", NOT_FOUND, None, 0.0, ("that shelf button is not on the showing shelf",), f"Click {ref.label} on the {shown} shelf.", label=ref.label)
     confidence = 0.95 if ref.confidence >= 1.0 else 0.7                  # the tutorial named another tab than Maya's: words only, not a box
-    return Grounded("tool", VISIBLE, hit.rect, confidence, (f"Maya reports the shelf button '{hit.name}' here",), f"Click {hit.name} on the {shown} shelf.", matched=hit.name, complete=True, label=ref.label)
+    return Grounded("tool", VISIBLE, hit.rect, confidence, (f"Maya reports the shelf button '{hit.name}' here", _IN_WINDOW), f"Click {hit.name} on the {shown} shelf.", matched=hit.name, complete=True, label=ref.label)
 
 
 def ground_target(ctx: GroundContext, ref: TargetRef) -> Grounded:

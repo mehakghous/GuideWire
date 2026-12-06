@@ -197,6 +197,13 @@ def test_the_grounders_point_at_maya_tools_menus_and_shelf_buttons(monkeypatch, 
     assert svc.region_rect("viewport") == Rect(662, 294, 640, 418) and svc.region_rect("toolbar") == Rect(194, 293, 62, 420)
 
 
+def test_the_gate_keeps_the_box_for_a_maya_tool_and_a_shelf_button(monkeypatch, state):
+    from vision.verify import gate
+    svc = _patched_service(monkeypatch, state)
+    for label in ("Move Tool", "Polygon Cube"):                     # one evidence line used to turn these into words with no box
+        assert gate(_ground(svc, "tool", label)).ok, label
+
+
 def test_a_moved_or_resized_maya_window_gets_no_highlight_from_an_old_snapshot(monkeypatch, state):
     svc = _patched_service(monkeypatch, state, client=Rect(500, 300, 1200, 700))      # the learner resized Maya after the probe looked
     _, ctx = svc.look()

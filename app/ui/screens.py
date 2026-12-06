@@ -1272,6 +1272,8 @@ class SessionScreen(QWidget):
         self._steady, self._candidate = None, ("", 0)
         self.guide.clear()
         self.watch_label.setText(self._paused_text() if (sid is not None and self.paused) else "Looking at the screen..." if (sid is not None and self.watching) else self._off_text())
+        if not self.watching:                                          # not watching yet: no look will ever update the button, so a Maya/Houdini session offers Connect from the start
+            self._update_connect_button("not_connected")
 
     def _paused_text(self) -> str:
         e = self.engine

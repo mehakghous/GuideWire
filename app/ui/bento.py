@@ -12,7 +12,7 @@ import weakref
 
 from PyQt6.QtCore import QEasingCurve, QEvent, QObject, QPointF, QPropertyAnimation, QRectF, Qt, QVariantAnimation
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QRadialGradient
-from PyQt6.QtWidgets import QApplication, QFrame, QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QFrame, QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
 
 from .style import current_palette
 
@@ -30,23 +30,21 @@ def page_grid(widget: QWidget) -> QGridLayout:
     return grid
 
 
-_SHADOWS: "weakref.WeakSet[QGraphicsDropShadowEffect]" = weakref.WeakSet()      # every soft shadow made, so a theme change can recolour them without searching the widgets
+_SHADOWS: set = set()          # the soft shadows that are alive, so a theme change can recolour them without searching the widgets. Each removes itself when Qt deletes it, so nothing here is ever dead.
 
 
 def recolour_shadows() -> None:
     """After a theme change: the soft shadows are not in the style sheet, so give each its new colour."""
     colour = QColor(current_palette()["shadow"])
     for fx in list(_SHADOWS):
-        try:
-            fx.setColor(colour)
-        except RuntimeError:                                   # its widget is already gone
-            pass
+        fx.setColor(colour)
 
 
 def soft_shadow(widget: QWidget, blur: int = 32, dy: int = 10, dx: int = 6) -> QGraphicsDropShadowEffect:
     """The soft outer shadow of a clay shape (a style sheet cannot draw one). Warm brown, offset to the bottom right."""
     fx = QGraphicsDropShadowEffect(widget)
     _SHADOWS.add(fx)
+    fx.destroyed.connect(lambda _obj=None, f=fx: _SHADOWS.discard(f))          # Qt tells us when it deletes the effect (with its widget): forget it
     fx.setBlurRadius(blur)
     fx.setOffset(dx, dy)
     fx.setColor(QColor(current_palette()["shadow"]))
@@ -371,3 +369,109 @@ def header(title: str, subtitle: str = "", back: QPushButton | None = None, extr
     head.body.addLayout(row)
     head.page_title = t                       # type: ignore[attr-defined]
     return head
+
+
+# ---------------------------------------------------------------- pages that fit any window
+def scroll_to_top(scroll: QScrollArea) -> None:
+    """Show a page from its top. Deferred one turn of the event loop, so it runs after the layout has settled and after any focus-driven scrolling."""
+    from PyQt6.QtCore import QTimer
+
+    def go() -> None:
+        try:
+            scroll.verticalScrollBar().setValue(0)
+            scroll.horizontalScrollBar().setValue(0)
+        except RuntimeError:
+            pass                       # the page was destroyed before this ran (the window closed): nothing to scroll. An error escaping a Qt callback would abort the whole program.
+    go()
+    QTimer.singleShot(0, go)
+
+
+class PageStack(QStackedWidget):
+    """The window's stack of screens. A screen that does not scroll by itself is put inside a scroll area, so a window that is smaller than the screen needs scrolls instead of
+    cutting it off (vertically and, as a last resort, sideways). Callers keep using the screens themselves: `setCurrentWidget(screen)` and `currentWidget()` work on the screen, not on its wrapper.
+    A screen that has its own scrolling sets `scrolls_itself = True` and is added as it is."""
+
+    def __init__(self):
+        super().__init__()
+        self._areas: dict[QWidget, QScrollArea] = {}
+
+    def addWidget(self, widget: QWidget) -> int:  # noqa: N802 (Qt override)
+        if getattr(widget, "scrolls_itself", False):
+            return super().addWidget(widget)
+        area = QScrollArea()
+        area.setObjectName("pageScroll")
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        area.setWidget(widget)
+        self._areas[widget] = area
+        return super().addWidget(area)
+
+    def setCurrentWidget(self, widget: QWidget) -> None:  # noqa: N802 (Qt override)
+        area = self._areas.get(widget)
+        super().setCurrentWidget(area if area is not None else widget)
+        if area is not None:
+            scroll_to_top(area)                                      # a page opens at its top
+
+    def currentWidget(self) -> QWidget | None:  # noqa: N802 (Qt override)
+        current = super().currentWidget()
+        for widget, area in self._areas.items():
+            if area is current:
+                return widget
+        return current
+
+    def indexOf(self, widget: QWidget) -> int:  # noqa: N802 (Qt override)
+        return super().indexOf(self._areas.get(widget, widget))
+
+
+class AdaptiveColumns(QObject):
+    """Two columns when the page is wide enough for both, one column (the second under the first) when it is not. The width needed follows the real minimum sizes of the tiles, so it is right for every
+    font, theme and scaling. `moves` is a list of (widget, (row, col, rowspan, colspan) wide, the same narrow); `left` are the widgets of the first column, which never move."""
+
+    def __init__(self, page: QWidget, grid: QGridLayout, left: list[QWidget], moves: list[tuple[QWidget, tuple[int, int, int, int], tuple[int, int, int, int]]],
+                 col_stretch_wide: dict[int, int], col_stretch_narrow: dict[int, int], row_stretch_wide: dict[int, int] | None = None, row_stretch_narrow: dict[int, int] | None = None):
+        super().__init__(page)
+        self.page, self.grid, self.left, self.moves = page, grid, left, moves
+        self._wide_need = 0
+        self._viewport: QWidget | None = None
+        self.cols = (col_stretch_wide, col_stretch_narrow)
+        self.rows = (row_stretch_wide or {}, row_stretch_narrow or {})
+        self.narrow = False
+        self._laid_out = False
+        page.installEventFilter(self)
+
+    def needed_width(self) -> int:
+        """The width the two-column (wide) layout really needs: the page's own minimum width, measured while it is in the wide arrangement and remembered while it is narrow."""
+        if not self.narrow:
+            self._wide_need = self.page.minimumSizeHint().width()
+        return self._wide_need
+
+    def available_width(self) -> int:
+        """The width the page can really use: the visible width of the window's scroll area when the page sits in one. (The page itself is never narrower than its wide layout needs, so its own width
+        cannot say that the window is too narrow.)"""
+        parent = self.page.parentWidget()
+        if parent is not None and isinstance(parent.parentWidget(), QScrollArea):
+            if self._viewport is not parent:
+                self._viewport = parent
+                parent.installEventFilter(self)                   # follow the window as it is resized
+            return parent.width()
+        return self.page.width()
+
+    def eventFilter(self, obj, event):  # noqa: N802 (Qt override)
+        if event.type() in (QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.ParentChange):
+            self.relayout()
+        return False
+
+    def relayout(self, _width: int | None = None) -> None:
+        narrow = self.available_width() < self.needed_width()
+        if narrow == self.narrow and self._laid_out:
+            return
+        self._laid_out = True
+        self.narrow = narrow
+        for widget, wide, narrow_pos in self.moves:
+            self.grid.removeWidget(widget)
+            self.grid.addWidget(widget, *(narrow_pos if narrow else wide))
+        for index in set(self.cols[0]) | set(self.cols[1]):
+            self.grid.setColumnStretch(index, (self.cols[1] if narrow else self.cols[0]).get(index, 0))
+        for index in set(self.rows[0]) | set(self.rows[1]):
+            self.grid.setRowStretch(index, (self.rows[1] if narrow else self.rows[0]).get(index, 0))

@@ -25,7 +25,7 @@ from ..video_link import watch_url
 from ..step_editor import EditError, StepEditor
 from ..vision_bridge import overlaps
 from .screen_guide import InstructionPanel, ScreenGuide, panel_position
-from .bento import ActionTile, Head, HeroTile, IconTile, Tile, header, page_grid, pill, tidy_list
+from .bento import ActionTile, AdaptiveColumns, Head, HeroTile, IconTile, Tile, header, page_grid, pill, scroll_to_top, tidy_list
 from .step_list import StepList
 from .style import current_palette
 from .workers import run_call
@@ -260,6 +260,7 @@ class LoginScreen(QWidget):
 
 
 class HomeScreen(QWidget):
+    scrolls_itself = True                       # the window's page stack adds it as it is (it has its own scroll area)
     open_review = pyqtSignal(int)      # tutorial id
     open_session = pyqtSignal(int)     # tutorial id
     delete_tutorial = pyqtSignal(int)  # tutorial id (already confirmed)
@@ -373,17 +374,26 @@ class HomeScreen(QWidget):
             grid.setColumnStretch(col, 1)
         grid.setRowStretch(1, 0)
         grid.setRowStretch(3, 1)
+        # a narrow window: two columns. The next tutorial across the top, then the tiles two by two (with the count last), and "Your tutorials" below
+        self._adaptive = AdaptiveColumns(
+            content, grid, [hero], [(hero, (1, 0, 1, 4), (1, 0, 1, 2)), (stat, (1, 4, 1, 1), (4, 1, 1, 1)), (self.new_button, (2, 2, 1, 1), (3, 0, 1, 1)),
+                                    (self.demo_button, (2, 3, 1, 1), (3, 1, 1, 1)), (self.sample_button, (2, 4, 1, 1), (4, 0, 1, 1)), (mine, (3, 0, 1, 5), (5, 0, 1, 2))],
+            {0: 1, 1: 1, 2: 1, 3: 1, 4: 1}, {0: 1, 1: 1, 2: 0, 3: 0, 4: 0}, {1: 0, 3: 1, 5: 0}, {1: 0, 3: 0, 5: 1})
         self.tutorials.currentRowChanged.connect(lambda _row: self._show_hero())
         scroll = QScrollArea()
         scroll.setObjectName("pageScroll")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)           # never cut off silently: a bar appears if a large font or display scaling needs it
         scroll.setWidget(content)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(scroll)
         self.scroll = scroll
+
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().showEvent(event)
+        scroll_to_top(self.scroll)                                   # Home always opens at its top, whatever took the focus before
 
     def set_profile(self, text: str) -> None:
         """The one-line summary of the learner from the welcome questions (hidden when they answered none)."""
@@ -480,8 +490,10 @@ class StepReviewScreen(QWidget):
         self.title = QLabel("")
         self.title.setObjectName("pageTitle")
         self.title.setTextFormat(Qt.TextFormat.RichText)
+        self.title.setWordWrap(True)                          # a long tutorial title wraps instead of making the whole page wider than the window
         self.list = QListWidget()
         tidy_list(self.list)
+        self.list.setMinimumHeight(200)                       # on a short window the page scrolls; the list keeps room for several steps
         self.status = QLabel("")
         self.status.setObjectName("hint")
         self.detail = QLabel("")
@@ -546,6 +558,7 @@ class StepReviewScreen(QWidget):
         grid.setRowStretch(1, 1)
         grid.setColumnStretch(0, 3)
         grid.setColumnStretch(1, 2)
+        self._adaptive = AdaptiveColumns(self, grid, [steps_tile], [(card, (1, 1, 1, 1), (2, 0, 1, 2))], {0: 3, 1: 2}, {0: 1, 1: 0}, {1: 1, 2: 0}, {1: 1, 2: 1})
 
     # ---- leaving without saving
     def _ask_discard(self) -> bool:
@@ -686,6 +699,7 @@ class StepReviewScreen(QWidget):
 
 
 class SessionScreen(QWidget):
+    scrolls_itself = True
     """Shows the active step with Done / Skip / Back, and, while it is watching, guides the learner on the application's own screen. All step state and rules live in SessionEngine; what is on screen comes from
     the vision bridge (app/vision_bridge.py). The layout is the bento one: the step is the hero tile, and everything about the screen guidance is in the "On your screen" tile.
 
@@ -1460,6 +1474,7 @@ class SessionScreen(QWidget):
     def load(self, engine: SessionEngine, *, guidance: bool = True) -> None:
         """Open a session. `guidance` is the learner's profile preference ("Highlight the target on screen during a session"): when it is off the screen is not watched."""
         self.stop_guidance()
+        scroll_to_top(self.scroll)
         self.engine = engine
         if engine.state == PAUSED:
             engine.resume()                                  # it was left here: carry on from exactly this step
@@ -1809,6 +1824,7 @@ class ProfileScreen(QWidget):
         grid.setRowStretch(3, 1)                  # spare height goes below the tiles instead of stretching them
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
+        self._adaptive = AdaptiveColumns(self, grid, [me], [(pw_tile, (1, 1, 1, 1), (2, 0, 1, 2)), (diag_tile, (2, 0, 1, 2), (3, 0, 1, 2))], {0: 1, 1: 1}, {0: 1, 1: 0}, {3: 1, 4: 0}, {3: 0, 4: 1})
 
     def _open(self, what: str) -> None:
         from .. import crash_ui
@@ -1942,11 +1958,13 @@ class NewTutorialScreen(QWidget):
         grid.setRowStretch(2, 1)
         grid.setColumnStretch(0, 3)
         grid.setColumnStretch(1, 2)
+        self._adaptive = AdaptiveColumns(self, grid, [details, paste], [(tips, (1, 1, 1, 1), (3, 0, 1, 1)), (self.preview_box, (1, 1, 2, 1), (3, 0, 1, 1))], {0: 3, 1: 2}, {0: 1, 1: 0}, {2: 1}, {2: 1})
 
     def _show_preview_box(self, on: bool) -> None:
         self.preview_box.setVisible(on)
         self._tips.setVisible(not on)
-        self._grid.setColumnStretch(1, 3 if on else 2)
+        if not self._adaptive.narrow:
+            self._grid.setColumnStretch(1, 3 if on else 2)
 
     def _stop_preview(self) -> None:
         self._show_preview_box(False)

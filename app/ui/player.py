@@ -30,10 +30,11 @@ def page_html(video_id: str, start: float = 0.0) -> str:
 var player = null, pending = {max(start, 0.0)};
 var tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
 function onYouTubeIframeAPIReady() {{
-  player = new YT.Player('p', {{width: '100%', height: '100%', videoId: '{video_id}', playerVars: {{rel: 0, playsinline: 1, origin: '{ORIGIN.rstrip('/')}'}},
-    events: {{onReady: function () {{ if (pending > 0) {{ player.seekTo(pending, true); }} }}}}}});
+  player = new YT.Player('p', {{width: '100%', height: '100%', videoId: '{video_id}', playerVars: {{rel: 0, playsinline: 1, hl: 'en', cc_lang_pref: 'en', origin: '{ORIGIN.rstrip('/')}'}},
+    events: {{onReady: function () {{ if (pending > 0) {{ player.seekTo(pending, true); if (!pendingPlay) {{ player.pauseVideo(); }} }} }}}}}});
 }}
-function gwSeek(s) {{ if (player && player.seekTo) {{ player.seekTo(s, true); player.playVideo(); }} else {{ pending = s; }} }}
+var pendingPlay = true;
+function gwSeek(s, play) {{ if (play === undefined) {{ play = true; }} if (player && player.seekTo) {{ player.seekTo(s, true); if (play) {{ player.playVideo(); }} else {{ player.pauseVideo(); }} }} else {{ pending = s; pendingPlay = play; }} }}
 function gwTime() {{ return (player && player.getCurrentTime) ? player.getCurrentTime() : null; }}
 function gwToggle() {{ if (!player || !player.getPlayerState) return; if (player.getPlayerState() == 1) {{ player.pauseVideo(); }} else {{ player.playVideo(); }} }}
 </script></body></html>"""
@@ -170,12 +171,12 @@ class VideoPlayer(QWidget):
         self.view.setHtml(page_html(video_id, start), QUrl(ORIGIN))
         self.stack.setCurrentWidget(self.view)
 
-    def seek(self, seconds: float | None) -> None:
-        """Jump to a time in the video (a step's start). Does nothing without a playing embedded video."""
+    def seek(self, seconds: float | None, play: bool = True) -> None:
+        """Jump to a time in the video (a step's start), playing, or paused on that picture with play=False. Does nothing without an embedded video."""
         if seconds is None or not self.showing_video:
             return
-        self.paused = False
-        self.view.page().runJavaScript(f"gwSeek({max(float(seconds), 0.0)})")
+        self.paused = not play
+        self.view.page().runJavaScript(f"gwSeek({max(float(seconds), 0.0)}, {'true' if play else 'false'})")
 
     def current_time(self, callback) -> None:
         """Ask the playing video where it is: callback(seconds), or callback(None) when no embedded video is playing."""

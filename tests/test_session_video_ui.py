@@ -81,8 +81,8 @@ class FakePlayer(QWidget):
         self.calls.append(("set", vid, start))
         self.showing_video = vid is not None
 
-    def seek(self, s):
-        self.calls.append(("seek", s))
+    def seek(self, s, play=True):
+        self.calls.append(("seek", s) if play else ("seek-paused", s))
 
 
 def test_the_embedded_video_follows_the_step_and_stops_when_leaving(win, monkeypatch):

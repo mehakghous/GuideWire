@@ -31,3 +31,9 @@ def test_a_webengine_of_another_qt_version_is_refused_before_any_web_view_is_mad
     monkeypatch.setattr(core, "qWebEngineVersion", lambda: QT_VERSION_STR)
     assert player.web_engine_problem(probe=False) is None
 
+
+
+def test_the_player_can_wait_on_a_picture_instead_of_playing():
+    from app.ui.player import page_html
+    html = page_html("TmhC35PqZvQ", 12.5)
+    assert "function gwSeek(s, play)" in html and "pauseVideo" in html and "hl: 'en'" in html

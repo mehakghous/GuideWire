@@ -123,6 +123,19 @@ class QtApi:
                 out.append({"label": a.text().replace("&", "").strip(), "rect": {"x": round(p.x() * k), "y": round(p.y() * k), "w": round(r.width() * k), "h": round(r.height() * k)}})
         return out
 
+    def shelf_tabs(self) -> list[dict]:
+        """The shelf's tab bar: each tab's label, rectangle and whether it is the selected one."""
+        box = self.widget("ShelfLayout")
+        bar = next((b for b in (box.findChildren(self.QtWidgets.QTabBar) if box is not None else []) if b.isVisible()), None)
+        out = []
+        for i in range(bar.count() if bar is not None else 0):
+            r = bar.tabRect(i)
+            if r.width() > 0 and r.height() > 0:
+                p, k = bar.mapToGlobal(r.topLeft()), bar.devicePixelRatioF()
+                out.append({"label": bar.tabText(i).replace("&", "").strip(), "selected": i == bar.currentIndex(),
+                            "rect": {"x": round(p.x() * k), "y": round(p.y() * k), "w": round(r.width() * k), "h": round(r.height() * k)}})
+        return out
+
     def combo(self, object_name: str) -> tuple[str, dict] | None:
         for c in self.main.findChildren(self.QtWidgets.QComboBox):
             if c.objectName() == object_name and c.isVisible():
@@ -159,7 +172,14 @@ def interface_snapshot(api, cmds) -> dict:
             note = cmds.shelfButton(name, q=True, annotation=True) if cmds.shelfButton(name, exists=True) else ""
             label = cmds.shelfButton(name, q=True, label=True) if cmds.shelfButton(name, exists=True) else ""
             buttons.append({"name": name, "annotation": note or "", "label": label or "", "rect": r})
-        out["shelf"] = {"tab": tab, "buttons": buttons}
+        try:
+            tabs = api.shelf_tabs()
+            names = cmds.shelfTabLayout("ShelfLayout", q=True, childArray=True) or []
+            if len(names) == len(tabs):                     # same order: the tab bar shows "Poly Modeling" for Maya's "Polygons"
+                tabs = [dict(t, name=n) for t, n in zip(tabs, names, strict=True)]
+        except Exception:                                   # the tab bar is optional: the buttons are still good
+            tabs = []
+        out["shelf"] = {"tab": tab, "buttons": buttons, "tabs": tabs}
     except Exception:
         pass
     return out

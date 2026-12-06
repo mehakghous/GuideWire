@@ -247,6 +247,11 @@ class VisionBridge:
                 from vision import houdini_connect
                 st = houdini_connect.status(answering=False)
                 return Look(target, window_rect=window, problem=st.text, problem_state="not_connected" if st.can_connect else "connecting", keys=step_state.keys_text(step))
+            if app == "maya" and ctx is not None and getattr(ctx, "maya", None) is None:      # Maya is in front but its probe is not answering (or describes a window that has since moved): the reason, never a guess from the pixels
+                from vision import maya_connect
+                st = maya_connect.status()                      # reads the probe: a window that merely moved has a live probe, and then there is nothing to say
+                if st.state != maya_connect.LIVE:
+                    return Look(target, window_rect=window, problem=st.text, problem_state="not_connected" if st.can_connect else "connecting", keys=step_state.keys_text(step))
             if ctx is None and not _screen_checked(app):         # not "open it in front": the window may well be in front; this application is not read from the screen (yet)
                 return Look(target, window_rect=window, problem=f"Screen checking is available for Blender only. In {WINDOW_NAMES.get(app, app)} you follow the steps and press Done.", problem_state="unavailable", keys=step_state.keys_text(step))
             if ctx is None:

@@ -38,8 +38,8 @@ input to the application.
 - `history.py` history-based verification: `HistoryTracker` turns the probe's operator list into new
   events; `verify_actions` matches them to a step's UI path (camelCase and prefixes handled, so
   `polyCube` matches "Create > Polygon Primitives > Cube").
-- `probes/` the Maya and Houdini probes plus the shared loopback server (`probe_core.py`). **Prototypes:
-  tested against fake `maya.cmds` / `hou` objects only, never run inside Maya or Houdini.**
+- `probes/` the Maya and Houdini probes plus the shared loopback server (`probe_core.py`). The Maya probe's interface block (menus, menu set, shelf tabs and buttons, tool box, panel regions) was
+  run and checked inside Maya 2027.2 (see `docs/maya_highlights_plan.md`); the Houdini probe is checked in `docs/houdini_grounding.md`.
 - `verification/oracle.py` oracle scorer: compares a learner scene with a reference end state after
   normalising units, up axis and frame rate (Blender Z-up metres, Maya Y-up centimetres, Houdini Y-up
   metres), and drops parts that have no data instead of penalising them.
@@ -50,7 +50,7 @@ input to the application.
 | App | Probe | How it reads | History source | Status |
 |---|---|---|---|---|
 | Blender | `blender_addon/guidewire_probe.py` | `bpy`, on a timer on the main thread | `window_manager.operators` | Run in the real Blender GUI: state, active tool, requested paths. History not checked live |
-| Maya | `probes/maya_probe.py` | `maya.cmds`, `executeInMainThreadWithResult` | Script Editor echo file | Prototype, not run in Maya |
+| Maya | `probes/maya_probe.py` | `maya.cmds`, `executeInMainThreadWithResult` | Script Editor echo file | Interface block checked live in Maya 2027.2 (Part A); history from the Script Editor echo not re-checked |
 | Houdini | `probes/houdini_probe.py` | `hou`, `hdefereval.executeInMainThreadWithResult` | `hou.undos.undoLabels()` | Prototype, not run in Houdini |
 
 All three speak protocol v1 and write their connection details (with the app name) to
@@ -80,5 +80,5 @@ own marks are never read back).
 - `name_exists`, `attribute_exists`, `node_count`, `node_exists`, `property_equals` need the probe add-on
   (the screen cannot read them); `ingestion/evaluator.py` reads them from `node_counts`, `node_names`,
   `attributes`, `nodes` and `properties`. Without the add-on those steps stay unverifiable (manual).
-- Maya 2027 and Houdini 22 are not installed on the development machine: their probes and screen
-  detection are untested on the real applications (text guidance is app-independent but unchecked there).
+- Maya 2027 and Houdini 22 are installed on the development machine (Maya needs an Autodesk sign-in). Maya: menus, shelf tabs and buttons and tool-box tools are pointed at from Maya's own widgets;
+  Channel Box, Attribute Editor, Outliner, dialogs and the viewport are not yet (`docs/maya_highlights_plan.md`, Parts B and C).

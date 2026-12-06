@@ -1,0 +1,16965 @@
+{
+"app": "maya",
+"shelf_tab_labels": {
+"Curves": "Curves",
+"Surfaces": "Surfaces",
+"Polygons": "Poly Modeling",
+"Sculpting": "Sculpting",
+"UVEditing": "UV Editing",
+"Rigging": "Rigging",
+"Animation": "Animation",
+"Rendering": "Rendering",
+"FX": "FX",
+"FXCaching": "FX Caching",
+"Custom": "Custom",
+"Arnold": "Arnold",
+"XGen": "XGen",
+"MASH": "MASH",
+"MotionGraphics": "Motion Graphics",
+"Bifrost": "Bifrost"
+},
+"version": "2027 (2027.2 UI)",
+"source": "scripts/maya_ui_survey.py on Maya 2027.2 education",
+"menu_sets": {
+"modelingMenuSet": "Modeling",
+"riggingMenuSet": "Rigging",
+"animationMenuSet": "Animation",
+"dynamicsMenuSet": "FX",
+"renderingMenuSet": "Rendering"
+},
+"menus": {
+"File": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"New Scene"
+]
+},
+{
+"path": [
+"newFileOptions"
+]
+},
+{
+"path": [
+"Open Scene"
+]
+},
+{
+"path": [
+"openFileOptions"
+]
+},
+{
+"path": [
+"Save Scene"
+]
+},
+{
+"path": [
+"saveOptions"
+]
+},
+{
+"path": [
+"Save Scene As"
+]
+},
+{
+"path": [
+"saveAsOptions"
+]
+},
+{
+"path": [
+"Increment and Save"
+]
+},
+{
+"path": [
+"Archive Scene"
+]
+},
+{
+"path": [
+"archiveSceneOptions"
+]
+},
+{
+"path": [
+"Save Preferences"
+]
+},
+{
+"path": [
+"Optimize Scene Size"
+]
+},
+{
+"path": [
+"cleanUpSceneOptions"
+]
+},
+{
+"path": [
+"Import"
+]
+},
+{
+"path": [
+"importFileOptions"
+]
+},
+{
+"path": [
+"Export All"
+]
+},
+{
+"path": [
+"exportAllFileOptions"
+]
+},
+{
+"path": [
+"Export Selection"
+]
+},
+{
+"path": [
+"exportActiveFileOptions"
+]
+},
+{
+"path": [
+"Game Exporter"
+]
+},
+{
+"path": [
+"Send To Unity"
+],
+"submenu": true
+},
+{
+"path": [
+"Send To Unity",
+"All"
+]
+},
+{
+"path": [
+"Send To Unity",
+"Selection"
+]
+},
+{
+"path": [
+"Send To Unity",
+"Set Unity Project"
+]
+},
+{
+"path": [
+"Send To Unreal"
+],
+"submenu": true
+},
+{
+"path": [
+"Send To Unreal",
+"All"
+]
+},
+{
+"path": [
+"Send To Unreal",
+"Selection"
+]
+},
+{
+"path": [
+"Send To Unreal",
+"Set Unreal Project"
+]
+},
+{
+"path": [
+"Adobe(R) After Effects(R) Live Link"
+]
+},
+{
+"path": [
+"Export to Offline File"
+]
+},
+{
+"path": [
+"exportEditsFileOptions"
+]
+},
+{
+"path": [
+"Assign Offline File"
+]
+},
+{
+"path": [
+"assignOfflineFileOptions"
+]
+},
+{
+"path": [
+"ATOM"
+],
+"submenu": true
+},
+{
+"path": [
+"ATOM",
+"Export Animation"
+]
+},
+{
+"path": [
+"ATOM",
+"Import Animation"
+]
+},
+{
+"path": [
+"ATOM",
+"Create ATOM Template"
+]
+},
+{
+"path": [
+"Create Reference"
+]
+},
+{
+"path": [
+"referenceFileOptions"
+]
+},
+{
+"path": [
+"Reference Editor"
+]
+},
+{
+"path": [
+"View Image"
+]
+},
+{
+"path": [
+"View Sequence"
+]
+},
+{
+"path": [
+"Project Window"
+]
+},
+{
+"path": [
+"Set Project"
+]
+},
+{
+"path": [
+"Recent Files"
+],
+"submenu": true
+},
+{
+"path": [
+"Recent Increments"
+]
+},
+{
+"path": [
+"Recent Projects"
+]
+},
+{
+"path": [
+"Exit"
+]
+}
+]
+},
+"Edit": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Undo \"selectionMaskResetAll\""
+]
+},
+{
+"path": [
+"Redo"
+]
+},
+{
+"path": [
+"Repeat \"python(\"exec(open(r'C:/Us...\""
+]
+},
+{
+"path": [
+"Recent Commands List"
+]
+},
+{
+"path": [
+"Cut"
+]
+},
+{
+"path": [
+"Copy"
+]
+},
+{
+"path": [
+"Paste"
+]
+},
+{
+"path": [
+"Keys"
+],
+"submenu": true
+},
+{
+"path": [
+"Keys",
+"Cut Keys"
+],
+"options": true
+},
+{
+"path": [
+"Keys",
+"Copy Keys"
+],
+"options": true
+},
+{
+"path": [
+"Keys",
+"Paste Keys"
+],
+"options": true
+},
+{
+"path": [
+"Keys",
+"Delete Keys"
+],
+"options": true
+},
+{
+"path": [
+"Keys",
+"Scale Keys"
+],
+"options": true
+},
+{
+"path": [
+"Keys",
+"Snap Keys"
+],
+"options": true
+},
+{
+"path": [
+"Keys",
+"Bake Simulation"
+],
+"options": true
+},
+{
+"path": [
+"Delete"
+]
+},
+{
+"path": [
+"Delete by Type"
+],
+"submenu": true
+},
+{
+"path": [
+"Delete by Type",
+"History"
+]
+},
+{
+"path": [
+"Delete by Type",
+"Non-Deformer History"
+],
+"options": true
+},
+{
+"path": [
+"Delete by Type",
+"Channels"
+],
+"options": true
+},
+{
+"path": [
+"Delete by Type",
+"Static Channels"
+],
+"options": true
+},
+{
+"path": [
+"Delete by Type",
+"Constraints"
+]
+},
+{
+"path": [
+"Delete by Type",
+"Motion Paths"
+]
+},
+{
+"path": [
+"Delete by Type",
+"Non-particle Expressions"
+],
+"options": true
+},
+{
+"path": [
+"Delete by Type",
+"Sounds"
+],
+"submenu": true
+},
+{
+"path": [
+"Delete by Type",
+"Sounds",
+"No sounds available"
+]
+},
+{
+"path": [
+"Delete by Type",
+"Assets"
+]
+},
+{
+"path": [
+"Delete by Type",
+"Rigid Bodies"
+]
+},
+{
+"path": [
+"Delete All by Type"
+],
+"submenu": true
+},
+{
+"path": [
+"Delete All by Type",
+"History"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Non-Deformer History"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Channels"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Static Channels"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Clips"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Constraints"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Motion Paths"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Non-particle Expressions"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Sounds"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"IK Handles"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Joints"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Clusters"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Lattices"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Nonlinears"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Sculpt Objects"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Wires"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Cameras"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Image Planes"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Lights"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Shading Groups and Materials"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Controllers"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Assets"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Fluids"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Particles"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Rigid Bodies"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Rigid Constraints"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Strokes"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"Dynamic Constraints"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"nCloths"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"nParticles"
+]
+},
+{
+"path": [
+"Delete All by Type",
+"nRigids"
+]
+},
+{
+"path": [
+"Duplicate"
+]
+},
+{
+"path": [
+"Duplicate Special"
+]
+},
+{
+"path": [
+"dupSpecOptItem"
+]
+},
+{
+"path": [
+"Duplicate with Transform"
+]
+},
+{
+"path": [
+"Transfer Attribute Values"
+]
+},
+{
+"path": [
+"menuItem979"
+]
+},
+{
+"path": [
+"Group"
+]
+},
+{
+"path": [
+"groupOptItem"
+]
+},
+{
+"path": [
+"Ungroup"
+]
+},
+{
+"path": [
+"ungrpOptItem"
+]
+},
+{
+"path": [
+"LOD (Level of Detail)"
+],
+"submenu": true
+},
+{
+"path": [
+"LOD (Level of Detail)",
+"Create LOD Group"
+]
+},
+{
+"path": [
+"LOD (Level of Detail)",
+"lodGroupOptItem"
+]
+},
+{
+"path": [
+"LOD (Level of Detail)",
+"Generate LOD Meshes"
+]
+},
+{
+"path": [
+"LOD (Level of Detail)",
+"lodGenerateMeshesOptItem"
+]
+},
+{
+"path": [
+"LOD (Level of Detail)",
+"Ungroup LOD Group"
+]
+},
+{
+"path": [
+"Parent"
+]
+},
+{
+"path": [
+"parentOptItem"
+]
+},
+{
+"path": [
+"Unparent"
+]
+},
+{
+"path": [
+"unparOptItem"
+]
+}
+]
+},
+"Create": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Open Flow Studio"
+]
+},
+{
+"path": [
+"NURBS Primitives"
+],
+"submenu": true
+},
+{
+"path": [
+"NURBS Primitives",
+"Sphere"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem783"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Cube"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem785"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Cylinder"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem787"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Cone"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem789"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Plane"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem791"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Torus"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem793"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Circle"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem795"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Square"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"menuItem797"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Interactive Creation"
+]
+},
+{
+"path": [
+"NURBS Primitives",
+"Exit On Completion"
+]
+},
+{
+"path": [
+"Polygon Primitives"
+],
+"submenu": true
+},
+{
+"path": [
+"Polygon Primitives",
+"Sphere"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem800"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Cube"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem802"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Cylinder"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem804"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Cone"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem806"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Torus"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem808"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Plane"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem810"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Polygon Disc"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem811"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Platonic Solid"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem813"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Pyramid"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem815"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Prism"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem817"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Pipe"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem819"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Helix"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem821"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Gear"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem822"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Soccer Ball"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem824"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Super Ellipse"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem826"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Spherical Harmonics"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem827"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Ultra Shape"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"menuItem828"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Interactive Creation"
+]
+},
+{
+"path": [
+"Polygon Primitives",
+"Exit On Completion"
+]
+},
+{
+"path": [
+"Volume Primitives"
+],
+"submenu": true
+},
+{
+"path": [
+"Volume Primitives",
+"Sphere"
+]
+},
+{
+"path": [
+"Volume Primitives",
+"Cube"
+]
+},
+{
+"path": [
+"Volume Primitives",
+"Cone"
+]
+},
+{
+"path": [
+"Lights"
+],
+"submenu": true
+},
+{
+"path": [
+"Lights",
+"Ambient Light"
+]
+},
+{
+"path": [
+"Lights",
+"menuItem834"
+]
+},
+{
+"path": [
+"Lights",
+"Directional Light"
+]
+},
+{
+"path": [
+"Lights",
+"menuItem836"
+]
+},
+{
+"path": [
+"Lights",
+"Point Light"
+]
+},
+{
+"path": [
+"Lights",
+"menuItem838"
+]
+},
+{
+"path": [
+"Lights",
+"Spot Light"
+]
+},
+{
+"path": [
+"Lights",
+"menuItem840"
+]
+},
+{
+"path": [
+"Lights",
+"Area Light"
+]
+},
+{
+"path": [
+"Lights",
+"menuItem842"
+]
+},
+{
+"path": [
+"Lights",
+"Volume Light"
+]
+},
+{
+"path": [
+"Lights",
+"menuItem844"
+]
+},
+{
+"path": [
+"Cameras"
+],
+"submenu": true
+},
+{
+"path": [
+"Cameras",
+"Camera"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3095"
+]
+},
+{
+"path": [
+"Cameras",
+"Camera and Aim"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3097"
+]
+},
+{
+"path": [
+"Cameras",
+"Camera, Aim and Up"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3099"
+]
+},
+{
+"path": [
+"Cameras",
+"Stereo Camera"
+]
+},
+{
+"path": [
+"Cameras",
+"Multi Stereo Rig"
+]
+},
+{
+"path": [
+"Sweep Mesh"
+]
+},
+{
+"path": [
+"menuItem883"
+]
+},
+{
+"path": [
+"Curve Tools"
+],
+"submenu": true
+},
+{
+"path": [
+"Curve Tools",
+"CV Curve Tool"
+]
+},
+{
+"path": [
+"Curve Tools",
+"menuItem847"
+]
+},
+{
+"path": [
+"Curve Tools",
+"EP Curve Tool"
+]
+},
+{
+"path": [
+"Curve Tools",
+"menuItem849"
+]
+},
+{
+"path": [
+"Curve Tools",
+"Bezier Curve Tool"
+]
+},
+{
+"path": [
+"Curve Tools",
+"menuItem851"
+]
+},
+{
+"path": [
+"Curve Tools",
+"Pencil Curve Tool"
+]
+},
+{
+"path": [
+"Curve Tools",
+"menuItem853"
+]
+},
+{
+"path": [
+"Curve Tools",
+"Three Point Circular Arc"
+]
+},
+{
+"path": [
+"Curve Tools",
+"menuItem855"
+]
+},
+{
+"path": [
+"Curve Tools",
+"Two Point Circular Arc"
+]
+},
+{
+"path": [
+"Curve Tools",
+"menuItem857"
+]
+},
+{
+"path": [
+"Bifrost Graph"
+]
+},
+{
+"path": [
+"Polygon Type"
+]
+},
+{
+"path": [
+"SVG"
+]
+},
+{
+"path": [
+"Adobe(R) Illustrator(R) Object"
+]
+},
+{
+"path": [
+"menuItem860"
+]
+},
+{
+"path": [
+"Construction Plane"
+]
+},
+{
+"path": [
+"menuItem863"
+]
+},
+{
+"path": [
+"Free Image Plane"
+]
+},
+{
+"path": [
+"menuItem865"
+]
+},
+{
+"path": [
+"Locator"
+]
+},
+{
+"path": [
+"Annotation"
+]
+},
+{
+"path": [
+"Measure Tools"
+],
+"submenu": true
+},
+{
+"path": [
+"Measure Tools",
+"Distance Tool"
+]
+},
+{
+"path": [
+"Measure Tools",
+"Parameter Tool"
+]
+},
+{
+"path": [
+"Measure Tools",
+"Arc Length Tool"
+]
+},
+{
+"path": [
+"Universal Scene Description (USD)"
+],
+"submenu": true
+},
+{
+"path": [
+"Universal Scene Description (USD)",
+"Stage with New Layer"
+]
+},
+{
+"path": [
+"Universal Scene Description (USD)",
+"Stage From File"
+],
+"options": true
+},
+{
+"path": [
+"MaterialX Stack"
+]
+},
+{
+"path": [
+"Scene Assembly"
+],
+"submenu": true
+},
+{
+"path": [
+"Scene Assembly",
+"Assembly Reference"
+]
+},
+{
+"path": [
+"Scene Assembly",
+"Assembly Definition"
+]
+},
+{
+"path": [
+"Scene Assembly",
+"menuItem3105"
+]
+},
+{
+"path": [
+"Empty Group"
+]
+},
+{
+"path": [
+"Sets"
+],
+"submenu": true
+},
+{
+"path": [
+"Sets",
+"Set"
+]
+},
+{
+"path": [
+"Sets",
+"menuItem875"
+]
+},
+{
+"path": [
+"Sets",
+"Partition"
+]
+},
+{
+"path": [
+"Sets",
+"menuItem877"
+]
+},
+{
+"path": [
+"Sets",
+"Quick Select Set"
+]
+},
+{
+"path": [
+"Asset"
+],
+"submenu": true
+},
+{
+"path": [
+"Asset",
+"Create Asset"
+]
+},
+{
+"path": [
+"Asset",
+"menuItem880"
+]
+},
+{
+"path": [
+"Asset",
+"Create Asset with Transform"
+]
+},
+{
+"path": [
+"Asset",
+"menuItem882"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3151"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3153"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3155"
+]
+},
+{
+"path": [
+"Scene Assembly",
+"menuItem3161"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3210"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3212"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3214"
+]
+},
+{
+"path": [
+"Scene Assembly",
+"menuItem3220"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3502"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3504"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3506"
+]
+},
+{
+"path": [
+"Scene Assembly",
+"menuItem3512"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3890"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3892"
+]
+},
+{
+"path": [
+"Cameras",
+"menuItem3894"
+]
+},
+{
+"path": [
+"Scene Assembly",
+"menuItem3900"
+]
+}
+]
+},
+"Select": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"All"
+]
+},
+{
+"path": [
+"All by Type"
+],
+"submenu": true
+},
+{
+"path": [
+"All by Type",
+"IK Handles"
+]
+},
+{
+"path": [
+"All by Type",
+"Joints"
+]
+},
+{
+"path": [
+"All by Type",
+"Clusters"
+]
+},
+{
+"path": [
+"All by Type",
+"Lattices"
+]
+},
+{
+"path": [
+"All by Type",
+"Sculpt Objects"
+]
+},
+{
+"path": [
+"All by Type",
+"Wires"
+]
+},
+{
+"path": [
+"All by Type",
+"Transforms"
+]
+},
+{
+"path": [
+"All by Type",
+"Geometry"
+]
+},
+{
+"path": [
+"All by Type",
+"NURBS Curves"
+]
+},
+{
+"path": [
+"All by Type",
+"NURBS Surfaces"
+]
+},
+{
+"path": [
+"All by Type",
+"Polygon Geometry"
+]
+},
+{
+"path": [
+"All by Type",
+"Cameras"
+]
+},
+{
+"path": [
+"All by Type",
+"Lights"
+]
+},
+{
+"path": [
+"All by Type",
+"Image Planes"
+]
+},
+{
+"path": [
+"All by Type",
+"Assets"
+]
+},
+{
+"path": [
+"All by Type",
+"Fluids"
+]
+},
+{
+"path": [
+"All by Type",
+"Particles"
+]
+},
+{
+"path": [
+"All by Type",
+"Rigid Bodies"
+]
+},
+{
+"path": [
+"All by Type",
+"Rigid Constraints"
+]
+},
+{
+"path": [
+"All by Type",
+"Brushes"
+]
+},
+{
+"path": [
+"All by Type",
+"Strokes"
+]
+},
+{
+"path": [
+"All by Type",
+"Dynamic Constraints"
+]
+},
+{
+"path": [
+"All by Type",
+"Follicles"
+]
+},
+{
+"path": [
+"All by Type",
+"nCloths"
+]
+},
+{
+"path": [
+"All by Type",
+"nParticles"
+]
+},
+{
+"path": [
+"All by Type",
+"nRigids"
+]
+},
+{
+"path": [
+"Deselect All"
+]
+},
+{
+"path": [
+"Hierarchy"
+]
+},
+{
+"path": [
+"Inverse"
+]
+},
+{
+"path": [
+"Similar"
+]
+},
+{
+"path": [
+"selectSimilarOptItem"
+]
+},
+{
+"path": [
+"Grow"
+]
+},
+{
+"path": [
+"Grow Along Loop"
+]
+},
+{
+"path": [
+"Shrink"
+]
+},
+{
+"path": [
+"Shrink Along Loop"
+]
+},
+{
+"path": [
+"Quick Select Sets"
+],
+"submenu": true
+},
+{
+"path": [
+"Quick Select Sets",
+"No Quick Select Sets Defined"
+]
+},
+{
+"path": [
+"Object/Component"
+]
+},
+{
+"path": [
+"Components"
+],
+"submenu": true
+},
+{
+"path": [
+"Components",
+"Multi-Component"
+]
+},
+{
+"path": [
+"Components",
+"Vertex"
+]
+},
+{
+"path": [
+"Components",
+"Edge"
+]
+},
+{
+"path": [
+"Components",
+"Face"
+]
+},
+{
+"path": [
+"Components",
+"Vertex Face"
+]
+},
+{
+"path": [
+"Components",
+"UV"
+]
+},
+{
+"path": [
+"Components",
+"UV Shell"
+]
+},
+{
+"path": [
+"Contiguous Edges"
+]
+},
+{
+"path": [
+"menuItem1033"
+]
+},
+{
+"path": [
+"Shortest Edge Path Tool"
+]
+},
+{
+"path": [
+"Convert Selection"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert Selection",
+"To Vertices"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Vertex Faces"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Vertex Perimeter"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Edges"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Edge Loop"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Edge Ring"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Contained Edges"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Edge Perimeter"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Faces"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Face Path"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Contained Faces"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Face Perimeter"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To UVs"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To UV Shell"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To UV Shell Border"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To UV Perimeter"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To UV Edge Loop"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Shell"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Shell Border"
+]
+},
+{
+"path": [
+"Use Constraints"
+]
+},
+{
+"path": [
+"Components",
+"Control Vertex"
+]
+},
+{
+"path": [
+"Components",
+"Curve Point"
+]
+},
+{
+"path": [
+"Components",
+"Edit Point"
+]
+},
+{
+"path": [
+"Components",
+"Hull"
+]
+},
+{
+"path": [
+"All CVs"
+]
+},
+{
+"path": [
+"First CV"
+]
+},
+{
+"path": [
+"Last CV"
+]
+},
+{
+"path": [
+"Cluster Curve"
+]
+},
+{
+"path": [
+"Components",
+"Isoparm"
+]
+},
+{
+"path": [
+"Components",
+"Surface Point"
+]
+},
+{
+"path": [
+"CV Selection Boundary"
+]
+},
+{
+"path": [
+"Surface Border"
+]
+},
+{
+"path": [
+"menuItem1077"
+]
+},
+{
+"path": [
+"USD Selection Mode"
+],
+"submenu": true
+},
+{
+"path": [
+"USD Selection Mode",
+"(None)"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Model"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Group"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Assembly"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Component"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Subcomponent"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Point Instancer"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Instances"
+]
+},
+{
+"path": [
+"USD Selection Mode",
+"Prototypes"
+]
+}
+]
+},
+"Modify": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Transformation Tools"
+],
+"submenu": true
+},
+{
+"path": [
+"Transformation Tools",
+"Move Tool"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"menuItem584"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Rotate Tool"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"menuItem586"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Scale Tool"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"menuItem588"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Type Manipulator"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Universal Manipulator"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"menuItem590"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Move Normal Tool"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"menuItem592"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Move/Rotate/Scale Tool"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Show Manipulator Tool"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Default Object Manipulator"
+],
+"submenu": true
+},
+{
+"path": [
+"Transformation Tools",
+"Default Object Manipulator",
+"None"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Default Object Manipulator",
+"Move"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Default Object Manipulator",
+"Rotate"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Default Object Manipulator",
+"Scale"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Default Object Manipulator",
+"Transform"
+]
+},
+{
+"path": [
+"Transformation Tools",
+"Proportional Modification Tool"
+],
+"options": true
+},
+{
+"path": [
+"Transformation Tools",
+"Soft Modification Tool"
+],
+"options": true
+},
+{
+"path": [
+"Reset Transformations"
+]
+},
+{
+"path": [
+"identityResetItemOption"
+]
+},
+{
+"path": [
+"Freeze Transformations"
+]
+},
+{
+"path": [
+"identityApplyItemOption"
+]
+},
+{
+"path": [
+"Match Transformations"
+],
+"submenu": true
+},
+{
+"path": [
+"Match Transformations",
+"Match All Transforms"
+]
+},
+{
+"path": [
+"Match Transformations",
+"menuItem599"
+]
+},
+{
+"path": [
+"Match Transformations",
+"Match Translation"
+]
+},
+{
+"path": [
+"Match Transformations",
+"menuItem602"
+]
+},
+{
+"path": [
+"Match Transformations",
+"Match Rotation"
+]
+},
+{
+"path": [
+"Match Transformations",
+"menuItem604"
+]
+},
+{
+"path": [
+"Match Transformations",
+"Match Scaling"
+]
+},
+{
+"path": [
+"Match Transformations",
+"menuItem606"
+]
+},
+{
+"path": [
+"Match Transformations",
+"Match Pivots"
+]
+},
+{
+"path": [
+"Match Transformations",
+"menuItem609"
+]
+},
+{
+"path": [
+"Center Pivot"
+]
+},
+{
+"path": [
+"Zero Pivot"
+]
+},
+{
+"path": [
+"Bake Pivot"
+]
+},
+{
+"path": [
+"bakePivotItemOption"
+]
+},
+{
+"path": [
+"Snap Align Objects"
+],
+"submenu": true
+},
+{
+"path": [
+"Snap Align Objects",
+"Point to Point"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"snapPointItemOption"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"2 Points to 2 Points"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"snap2PointsItemOption"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"3 Points to 3 Points"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"snap3PointsItemOption"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"Align Objects"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"menuItem613"
+]
+},
+{
+"path": [
+"Snap Align Objects",
+"Position Along Curve"
+]
+},
+{
+"path": [
+"Align Tool"
+]
+},
+{
+"path": [
+"Snap Together Tool"
+],
+"options": true
+},
+{
+"path": [
+"Reorder Rotation"
+]
+},
+{
+"path": [
+"Evaluate Nodes"
+],
+"submenu": true
+},
+{
+"path": [
+"Evaluate Nodes",
+"Evaluate All"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Ignore All"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"IK Solvers"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Constraints"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Expressions"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Fluids"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Global Stitch"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"nCloths"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"nParticles"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"nRigids"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Dynamic Constraints"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"nucleuses"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Particles"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Rigid Bodies"
+]
+},
+{
+"path": [
+"Evaluate Nodes",
+"Snapshots"
+]
+},
+{
+"path": [
+"Prefix Hierarchy Names"
+]
+},
+{
+"path": [
+"Search and Replace Names"
+]
+},
+{
+"path": [
+"Add Attribute"
+]
+},
+{
+"path": [
+"Edit Attribute"
+]
+},
+{
+"path": [
+"Delete Attribute"
+]
+},
+{
+"path": [
+"Make Live"
+]
+},
+{
+"path": [
+"Replace Objects"
+]
+},
+{
+"path": [
+"replaceObjectsOptionsItem"
+]
+},
+{
+"path": [
+"Convert"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert",
+"NURBS to Polygons"
+],
+"options": true
+},
+{
+"path": [
+"Convert",
+"NURBS to Subdiv"
+],
+"options": true
+},
+{
+"path": [
+"Convert",
+"Polygons to Subdiv"
+]
+},
+{
+"path": [
+"Convert",
+"subdivCreateOptionItem2"
+]
+},
+{
+"path": [
+"Convert",
+"Smooth Mesh Preview to Polygons"
+]
+},
+{
+"path": [
+"Convert",
+"Polygon Edges to Curve"
+]
+},
+{
+"path": [
+"Convert",
+"polyToCurveItem2"
+]
+},
+{
+"path": [
+"Convert",
+"Type to Curves"
+]
+},
+{
+"path": [
+"Convert",
+"Subdiv to Polygons"
+],
+"options": true
+},
+{
+"path": [
+"Convert",
+"Subdiv to NURBS"
+],
+"options": true
+},
+{
+"path": [
+"Convert",
+"NURBS Curve to Bezier"
+]
+},
+{
+"path": [
+"Convert",
+"Bezier Curve to NURBS"
+]
+},
+{
+"path": [
+"Convert",
+"Paint Effects to Polygons"
+],
+"options": true
+},
+{
+"path": [
+"Convert",
+"Paint Effects to NURBS"
+],
+"options": true
+},
+{
+"path": [
+"Convert",
+"Paint Effects to Curves"
+],
+"options": true
+},
+{
+"path": [
+"Convert",
+"Texture to Geometry"
+]
+},
+{
+"path": [
+"Convert",
+"menuItem627"
+]
+},
+{
+"path": [
+"Convert",
+"Displacement to Polygons"
+]
+},
+{
+"path": [
+"Convert",
+"Displacement to Polygons with History"
+]
+},
+{
+"path": [
+"Convert",
+"Fluid to Polygons"
+]
+},
+{
+"path": [
+"Convert",
+"nParticle to Polygons"
+]
+},
+{
+"path": [
+"Convert",
+"Instance to Object"
+]
+},
+{
+"path": [
+"Convert",
+"Geometry to Bounding Box"
+]
+},
+{
+"path": [
+"Convert",
+"geometryToBoundingBoxOptionsItem"
+]
+},
+{
+"path": [
+"Convert",
+"Convert XGen Primitives to Polygons"
+]
+},
+{
+"path": [
+"Convert",
+"menuItem663"
+]
+},
+{
+"path": [
+"Paint Scripts Tool"
+],
+"options": true
+},
+{
+"path": [
+"Paint Attributes Tool"
+],
+"options": true
+},
+{
+"path": [
+"Asset"
+],
+"submenu": true
+},
+{
+"path": [
+"Asset",
+"Add to Asset"
+]
+},
+{
+"path": [
+"Asset",
+"menuItem632"
+]
+},
+{
+"path": [
+"Asset",
+"Remove from Asset"
+]
+},
+{
+"path": [
+"Asset",
+"menuItem634"
+]
+},
+{
+"path": [
+"Asset",
+"Export Proxy Asset"
+]
+},
+{
+"path": [
+"Asset",
+"exportProxyContainerOptions"
+]
+},
+{
+"path": [
+"Asset",
+"Publish Attributes"
+]
+},
+{
+"path": [
+"Asset",
+"menuItem638"
+]
+},
+{
+"path": [
+"Asset",
+"Unpublish Attributes"
+]
+},
+{
+"path": [
+"Asset",
+"Publish Connections"
+]
+},
+{
+"path": [
+"Asset",
+"menuItem641"
+]
+},
+{
+"path": [
+"Asset",
+"Lock Unpublished Attributes"
+]
+},
+{
+"path": [
+"Asset",
+"Unlock Unpublished Attributes"
+]
+},
+{
+"path": [
+"Asset",
+"Publish Node"
+]
+},
+{
+"path": [
+"Asset",
+"Unpublish Node"
+]
+},
+{
+"path": [
+"Asset",
+"Assign Template"
+]
+},
+{
+"path": [
+"Asset",
+"menuItem648"
+]
+},
+{
+"path": [
+"Asset",
+"Select Asset Contents"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets"
+],
+"submenu": true
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Publishing"
+],
+"submenu": true
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Publishing",
+"Publish as Selection Transform"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Publishing",
+"menuItem654"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Publishing",
+"Publish Parent Anchor"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Publishing",
+"menuItem656"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Publishing",
+"Publish Child Anchor"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Publishing",
+"menuItem658"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Unpublishing"
+],
+"submenu": true
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Unpublishing",
+"Unpublish Selection Transform"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Unpublishing",
+"Unpublish Parent Anchor"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Node Unpublishing",
+"Unpublish Child Anchor"
+]
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Set Current Asset"
+],
+"submenu": true
+},
+{
+"path": [
+"Asset",
+"Advanced Assets",
+"Set Current Asset",
+"None"
+]
+}
+]
+},
+"Display": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Grid"
+]
+},
+{
+"path": [
+"dispGridSpacingItem"
+]
+},
+{
+"path": [
+"Heads Up Display"
+],
+"submenu": true
+},
+{
+"path": [
+"Heads Up Display",
+"Animation Details"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Cache"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Camera Names"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Caps Lock"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Current Asset"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Current Frame"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Evaluation"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Focal Length"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Frame Rate"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"HIK Details"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Material Loading Details"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Object Details"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Origin Axis"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Particle Count"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Poly Count"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"menuItem140"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Scene Timecode"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Select Details"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Symmetry"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"View Axis"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"ViewCube"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"Viewport Renderer"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"XGen Info"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"In-view Messages"
+]
+},
+{
+"path": [
+"Heads Up Display",
+"In-View Editors"
+]
+},
+{
+"path": [
+"Hide"
+],
+"submenu": true
+},
+{
+"path": [
+"Hide",
+"Hide Selection"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Unselected Objects"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Unselected CVs"
+]
+},
+{
+"path": [
+"Hide",
+"All"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Controllers"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry"
+],
+"submenu": true
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"All"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"NURBS Surfaces"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"NURBS Curves"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"Polygon Surfaces"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"Deforming Geometry"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"Strokes"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"Stroke Path Curves"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Geometry",
+"Stroke Control Curves"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Kinematics"
+],
+"submenu": true
+},
+{
+"path": [
+"Hide",
+"Hide Kinematics",
+"All"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Kinematics",
+"Joints"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Kinematics",
+"IK Handles"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Deformers"
+],
+"submenu": true
+},
+{
+"path": [
+"Hide",
+"Hide Deformers",
+"All"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Deformers",
+"Lattices"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Deformers",
+"Sculpt Objects"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Deformers",
+"Clusters"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Deformers",
+"Nonlinears"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Deformers",
+"Wrap Influences"
+]
+},
+{
+"path": [
+"Hide",
+"Hide Deformers",
+"Smooth Skin Influences"
+]
+},
+{
+"path": [
+"Hide",
+"Lights"
+]
+},
+{
+"path": [
+"Hide",
+"Cameras"
+]
+},
+{
+"path": [
+"Hide",
+"Texture Placements"
+]
+},
+{
+"path": [
+"Hide",
+"Construction Planes"
+]
+},
+{
+"path": [
+"Hide",
+"Fluids"
+]
+},
+{
+"path": [
+"Hide",
+"Hair Systems"
+]
+},
+{
+"path": [
+"Hide",
+"Follicles"
+]
+},
+{
+"path": [
+"Hide",
+"nCloths"
+]
+},
+{
+"path": [
+"Hide",
+"nParticles"
+]
+},
+{
+"path": [
+"Hide",
+"nRigids"
+]
+},
+{
+"path": [
+"Hide",
+"Dynamic Constraints"
+]
+},
+{
+"path": [
+"Hide",
+"Animation Markers"
+]
+},
+{
+"path": [
+"Hide",
+"Light Manipulators"
+]
+},
+{
+"path": [
+"Hide",
+"Camera Manipulators"
+]
+},
+{
+"path": [
+"Show"
+],
+"submenu": true
+},
+{
+"path": [
+"Show",
+"Show Selection"
+]
+},
+{
+"path": [
+"Show",
+"Show Last Hidden"
+]
+},
+{
+"path": [
+"Show",
+"All Surface CVs"
+]
+},
+{
+"path": [
+"Show",
+"All Components"
+]
+},
+{
+"path": [
+"Show",
+"All"
+]
+},
+{
+"path": [
+"Show",
+"Show Controllers"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry"
+],
+"submenu": true
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"All"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"NURBS Surfaces"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"NURBS Curves"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"Polygon Surfaces"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"Deforming Geometry"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"Strokes"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"Stroke Path Curves"
+]
+},
+{
+"path": [
+"Show",
+"Show Geometry",
+"Stroke Control Curves"
+]
+},
+{
+"path": [
+"Show",
+"Show Kinematics"
+],
+"submenu": true
+},
+{
+"path": [
+"Show",
+"Show Kinematics",
+"All"
+]
+},
+{
+"path": [
+"Show",
+"Show Kinematics",
+"Joints"
+]
+},
+{
+"path": [
+"Show",
+"Show Kinematics",
+"IK Handles"
+]
+},
+{
+"path": [
+"Show",
+"Show Deformers"
+],
+"submenu": true
+},
+{
+"path": [
+"Show",
+"Show Deformers",
+"All"
+]
+},
+{
+"path": [
+"Show",
+"Show Deformers",
+"Lattices"
+]
+},
+{
+"path": [
+"Show",
+"Show Deformers",
+"Sculpt Objects"
+]
+},
+{
+"path": [
+"Show",
+"Show Deformers",
+"Clusters"
+]
+},
+{
+"path": [
+"Show",
+"Show Deformers",
+"Nonlinears"
+]
+},
+{
+"path": [
+"Show",
+"Show Deformers",
+"Wrap Influences"
+]
+},
+{
+"path": [
+"Show",
+"Show Deformers",
+"Smooth Skin Influences"
+]
+},
+{
+"path": [
+"Show",
+"Lights"
+]
+},
+{
+"path": [
+"Show",
+"Cameras"
+]
+},
+{
+"path": [
+"Show",
+"Texture Placements"
+]
+},
+{
+"path": [
+"Show",
+"Construction Planes"
+]
+},
+{
+"path": [
+"Show",
+"Fluids"
+]
+},
+{
+"path": [
+"Show",
+"Hair Systems"
+]
+},
+{
+"path": [
+"Show",
+"Follicles"
+]
+},
+{
+"path": [
+"Show",
+"nCloths"
+]
+},
+{
+"path": [
+"Show",
+"nParticles"
+]
+},
+{
+"path": [
+"Show",
+"nRigids"
+]
+},
+{
+"path": [
+"Show",
+"Dynamic Constraints"
+]
+},
+{
+"path": [
+"Show",
+"Animation Markers"
+]
+},
+{
+"path": [
+"Show",
+"Light Manipulators"
+]
+},
+{
+"path": [
+"Show",
+"Camera Manipulators"
+]
+},
+{
+"path": [
+"Toggle Show/Hide"
+]
+},
+{
+"path": [
+"menuItem146"
+]
+},
+{
+"path": [
+"Per Camera Visibility"
+],
+"submenu": true
+},
+{
+"path": [
+"Per Camera Visibility",
+"Exclusive To Camera"
+]
+},
+{
+"path": [
+"Per Camera Visibility",
+"Hidden From Camera"
+]
+},
+{
+"path": [
+"Per Camera Visibility",
+"Remove From Exclusive"
+]
+},
+{
+"path": [
+"Per Camera Visibility",
+"Remove From Hidden"
+]
+},
+{
+"path": [
+"Per Camera Visibility",
+"Remove All For Camera"
+]
+},
+{
+"path": [
+"Per Camera Visibility",
+"Remove All"
+]
+},
+{
+"path": [
+"Wireframe Color"
+]
+},
+{
+"path": [
+"Object Display"
+],
+"submenu": true
+},
+{
+"path": [
+"Object Display",
+"Template"
+]
+},
+{
+"path": [
+"Object Display",
+"Untemplate"
+]
+},
+{
+"path": [
+"Object Display",
+"Bounding Box"
+]
+},
+{
+"path": [
+"Object Display",
+"No Bounding Box"
+]
+},
+{
+"path": [
+"Object Display",
+"Geometry"
+]
+},
+{
+"path": [
+"Object Display",
+"No Geometry"
+]
+},
+{
+"path": [
+"Object Display",
+"Ignore Hardware Shader"
+]
+},
+{
+"path": [
+"Object Display",
+"Use Hardware Shader"
+]
+},
+{
+"path": [
+"Object Display",
+"Fast Interaction"
+]
+},
+{
+"path": [
+"Transform Display"
+],
+"submenu": true
+},
+{
+"path": [
+"Transform Display",
+"Local Rotation Axes"
+]
+},
+{
+"path": [
+"Transform Display",
+"Rotate Pivots"
+]
+},
+{
+"path": [
+"Transform Display",
+"Scale Pivots"
+]
+},
+{
+"path": [
+"Transform Display",
+"Selection Handles"
+]
+},
+{
+"path": [
+"Polygons"
+],
+"submenu": true
+},
+{
+"path": [
+"Polygons",
+"Backface Culling"
+]
+},
+{
+"path": [
+"Polygons",
+"Culling Options"
+],
+"submenu": true
+},
+{
+"path": [
+"Polygons",
+"Culling Options",
+"Keep Wire"
+]
+},
+{
+"path": [
+"Polygons",
+"Culling Options",
+"Keep Hard Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Culling Options",
+"Keep Vertices"
+]
+},
+{
+"path": [
+"Polygons",
+"Vertices"
+]
+},
+{
+"path": [
+"Polygons",
+"Vertex Size"
+]
+},
+{
+"path": [
+"Polygons",
+"Crease Vertices"
+]
+},
+{
+"path": [
+"Polygons",
+"UVs"
+]
+},
+{
+"path": [
+"Polygons",
+"Unshared UVs"
+]
+},
+{
+"path": [
+"Polygons",
+"UV Size"
+]
+},
+{
+"path": [
+"Polygons",
+"Component IDs"
+],
+"submenu": true
+},
+{
+"path": [
+"Polygons",
+"Component IDs",
+"Vertices"
+]
+},
+{
+"path": [
+"Polygons",
+"Component IDs",
+"Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Component IDs",
+"Faces"
+]
+},
+{
+"path": [
+"Polygons",
+"Component IDs",
+"UVs"
+]
+},
+{
+"path": [
+"Polygons",
+"Face Normals"
+]
+},
+{
+"path": [
+"Polygons",
+"Vertex Normals"
+]
+},
+{
+"path": [
+"Polygons",
+"Tangents"
+]
+},
+{
+"path": [
+"Polygons",
+"Normals Size"
+]
+},
+{
+"path": [
+"Polygons",
+"Standard Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Soft/Hard Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Hard Edges (color)"
+]
+},
+{
+"path": [
+"Polygons",
+"Hard Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Border Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Crease Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Texture Border Edges"
+]
+},
+{
+"path": [
+"Polygons",
+"Edge Width"
+]
+},
+{
+"path": [
+"Polygons",
+"Face Centers"
+]
+},
+{
+"path": [
+"Polygons",
+"Face Triangles"
+]
+},
+{
+"path": [
+"Polygons",
+"Non-planar Faces"
+]
+},
+{
+"path": [
+"Polygons",
+"Invisible Faces"
+]
+},
+{
+"path": [
+"Polygons",
+"Metadata"
+],
+"submenu": true
+},
+{
+"path": [
+"Polygons",
+"Metadata",
+"Visualize Metadata"
+]
+},
+{
+"path": [
+"Polygons",
+"Metadata",
+"showMetadataOptionBoxItem"
+]
+},
+{
+"path": [
+"Polygons",
+"Reset Display"
+]
+},
+{
+"path": [
+"Polygons",
+"Limit to Selected"
+]
+},
+{
+"path": [
+"Polygons",
+"Custom Polygon Display"
+],
+"options": true
+},
+{
+"path": [
+"NURBS"
+],
+"submenu": true
+},
+{
+"path": [
+"NURBS",
+"CVs"
+]
+},
+{
+"path": [
+"NURBS",
+"Edit Points"
+]
+},
+{
+"path": [
+"NURBS",
+"Hulls"
+]
+},
+{
+"path": [
+"NURBS",
+"Normals (Shaded Mode)"
+]
+},
+{
+"path": [
+"NURBS",
+"Patch Centers"
+]
+},
+{
+"path": [
+"NURBS",
+"Surface Origins"
+]
+},
+{
+"path": [
+"NURBS",
+"Custom"
+]
+},
+{
+"path": [
+"NURBS",
+"dispSmthnessCustomOBItem"
+]
+},
+{
+"path": [
+"NURBS",
+"Hull"
+],
+"options": true
+},
+{
+"path": [
+"NURBS",
+"Rough"
+],
+"options": true
+},
+{
+"path": [
+"NURBS",
+"Medium"
+],
+"options": true
+},
+{
+"path": [
+"NURBS",
+"Fine"
+],
+"options": true
+},
+{
+"path": [
+"NURBS",
+"Custom Smoothness"
+],
+"options": true
+},
+{
+"path": [
+"Animation"
+],
+"submenu": true
+},
+{
+"path": [
+"Animation",
+"Lattice Points"
+]
+},
+{
+"path": [
+"Animation",
+"Lattice Shape"
+]
+},
+{
+"path": [
+"Animation",
+"Joint Size"
+]
+},
+{
+"path": [
+"Animation",
+"IK/FK Joint Size"
+]
+},
+{
+"path": [
+"Animation",
+"IK Handle Size"
+]
+},
+{
+"path": [
+"Animation",
+"Joint Labels"
+]
+},
+{
+"path": [
+"Animation",
+"Highlight Affected"
+]
+},
+{
+"path": [
+"Rendering"
+],
+"submenu": true
+},
+{
+"path": [
+"Rendering",
+"Camera/Light Manipulator"
+],
+"submenu": true
+},
+{
+"path": [
+"Rendering",
+"Camera/Light Manipulator",
+"Select Camera or Light"
+]
+},
+{
+"path": [
+"Rendering",
+"Paint Effects Mesh Display"
+]
+},
+{
+"path": [
+"Rendering",
+"Stroke Display Quality"
+],
+"submenu": true
+},
+{
+"path": [
+"Rendering",
+"Stroke Display Quality",
+"0%"
+]
+},
+{
+"path": [
+"Rendering",
+"Stroke Display Quality",
+"25%"
+]
+},
+{
+"path": [
+"Rendering",
+"Stroke Display Quality",
+"50%"
+]
+},
+{
+"path": [
+"Rendering",
+"Stroke Display Quality",
+"75%"
+]
+},
+{
+"path": [
+"Rendering",
+"Stroke Display Quality",
+"100%"
+]
+},
+{
+"path": [
+"Rendering",
+"Stroke Display Quality",
+"Custom"
+]
+},
+{
+"path": [
+"Frame All in All Views"
+]
+},
+{
+"path": [
+"Frame Selection in All Views"
+]
+},
+{
+"path": [
+"Frame Selection with Children in All Views"
+]
+}
+]
+},
+"Windows": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Home"
+]
+},
+{
+"path": [
+"Autodesk Assistant"
+]
+},
+{
+"path": [
+"Workspaces"
+],
+"submenu": true
+},
+{
+"path": [
+"Workspaces",
+"General*"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3115"
+]
+},
+{
+"path": [
+"Workspaces",
+"Modeling - Standard"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3117"
+]
+},
+{
+"path": [
+"Workspaces",
+"Modeling - Expert"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3118"
+]
+},
+{
+"path": [
+"Workspaces",
+"Sculpting"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3119"
+]
+},
+{
+"path": [
+"Workspaces",
+"Pose Sculpting"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3120"
+]
+},
+{
+"path": [
+"Workspaces",
+"UV Editing"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3121"
+]
+},
+{
+"path": [
+"Workspaces",
+"XGen"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3122"
+]
+},
+{
+"path": [
+"Workspaces",
+"XGen - Interactive Groom"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3123"
+]
+},
+{
+"path": [
+"Workspaces",
+"Rigging"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3125"
+]
+},
+{
+"path": [
+"Workspaces",
+"Animation"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3126"
+]
+},
+{
+"path": [
+"Workspaces",
+"Sequencer"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3127"
+]
+},
+{
+"path": [
+"Workspaces",
+"Rendering - Standard"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3129"
+]
+},
+{
+"path": [
+"Workspaces",
+"Rendering - Expert"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3130"
+]
+},
+{
+"path": [
+"Workspaces",
+"MASH"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3132"
+]
+},
+{
+"path": [
+"Workspaces",
+"Motion Graphics"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3133"
+]
+},
+{
+"path": [
+"Workspaces",
+"Bifrost Fluids"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3135"
+]
+},
+{
+"path": [
+"Workspaces",
+"Reset \"General\" to Factory Default"
+]
+},
+{
+"path": [
+"Workspaces",
+"Save Current Workspace As"
+]
+},
+{
+"path": [
+"Workspaces",
+"Import Workspace Files"
+]
+},
+{
+"path": [
+"Workspaces",
+"Delete Current Workspace"
+]
+},
+{
+"path": [
+"Workspaces",
+"Disable Docking/Undocking"
+]
+},
+{
+"path": [
+"General Editors"
+],
+"submenu": true
+},
+{
+"path": [
+"General Editors",
+"Attribute Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Channel Box / Layer Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Tool Settings"
+]
+},
+{
+"path": [
+"General Editors",
+"Hypergraph: Hierarchy"
+]
+},
+{
+"path": [
+"General Editors",
+"wmHGHierarchyOptions"
+]
+},
+{
+"path": [
+"General Editors",
+"Hypergraph: Connections"
+]
+},
+{
+"path": [
+"General Editors",
+"wmHGConnectionsOptions"
+]
+},
+{
+"path": [
+"General Editors",
+"Viewport"
+]
+},
+{
+"path": [
+"General Editors",
+"Adobe(R) After Effects(R) Live Link"
+]
+},
+{
+"path": [
+"General Editors",
+"Asset Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Attribute Spread Sheet"
+]
+},
+{
+"path": [
+"General Editors",
+"Component Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Connection Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Channel Control"
+]
+},
+{
+"path": [
+"General Editors",
+"Display Layer Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"File Path Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Namespace Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Script Editor"
+]
+},
+{
+"path": [
+"General Editors",
+"Command Shell"
+]
+},
+{
+"path": [
+"General Editors",
+"Profiler"
+]
+},
+{
+"path": [
+"General Editors",
+"Evaluation Toolkit"
+]
+},
+{
+"path": [
+"Modeling Editors"
+],
+"submenu": true
+},
+{
+"path": [
+"Modeling Editors",
+"Modeling Toolkit"
+]
+},
+{
+"path": [
+"Modeling Editors",
+"Paint Effects"
+]
+},
+{
+"path": [
+"Modeling Editors",
+"UV Editor"
+]
+},
+{
+"path": [
+"Modeling Editors",
+"XGen Editor"
+]
+},
+{
+"path": [
+"Modeling Editors",
+"Crease Sets"
+]
+},
+{
+"path": [
+"Animation Editors"
+],
+"submenu": true
+},
+{
+"path": [
+"Animation Editors",
+"Graph Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Dope Sheet"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Time Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"MotionMaker Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Sequencer"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Trax Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Motion Trail Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Ghosting Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Quick Rig"
+]
+},
+{
+"path": [
+"Animation Editors",
+"HumanIK"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Shape Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Pose Editor"
+]
+},
+{
+"path": [
+"Animation Editors",
+"Expression Editor"
+]
+},
+{
+"path": [
+"Rendering Editors"
+],
+"submenu": true
+},
+{
+"path": [
+"Rendering Editors",
+"Render View"
+]
+},
+{
+"path": [
+"Rendering Editors",
+"Render Settings"
+]
+},
+{
+"path": [
+"Rendering Editors",
+"Hypershade"
+]
+},
+{
+"path": [
+"Rendering Editors",
+"Render Setup"
+]
+},
+{
+"path": [
+"Rendering Editors",
+"Light Editor"
+]
+},
+{
+"path": [
+"Rendering Editors",
+"Custom Stereo Rig Editor"
+]
+},
+{
+"path": [
+"Rendering Editors",
+"Rendering Flags"
+]
+},
+{
+"path": [
+"Rendering Editors",
+"Shading Group Attributes"
+]
+},
+{
+"path": [
+"Relationship Editors"
+],
+"submenu": true
+},
+{
+"path": [
+"Relationship Editors",
+"Animation Layers"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Camera Sets"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Character Sets"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Deformer Sets"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Display Layers"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Dynamic Relationships"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Light Linking"
+],
+"submenu": true
+},
+{
+"path": [
+"Relationship Editors",
+"Light Linking",
+"Light-Centric"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Light Linking",
+"Object-Centric"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Partitions"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Render Pass Sets"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"Sets"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"UV Linking"
+],
+"submenu": true
+},
+{
+"path": [
+"Relationship Editors",
+"UV Linking",
+"Texture-Centric"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"UV Linking",
+"UV-Centric"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"UV Linking",
+"Paint Effects/UV"
+]
+},
+{
+"path": [
+"Relationship Editors",
+"UV Linking",
+"Hair/UV"
+]
+},
+{
+"path": [
+"UI Elements"
+],
+"submenu": true
+},
+{
+"path": [
+"UI Elements",
+"Status Line"
+]
+},
+{
+"path": [
+"UI Elements",
+"Shelf"
+]
+},
+{
+"path": [
+"UI Elements",
+"Time Slider"
+]
+},
+{
+"path": [
+"UI Elements",
+"Cut Slider"
+]
+},
+{
+"path": [
+"UI Elements",
+"Range Slider"
+]
+},
+{
+"path": [
+"UI Elements",
+"Command Line"
+]
+},
+{
+"path": [
+"UI Elements",
+"Help Line"
+]
+},
+{
+"path": [
+"UI Elements",
+"Tool Box"
+]
+},
+{
+"path": [
+"UI Elements",
+"Hide All UI Elements"
+]
+},
+{
+"path": [
+"UI Elements",
+"Show All UI Elements"
+]
+},
+{
+"path": [
+"UI Elements",
+"Restore UI Elements"
+]
+},
+{
+"path": [
+"Settings/Preferences"
+],
+"submenu": true
+},
+{
+"path": [
+"Settings/Preferences",
+"Preferences"
+]
+},
+{
+"path": [
+"Settings/Preferences",
+"Hotkey Editor"
+]
+},
+{
+"path": [
+"Settings/Preferences",
+"Color Settings"
+]
+},
+{
+"path": [
+"Settings/Preferences",
+"Marking Menu Editor"
+]
+},
+{
+"path": [
+"Settings/Preferences",
+"Shelf Editor"
+]
+},
+{
+"path": [
+"Settings/Preferences",
+"Panel Editor"
+]
+},
+{
+"path": [
+"Settings/Preferences",
+"ML Toolkit"
+]
+},
+{
+"path": [
+"Settings/Preferences",
+"Plug-in Manager"
+]
+},
+{
+"path": [
+"Outliner"
+]
+},
+{
+"path": [
+"Node Editor"
+]
+},
+{
+"path": [
+"LookdevX Graph Editor"
+]
+},
+{
+"path": [
+"Bifrost Graph Editor"
+]
+},
+{
+"path": [
+"Bifrost Browser"
+]
+},
+{
+"path": [
+"Content Browser"
+]
+},
+{
+"path": [
+"Playblast"
+],
+"options": true
+},
+{
+"path": [
+"USD Tools"
+],
+"submenu": true
+},
+{
+"path": [
+"USD Tools",
+"USD Layer Editor"
+]
+},
+{
+"path": [
+"USD Tools",
+"USD Variant Manager"
+]
+},
+{
+"path": [
+"USD Tools",
+"USD Path Editor"
+]
+},
+{
+"path": [
+"Output Window"
+]
+},
+{
+"path": [
+"Minimize Application"
+]
+},
+{
+"path": [
+"Raise Main Window"
+]
+},
+{
+"path": [
+"Raise Application Windows"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3171"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3173"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3174"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3175"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3176"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3177"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3178"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3179"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3181"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3182"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3183"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3185"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3186"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3188"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3189"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3191"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3230"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3232"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3233"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3234"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3235"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3236"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3237"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3238"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3240"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3241"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3242"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3244"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3245"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3247"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3248"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3250"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3522"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3524"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3525"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3526"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3527"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3528"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3529"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3530"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3532"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3533"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3534"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3536"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3537"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3539"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3540"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3542"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3910"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3912"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3913"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3914"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3915"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3916"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3917"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3918"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3920"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3921"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3922"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3924"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3925"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3927"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3928"
+]
+},
+{
+"path": [
+"Workspaces",
+"menuItem3930"
+]
+}
+]
+},
+"Mesh": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"Booleans"
+],
+"submenu": true
+},
+{
+"path": [
+"Booleans",
+"Union"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItemUnionOptions"
+]
+},
+{
+"path": [
+"Booleans",
+"Difference (A - B)"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItemDifferenceOptions"
+]
+},
+{
+"path": [
+"Booleans",
+"Difference (B - A)"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItem1209"
+]
+},
+{
+"path": [
+"Booleans",
+"Intersection"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItemIntersectionOptions"
+]
+},
+{
+"path": [
+"Booleans",
+"Slice"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItem1212"
+]
+},
+{
+"path": [
+"Booleans",
+"Hole Punch"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItem1214"
+]
+},
+{
+"path": [
+"Booleans",
+"Cut Out"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItem1216"
+]
+},
+{
+"path": [
+"Booleans",
+"Split Edges"
+]
+},
+{
+"path": [
+"Booleans",
+"menuItem1218"
+]
+},
+{
+"path": [
+"Combine"
+]
+},
+{
+"path": [
+"menuItem1220"
+]
+},
+{
+"path": [
+"Separate"
+]
+},
+{
+"path": [
+"Conform"
+]
+},
+{
+"path": [
+"menuItem1224"
+]
+},
+{
+"path": [
+"Fill Hole"
+]
+},
+{
+"path": [
+"Reduce"
+],
+"options": true
+},
+{
+"path": [
+"Remesh"
+],
+"options": true
+},
+{
+"path": [
+"Retopologize"
+],
+"options": true
+},
+{
+"path": [
+"Flow Retopology"
+],
+"submenu": true
+},
+{
+"path": [
+"Flow Retopology",
+"Create Flow Retopology Job"
+]
+},
+{
+"path": [
+"Flow Retopology",
+"Open Flow Job Monitor"
+]
+},
+{
+"path": [
+"Smooth"
+]
+},
+{
+"path": [
+"menuItem1227"
+]
+},
+{
+"path": [
+"Unsmooth"
+]
+},
+{
+"path": [
+"menuItem1229"
+]
+},
+{
+"path": [
+"Triangulate"
+]
+},
+{
+"path": [
+"Quadrangulate"
+],
+"options": true
+},
+{
+"path": [
+"Mirror"
+],
+"options": true
+},
+{
+"path": [
+"Clipboard Actions"
+],
+"submenu": true
+},
+{
+"path": [
+"Clipboard Actions",
+"Copy Attributes"
+]
+},
+{
+"path": [
+"Clipboard Actions",
+"menuItem1235"
+]
+},
+{
+"path": [
+"Clipboard Actions",
+"Paste Attributes"
+]
+},
+{
+"path": [
+"Clipboard Actions",
+"menuItem1237"
+]
+},
+{
+"path": [
+"Clipboard Actions",
+"Clear Clipboard"
+]
+},
+{
+"path": [
+"Clipboard Actions",
+"menuItem1239"
+]
+},
+{
+"path": [
+"Transfer Attributes"
+]
+},
+{
+"path": [
+"transferAttributesItemOption"
+]
+},
+{
+"path": [
+"Transfer Shading Sets"
+]
+},
+{
+"path": [
+"transferShadingSetsItemOption"
+]
+},
+{
+"path": [
+"Transfer Vertex Order"
+]
+},
+{
+"path": [
+"Cleanup"
+],
+"options": true
+},
+{
+"path": [
+"Smooth Proxy"
+],
+"submenu": true
+},
+{
+"path": [
+"Smooth Proxy",
+"Subdiv Proxy"
+]
+},
+{
+"path": [
+"Smooth Proxy",
+"menuItem1245"
+]
+},
+{
+"path": [
+"Smooth Proxy",
+"Remove Subdiv Proxy Mirror"
+]
+},
+{
+"path": [
+"Smooth Proxy",
+"menuItem1247"
+]
+},
+{
+"path": [
+"Smooth Proxy",
+"Crease Tool"
+]
+},
+{
+"path": [
+"Smooth Proxy",
+"menuItem1249"
+]
+},
+{
+"path": [
+"Smooth Proxy",
+"Toggle Proxy Display"
+]
+},
+{
+"path": [
+"Smooth Proxy",
+"Both Proxy and Subdiv Display"
+]
+}
+]
+},
+"Edit Mesh": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"Add Divisions"
+]
+},
+{
+"path": [
+"menuItem1255"
+]
+},
+{
+"path": [
+"Bevel"
+]
+},
+{
+"path": [
+"menuItem1257"
+]
+},
+{
+"path": [
+"Smart Bevel"
+]
+},
+{
+"path": [
+"menuItem1259"
+]
+},
+{
+"path": [
+"Bridge"
+]
+},
+{
+"path": [
+"menuItem1261"
+]
+},
+{
+"path": [
+"Circularize"
+]
+},
+{
+"path": [
+"menuItem1263"
+]
+},
+{
+"path": [
+"Collapse"
+]
+},
+{
+"path": [
+"Connect"
+]
+},
+{
+"path": [
+"menuItem1266"
+]
+},
+{
+"path": [
+"Detach"
+]
+},
+{
+"path": [
+"Extrude"
+]
+},
+{
+"path": [
+"menuItem1269"
+]
+},
+{
+"path": [
+"Smart Extrude"
+]
+},
+{
+"path": [
+"Merge"
+]
+},
+{
+"path": [
+"menuItem1272"
+]
+},
+{
+"path": [
+"Merge to Center"
+]
+},
+{
+"path": [
+"Transform"
+]
+},
+{
+"path": [
+"menuItem1275"
+]
+},
+{
+"path": [
+"Flip"
+]
+},
+{
+"path": [
+"Symmetrize"
+]
+},
+{
+"path": [
+"Average Vertices"
+]
+},
+{
+"path": [
+"menuItem1281"
+]
+},
+{
+"path": [
+"Chamfer Vertices"
+]
+},
+{
+"path": [
+"menuItem1283"
+]
+},
+{
+"path": [
+"Reorder Vertices"
+]
+},
+{
+"path": [
+"Delete Edge/Vertex"
+]
+},
+{
+"path": [
+"Edit Edge Flow"
+]
+},
+{
+"path": [
+"menuItem1287"
+]
+},
+{
+"path": [
+"Flip Triangle Edge"
+]
+},
+{
+"path": [
+"Spin Edge Backward"
+]
+},
+{
+"path": [
+"Spin Edge Forward"
+]
+},
+{
+"path": [
+"Assign Invisible Faces"
+]
+},
+{
+"path": [
+"menuItem1293"
+]
+},
+{
+"path": [
+"Duplicate"
+]
+},
+{
+"path": [
+"menuItem1295"
+]
+},
+{
+"path": [
+"Extract"
+]
+},
+{
+"path": [
+"menuItem1297"
+]
+},
+{
+"path": [
+"Poke"
+]
+},
+{
+"path": [
+"menuItem1299"
+]
+},
+{
+"path": [
+"Wedge"
+]
+},
+{
+"path": [
+"menuItem1301"
+]
+},
+{
+"path": [
+"Project Curve on Mesh"
+]
+},
+{
+"path": [
+"ProjectCurveOnMeshOptionsItem"
+]
+},
+{
+"path": [
+"Split Mesh with Projected Curve"
+]
+},
+{
+"path": [
+"SplitMeshWithProjectedCurveItemItem"
+]
+}
+]
+},
+"Mesh Tools": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"Hide Modeling Toolkit"
+]
+},
+{
+"path": [
+"Append to Polygon"
+],
+"options": true
+},
+{
+"path": [
+"Connect"
+]
+},
+{
+"path": [
+"menuItem1304"
+]
+},
+{
+"path": [
+"Crease Tool"
+]
+},
+{
+"path": [
+"Crease Tool Options"
+]
+},
+{
+"path": [
+"Create Polygon"
+]
+},
+{
+"path": [
+"menuItem1308"
+]
+},
+{
+"path": [
+"Insert Edge Loop"
+]
+},
+{
+"path": [
+"menuItem1310"
+]
+},
+{
+"path": [
+"Make Hole"
+]
+},
+{
+"path": [
+"menuItem1312"
+]
+},
+{
+"path": [
+"Multi-Cut"
+]
+},
+{
+"path": [
+"menuItem1313"
+]
+},
+{
+"path": [
+"Offset Edge Loop"
+]
+},
+{
+"path": [
+"EditPolygonDuplicateEdgesOptionsItem"
+]
+},
+{
+"path": [
+"Paint Reduce Weights"
+]
+},
+{
+"path": [
+"menuItem1315"
+]
+},
+{
+"path": [
+"Paint Transfer Attributes"
+],
+"options": true
+},
+{
+"path": [
+"Quad Draw"
+]
+},
+{
+"path": [
+"menuItem1316"
+]
+},
+{
+"path": [
+"Sculpting Tools"
+],
+"submenu": true
+},
+{
+"path": [
+"Sculpting Tools",
+"Sculpt Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1319"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Smooth Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1321"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Relax Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1323"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Grab Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1325"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Pinch Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1327"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Flatten Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1329"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Foamy Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1331"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Spray Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1333"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Repeat Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1335"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Imprint Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1337"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Wax Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1339"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Scrape Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1341"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Fill Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1343"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Knife Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1345"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Smear Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1347"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Bulge Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1349"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Amplify Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1351"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Freeze Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1353"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Smooth Target Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1356"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Clone Target Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1358"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Mask Target Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1360"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"Erase Target Tool"
+]
+},
+{
+"path": [
+"Sculpting Tools",
+"menuItem1362"
+]
+},
+{
+"path": [
+"Slide Edge"
+]
+},
+{
+"path": [
+"menuItem1364"
+]
+},
+{
+"path": [
+"Target Weld"
+]
+},
+{
+"path": [
+"Target Weld Tool Options"
+]
+}
+]
+},
+"Mesh Display": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"Average"
+]
+},
+{
+"path": [
+"menuItem1368"
+]
+},
+{
+"path": [
+"Conform"
+]
+},
+{
+"path": [
+"Reverse"
+]
+},
+{
+"path": [
+"menuItem1371"
+]
+},
+{
+"path": [
+"Set to Face"
+]
+},
+{
+"path": [
+"menuItem1373"
+]
+},
+{
+"path": [
+"Set Vertex Normal"
+]
+},
+{
+"path": [
+"menuItem1375"
+]
+},
+{
+"path": [
+"Harden Edge"
+]
+},
+{
+"path": [
+"Soften Edge"
+]
+},
+{
+"path": [
+"Soften/Harden Edges"
+]
+},
+{
+"path": [
+"menuItem1380"
+]
+},
+{
+"path": [
+"Lock Normals"
+]
+},
+{
+"path": [
+"Unlock Normals"
+]
+},
+{
+"path": [
+"Vertex Normal Edit Tool"
+]
+},
+{
+"path": [
+"Vertex Normal Edit Option Box"
+]
+},
+{
+"path": [
+"Apply Color"
+]
+},
+{
+"path": [
+"menuItem1389"
+]
+},
+{
+"path": [
+"Paint Vertex Color Tool"
+]
+},
+{
+"path": [
+"menuItem1391"
+]
+},
+{
+"path": [
+"Create Empty Set"
+],
+"options": true
+},
+{
+"path": [
+"Delete Current Set"
+]
+},
+{
+"path": [
+"Rename Current Set"
+]
+},
+{
+"path": [
+"Modify Current Set"
+]
+},
+{
+"path": [
+"Set Keyframe for Vertex Color"
+]
+},
+{
+"path": [
+"Color Set Editor"
+]
+},
+{
+"path": [
+"Prelight (Maya)"
+],
+"options": true
+},
+{
+"path": [
+"Assign New Set"
+]
+},
+{
+"path": [
+"Assign Existing Set"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Existing Set",
+"initialVertexBakeSet"
+],
+"options": true
+},
+{
+"path": [
+"Edit Assigned Set"
+]
+},
+{
+"path": [
+"Toggle Display Colors Attribute"
+]
+},
+{
+"path": [
+"Color Material Channel"
+],
+"submenu": true
+},
+{
+"path": [
+"Color Material Channel",
+"None"
+]
+},
+{
+"path": [
+"Color Material Channel",
+"Ambient"
+]
+},
+{
+"path": [
+"Color Material Channel",
+"Ambient+Diffuse"
+]
+},
+{
+"path": [
+"Color Material Channel",
+"Diffuse"
+]
+},
+{
+"path": [
+"Color Material Channel",
+"Specular"
+]
+},
+{
+"path": [
+"Color Material Channel",
+"Emission"
+]
+},
+{
+"path": [
+"Material Blend Setting"
+],
+"submenu": true
+},
+{
+"path": [
+"Material Blend Setting",
+"Overwrite"
+]
+},
+{
+"path": [
+"Material Blend Setting",
+"Add"
+]
+},
+{
+"path": [
+"Material Blend Setting",
+"Subtract"
+]
+},
+{
+"path": [
+"Material Blend Setting",
+"Multiply"
+]
+},
+{
+"path": [
+"Material Blend Setting",
+"Divide"
+]
+},
+{
+"path": [
+"Material Blend Setting",
+"Average"
+]
+},
+{
+"path": [
+"Material Blend Setting",
+"Modulate 2x"
+]
+},
+{
+"path": [
+"Per Instance Sharing"
+],
+"submenu": true
+},
+{
+"path": [
+"Per Instance Sharing",
+"Select Shared Instances"
+]
+},
+{
+"path": [
+"Per Instance Sharing",
+"Share Instances"
+]
+}
+]
+},
+"Curves": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"Lock Length"
+]
+},
+{
+"path": [
+"Unlock Length"
+]
+},
+{
+"path": [
+"Bend"
+]
+},
+{
+"path": [
+"menuItem1415"
+]
+},
+{
+"path": [
+"Curl"
+]
+},
+{
+"path": [
+"menuItem1417"
+]
+},
+{
+"path": [
+"Scale Curvature"
+]
+},
+{
+"path": [
+"menuItem1419"
+]
+},
+{
+"path": [
+"Smooth"
+]
+},
+{
+"path": [
+"menuItem1421"
+]
+},
+{
+"path": [
+"Straighten"
+]
+},
+{
+"path": [
+"menuItem1423"
+]
+},
+{
+"path": [
+"Duplicate Surface Curves"
+]
+},
+{
+"path": [
+"Duplicate Curves Option Box"
+]
+},
+{
+"path": [
+"Align"
+]
+},
+{
+"path": [
+"Align Curves Option Box"
+]
+},
+{
+"path": [
+"Add Points Tool"
+]
+},
+{
+"path": [
+"Attach"
+]
+},
+{
+"path": [
+"Attach Curves Option Box"
+]
+},
+{
+"path": [
+"Detach"
+]
+},
+{
+"path": [
+"Detach Curves Option Box"
+]
+},
+{
+"path": [
+"Edit Curve Tool"
+]
+},
+{
+"path": [
+"Move Seam"
+]
+},
+{
+"path": [
+"Open/Close"
+]
+},
+{
+"path": [
+"Open/Close Curves Option Box"
+]
+},
+{
+"path": [
+"Fillet"
+]
+},
+{
+"path": [
+"Curve Fillet Option Box"
+]
+},
+{
+"path": [
+"Cut"
+]
+},
+{
+"path": [
+"Cut Curve Option Box"
+]
+},
+{
+"path": [
+"Intersect"
+]
+},
+{
+"path": [
+"Intersect Curves Option Box"
+]
+},
+{
+"path": [
+"Extend"
+],
+"submenu": true
+},
+{
+"path": [
+"Extend",
+"Extend Curve"
+]
+},
+{
+"path": [
+"Extend",
+"Extend Curve Option Box"
+]
+},
+{
+"path": [
+"Extend",
+"Extend Curve On Surface"
+]
+},
+{
+"path": [
+"Extend",
+"Extend Curve On Surface Option Box"
+]
+},
+{
+"path": [
+"Insert Knot"
+]
+},
+{
+"path": [
+"Insert Knot Option Box"
+]
+},
+{
+"path": [
+"Offset"
+],
+"submenu": true
+},
+{
+"path": [
+"Offset",
+"Offset Curve"
+]
+},
+{
+"path": [
+"Offset",
+"Offset Curve Option Box"
+]
+},
+{
+"path": [
+"Offset",
+"Offset Curve On Surface"
+]
+},
+{
+"path": [
+"Offset",
+"Offset Curve On Surface Option Box"
+]
+},
+{
+"path": [
+"CV Hardness"
+]
+},
+{
+"path": [
+"CV Hardness Option Box"
+]
+},
+{
+"path": [
+"Fit B-spline"
+]
+},
+{
+"path": [
+"Fit B-spline Option Box"
+]
+},
+{
+"path": [
+"Project Tangent"
+]
+},
+{
+"path": [
+"Project Tangent Option Box"
+]
+},
+{
+"path": [
+"Smooth Curve Option Box"
+]
+},
+{
+"path": [
+"Bezier Curves"
+],
+"submenu": true
+},
+{
+"path": [
+"Bezier Curves",
+"Anchor Presets"
+],
+"submenu": true
+},
+{
+"path": [
+"Bezier Curves",
+"Anchor Presets",
+"Bezier"
+]
+},
+{
+"path": [
+"Bezier Curves",
+"Anchor Presets",
+"Bezier Corner"
+]
+},
+{
+"path": [
+"Bezier Curves",
+"Anchor Presets",
+"Corner"
+]
+},
+{
+"path": [
+"Bezier Curves",
+"Tangent Options"
+],
+"submenu": true
+},
+{
+"path": [
+"Bezier Curves",
+"Tangent Options",
+"Smooth Anchor Tangents"
+]
+},
+{
+"path": [
+"Bezier Curves",
+"Tangent Options",
+"Break Anchor Tangents"
+]
+},
+{
+"path": [
+"Bezier Curves",
+"Tangent Options",
+"Even Anchor Tangents"
+]
+},
+{
+"path": [
+"Bezier Curves",
+"Tangent Options",
+"Uneven Anchor Tangents"
+]
+},
+{
+"path": [
+"Rebuild"
+]
+},
+{
+"path": [
+"Rebuild Curve Option Box"
+]
+},
+{
+"path": [
+"Reverse Direction"
+]
+},
+{
+"path": [
+"Reverse Curves Option Box"
+]
+}
+]
+},
+"Surfaces": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"Loft"
+]
+},
+{
+"path": [
+"Loft Options"
+]
+},
+{
+"path": [
+"Planar"
+]
+},
+{
+"path": [
+"Planar Options"
+]
+},
+{
+"path": [
+"Revolve"
+]
+},
+{
+"path": [
+"Revolve Options"
+]
+},
+{
+"path": [
+"Birail"
+],
+"submenu": true
+},
+{
+"path": [
+"Birail",
+"Birail 1 Tool"
+]
+},
+{
+"path": [
+"Birail",
+"birail1ToolDialog"
+]
+},
+{
+"path": [
+"Birail",
+"Birail 2 Tool"
+]
+},
+{
+"path": [
+"Birail",
+"birail2ToolDialog"
+]
+},
+{
+"path": [
+"Birail",
+"Birail 3+ Tool"
+]
+},
+{
+"path": [
+"Birail",
+"birail3ToolDialog"
+]
+},
+{
+"path": [
+"Extrude"
+]
+},
+{
+"path": [
+"Extrude Options"
+]
+},
+{
+"path": [
+"Boundary"
+]
+},
+{
+"path": [
+"Boundary Options"
+]
+},
+{
+"path": [
+"Square"
+]
+},
+{
+"path": [
+"Square Surface Options"
+]
+},
+{
+"path": [
+"Bevel"
+]
+},
+{
+"path": [
+"Bevel Options"
+]
+},
+{
+"path": [
+"Bevel Plus"
+]
+},
+{
+"path": [
+"Bevel Plus Options"
+]
+},
+{
+"path": [
+"Duplicate NURBS Patch"
+]
+},
+{
+"path": [
+"duplSrfDialog"
+]
+},
+{
+"path": [
+"Align"
+],
+"options": true
+},
+{
+"path": [
+"Attach"
+]
+},
+{
+"path": [
+"attachSrfDialog"
+]
+},
+{
+"path": [
+"Attach Without Moving"
+]
+},
+{
+"path": [
+"Detach"
+]
+},
+{
+"path": [
+"detachDialog"
+]
+},
+{
+"path": [
+"Move Seam"
+]
+},
+{
+"path": [
+"Open/Close"
+],
+"options": true
+},
+{
+"path": [
+"Intersect"
+],
+"options": true
+},
+{
+"path": [
+"Project Curve on Surface"
+],
+"options": true
+},
+{
+"path": [
+"Trim Tool"
+],
+"options": true
+},
+{
+"path": [
+"Untrim"
+],
+"options": true
+},
+{
+"path": [
+"Extend"
+],
+"options": true
+},
+{
+"path": [
+"Insert Isoparms"
+]
+},
+{
+"path": [
+"insertDialog"
+]
+},
+{
+"path": [
+"Offset"
+],
+"options": true
+},
+{
+"path": [
+"Round Tool"
+],
+"options": true
+},
+{
+"path": [
+"Stitch"
+],
+"submenu": true
+},
+{
+"path": [
+"Stitch",
+"Stitch Surface Points"
+],
+"options": true
+},
+{
+"path": [
+"Stitch",
+"Stitch Edges Tool"
+],
+"options": true
+},
+{
+"path": [
+"Stitch",
+"Global Stitch"
+],
+"options": true
+},
+{
+"path": [
+"Surface Fillet"
+],
+"submenu": true
+},
+{
+"path": [
+"Surface Fillet",
+"Circular Fillet"
+],
+"options": true
+},
+{
+"path": [
+"Surface Fillet",
+"Freeform Fillet"
+],
+"options": true
+},
+{
+"path": [
+"Surface Fillet",
+"Fillet Blend Tool"
+],
+"options": true
+},
+{
+"path": [
+"Sculpt Geometry Tool"
+]
+},
+{
+"path": [
+"menuItem1457"
+]
+},
+{
+"path": [
+"Surface Editing"
+],
+"submenu": true
+},
+{
+"path": [
+"Surface Editing",
+"Surface Editing Tool"
+],
+"options": true
+},
+{
+"path": [
+"Surface Editing",
+"Break Tangent"
+]
+},
+{
+"path": [
+"Surface Editing",
+"Smooth Tangent"
+]
+},
+{
+"path": [
+"Booleans"
+],
+"submenu": true
+},
+{
+"path": [
+"Booleans",
+"Union Tool"
+]
+},
+{
+"path": [
+"Booleans",
+"unionOptItem"
+]
+},
+{
+"path": [
+"Booleans",
+"Difference Tool"
+]
+},
+{
+"path": [
+"Booleans",
+"subtractOptItem"
+]
+},
+{
+"path": [
+"Booleans",
+"Intersection Tool"
+]
+},
+{
+"path": [
+"Booleans",
+"intersectOptItem"
+]
+},
+{
+"path": [
+"Rebuild"
+],
+"options": true
+},
+{
+"path": [
+"Reverse Direction"
+],
+"options": true
+}
+]
+},
+"Deform": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet"
+],
+"items": [
+{
+"path": [
+"Blend Shape"
+],
+"options": true
+},
+{
+"path": [
+"Cluster"
+],
+"options": true
+},
+{
+"path": [
+"Curve Warp"
+]
+},
+{
+"path": [
+"Delta Mush"
+]
+},
+{
+"path": [
+"menuItem1464"
+]
+},
+{
+"path": [
+"ML Deformer"
+]
+},
+{
+"path": [
+"menuItem1466"
+]
+},
+{
+"path": [
+"Tension"
+]
+},
+{
+"path": [
+"menuItem1468"
+]
+},
+{
+"path": [
+"Solidify"
+]
+},
+{
+"path": [
+"menuItem1470"
+]
+},
+{
+"path": [
+"Lattice"
+],
+"options": true
+},
+{
+"path": [
+"Proximity Wrap"
+]
+},
+{
+"path": [
+"menuItem1472"
+]
+},
+{
+"path": [
+"Wrap"
+]
+},
+{
+"path": [
+"menuItem1474"
+]
+},
+{
+"path": [
+"ShrinkWrap"
+]
+},
+{
+"path": [
+"createShrinkWrapOptionsItem"
+]
+},
+{
+"path": [
+"Morph"
+]
+},
+{
+"path": [
+"menuItem1477"
+]
+},
+{
+"path": [
+"Wire"
+],
+"options": true
+},
+{
+"path": [
+"Wrinkle"
+],
+"options": true
+},
+{
+"path": [
+"Pose Space Deformation"
+],
+"submenu": true
+},
+{
+"path": [
+"Pose Space Deformation",
+"Create Pose Interpolator"
+],
+"options": true
+},
+{
+"path": [
+"Pose Space Deformation",
+"Pose Editor"
+]
+},
+{
+"path": [
+"Muscle"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Muscle Creator"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Convert Surface to Muscle/Bone"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Make Capsule"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Make Capsule with End Locator"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Add End Locator to Capsule"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Generate Polygon Cylinders from Capsules"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Delete Muscle Jiggle Cache"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Fix Invalid Muscle Object nodes"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscles / Bones",
+"Setup Master Muscle Control"
+]
+},
+{
+"path": [
+"Muscle",
+"Simple Muscles"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Simple Muscles",
+"Muscle Builder"
+]
+},
+{
+"path": [
+"Muscle",
+"Simple Muscles",
+"Set Muscle Parameters"
+]
+},
+{
+"path": [
+"Muscle",
+"Simple Muscles",
+"Apply Muscle Spline Deformer"
+]
+},
+{
+"path": [
+"Muscle",
+"Simple Muscles",
+"Custom Muscle Shapes"
+]
+},
+{
+"path": [
+"Muscle",
+"Simple Muscles",
+"Reset Base Pose for Muscle Spline Deformer"
+]
+},
+{
+"path": [
+"Muscle",
+"Simple Muscles",
+"Apply Muscle Stretch Deformer"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Apply Muscle System Skin Deformer"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Convert Smooth Skin to Muscle System"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Re-Initialize Setup Data on Muscle System"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Bind Fat on Muscle System"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Auto-Fix Invalid Sticky Bind Points"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Auto-Fix Deleted/Missing Muscles"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Safe Delete History"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Disconnect all Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Disconnect all Muscle Directions"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Disconnect all Muscle Displaces"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Disconnect all Muscle Smart Collides"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Setup for Relative Sticky Deformation"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Set selected Muscles/Bones as Not Relative"
+]
+},
+{
+"path": [
+"Muscle",
+"Skin Setup",
+"Set selected Muscles/Bones as Relative"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects",
+"Connect selected Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects",
+"Disconnect selected Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects",
+"Delete selected Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects",
+"Reset Base Pose for selected Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects",
+"Create Base for selected Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects",
+"Re-Bind Sticky for selected Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Muscle Objects",
+"Visualize Sticky Bind Distance for selected Muscle Objects"
+]
+},
+{
+"path": [
+"Muscle",
+"Paint Muscle Weights"
+]
+},
+{
+"path": [
+"Muscle",
+"Weighting"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Weighting",
+"Apply Default Weights"
+]
+},
+{
+"path": [
+"Muscle",
+"Weighting",
+"Load/Save Weights"
+]
+},
+{
+"path": [
+"Muscle",
+"Weighting",
+"Mirror Weights"
+]
+},
+{
+"path": [
+"Muscle",
+"Weighting",
+"Transfer Weights"
+]
+},
+{
+"path": [
+"Muscle",
+"Weighting",
+"Prune Weights"
+]
+},
+{
+"path": [
+"Muscle",
+"Direction"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Direction",
+"Make Muscle Direction"
+]
+},
+{
+"path": [
+"Muscle",
+"Direction",
+"Connect selected Muscle Directions"
+]
+},
+{
+"path": [
+"Muscle",
+"Direction",
+"Disconnect selected Muscle Directions"
+]
+},
+{
+"path": [
+"Muscle",
+"Displace"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Displace",
+"Create Muscle Displace"
+]
+},
+{
+"path": [
+"Muscle",
+"Displace",
+"Connect selected Muscle Displace nodes"
+]
+},
+{
+"path": [
+"Muscle",
+"Displace",
+"Disconnect selected Muscle Displace nodes"
+]
+},
+{
+"path": [
+"Muscle",
+"Displace",
+"Connect NURBs Curve to Muscle Displace"
+]
+},
+{
+"path": [
+"Muscle",
+"Displace",
+"Disconnect NURBs Curve from Muscle Displace"
+]
+},
+{
+"path": [
+"Muscle",
+"Displace",
+"Create Maya Muscle Shader Network"
+]
+},
+{
+"path": [
+"Muscle",
+"Smart Collision"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Smart Collision",
+"Create Muscle Smart Collide"
+]
+},
+{
+"path": [
+"Muscle",
+"Smart Collision",
+"Connect selected Muscle Smart Collide nodes"
+]
+},
+{
+"path": [
+"Muscle",
+"Smart Collision",
+"Disconnect selected Muscle Smart Collide nodes"
+]
+},
+{
+"path": [
+"Muscle",
+"Self / Multi Collision"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Self / Multi Collision",
+"Self Collision Grouping"
+]
+},
+{
+"path": [
+"Muscle",
+"Self / Multi Collision",
+"Apply Muscle Multi Collide Deformer"
+]
+},
+{
+"path": [
+"Muscle",
+"Self / Multi Collision",
+"Rig selection for KeepOut"
+]
+},
+{
+"path": [
+"Muscle",
+"Self / Multi Collision",
+"Connect Muscles to KeepOut"
+]
+},
+{
+"path": [
+"Muscle",
+"Self / Multi Collision",
+"Disconnect Muscles from KeepOut"
+]
+},
+{
+"path": [
+"Muscle",
+"Caching"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Caching",
+"Set Location of File Cache"
+]
+},
+{
+"path": [
+"Muscle",
+"Caching",
+"Create Cache"
+]
+},
+{
+"path": [
+"Muscle",
+"Caching",
+"Delete Node Cache"
+]
+},
+{
+"path": [
+"Muscle",
+"Caching",
+"Delete Per-Point Skin Jiggle Cache"
+]
+},
+{
+"path": [
+"Muscle",
+"Selection"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Selection",
+"Select connected muscleObjects from selected muscleSystems"
+]
+},
+{
+"path": [
+"Muscle",
+"Selection",
+"Select connected muscleDirections from selected muscleSystems"
+]
+},
+{
+"path": [
+"Muscle",
+"Selection",
+"Select connected muscleSystems from selected muscleObjects"
+]
+},
+{
+"path": [
+"Muscle",
+"Selection",
+"Select connected muscleSystems from muscleDirectons"
+]
+},
+{
+"path": [
+"Muscle",
+"Bonus Rigging"
+],
+"submenu": true
+},
+{
+"path": [
+"Muscle",
+"Bonus Rigging",
+"Create Muscle Spline"
+]
+},
+{
+"path": [
+"Muscle",
+"Bonus Rigging",
+"Surface Attach"
+]
+},
+{
+"path": [
+"Muscle",
+"Bonus Rigging",
+"Fix Surface Attach to allow for Poly Smooth"
+]
+},
+{
+"path": [
+"Nonlinear"
+],
+"submenu": true
+},
+{
+"path": [
+"Nonlinear",
+"Bend"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem1583"
+]
+},
+{
+"path": [
+"Nonlinear",
+"Flare"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem1585"
+]
+},
+{
+"path": [
+"Nonlinear",
+"Sine"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem1587"
+]
+},
+{
+"path": [
+"Nonlinear",
+"Squash"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem1589"
+]
+},
+{
+"path": [
+"Nonlinear",
+"Twist"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem1591"
+]
+},
+{
+"path": [
+"Nonlinear",
+"Wave"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem1593"
+]
+},
+{
+"path": [
+"Soft Modification Tool"
+],
+"options": true
+},
+{
+"path": [
+"Sculpt"
+],
+"options": true
+},
+{
+"path": [
+"Texture"
+],
+"options": true
+},
+{
+"path": [
+"Jiggle"
+],
+"submenu": true
+},
+{
+"path": [
+"Jiggle",
+"Jiggle Deformer"
+],
+"options": true
+},
+{
+"path": [
+"Jiggle",
+"Jiggle Disk Cache"
+]
+},
+{
+"path": [
+"Jiggle",
+"menuItem1596"
+]
+},
+{
+"path": [
+"Jiggle",
+"Jiggle Disk Cache Attributes"
+]
+},
+{
+"path": [
+"Point On Curve"
+],
+"options": true
+},
+{
+"path": [
+"Add Tweak"
+]
+},
+{
+"path": [
+"Blend Shape",
+"Add"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem1601"
+]
+},
+{
+"path": [
+"Blend Shape",
+"Remove"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem1603"
+]
+},
+{
+"path": [
+"Blend Shape",
+"Swap"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem1605"
+]
+},
+{
+"path": [
+"Blend Shape",
+"Bake Topology To Targets"
+]
+},
+{
+"path": [
+"Blend Shape",
+"Edit Normalization Groups"
+]
+},
+{
+"path": [
+"Lattice",
+"Remove Lattice Tweaks"
+]
+},
+{
+"path": [
+"Lattice",
+"Reset Lattice"
+]
+},
+{
+"path": [
+"Wrap",
+"Add Influence"
+]
+},
+{
+"path": [
+"Wrap",
+"Remove Influence"
+]
+},
+{
+"path": [
+"ShrinkWrap",
+"Add surfaces"
+]
+},
+{
+"path": [
+"ShrinkWrap",
+"Remove Inner Object"
+]
+},
+{
+"path": [
+"ShrinkWrap",
+"Remove surfaces"
+]
+},
+{
+"path": [
+"ShrinkWrap",
+"Remove Target"
+]
+},
+{
+"path": [
+"ShrinkWrap",
+"Set Inner Object"
+]
+},
+{
+"path": [
+"ShrinkWrap",
+"Set Target"
+]
+},
+{
+"path": [
+"Wire",
+"Add"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem1619"
+]
+},
+{
+"path": [
+"Wire",
+"Add Holder"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem1621"
+]
+},
+{
+"path": [
+"Wire",
+"Parent Base Wire"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem1623"
+]
+},
+{
+"path": [
+"Wire",
+"Remove"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem1625"
+]
+},
+{
+"path": [
+"Wire",
+"Reset"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem1627"
+]
+},
+{
+"path": [
+"Wire",
+"Show Base Wire"
+]
+},
+{
+"path": [
+"Wire",
+"Wire Dropoff Locator"
+],
+"options": true
+},
+{
+"path": [
+"Display Intermediate Objects"
+]
+},
+{
+"path": [
+"Hide Intermediate Objects"
+]
+},
+{
+"path": [
+"Paint Weights"
+],
+"submenu": true
+},
+{
+"path": [
+"Paint Weights",
+"Blend Shape"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Cluster"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Delta Mush"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Tension"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Proximity Wrap"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Lattice"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"ShrinkWrap"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Wire"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Nonlinear"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Jiggle"
+],
+"options": true
+},
+{
+"path": [
+"Paint Weights",
+"Texture Deformer"
+],
+"options": true
+},
+{
+"path": [
+"Mirror Deformer Weights"
+]
+},
+{
+"path": [
+"mirrorDeformerWeightsDialog"
+]
+},
+{
+"path": [
+"Export Weights"
+]
+},
+{
+"path": [
+"Import Weights"
+]
+},
+{
+"path": [
+"Edit Membership Tool"
+]
+},
+{
+"path": [
+"Prune Membership"
+],
+"submenu": true
+},
+{
+"path": [
+"Prune Membership",
+"Cluster"
+]
+},
+{
+"path": [
+"Prune Membership",
+"Lattice"
+]
+},
+{
+"path": [
+"Prune Membership",
+"Sculpt"
+]
+},
+{
+"path": [
+"Prune Membership",
+"Wire"
+]
+},
+{
+"path": [
+"Paint Membership"
+],
+"options": true
+},
+{
+"path": [
+"menuItem2549"
+]
+},
+{
+"path": [
+"menuItem2551"
+]
+},
+{
+"path": [
+"menuItem2553"
+]
+},
+{
+"path": [
+"menuItem2555"
+]
+},
+{
+"path": [
+"menuItem2557"
+]
+},
+{
+"path": [
+"menuItem2559"
+]
+},
+{
+"path": [
+"menuItem2562"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem2668"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem2670"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem2672"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem2674"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem2676"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem2678"
+]
+},
+{
+"path": [
+"Jiggle",
+"menuItem2681"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem2686"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem2688"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem2690"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem2704"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem2706"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem2708"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem2710"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem2712"
+]
+},
+{
+"path": [
+"menuItem3315"
+]
+},
+{
+"path": [
+"menuItem3317"
+]
+},
+{
+"path": [
+"menuItem3319"
+]
+},
+{
+"path": [
+"menuItem3321"
+]
+},
+{
+"path": [
+"menuItem3323"
+]
+},
+{
+"path": [
+"menuItem3325"
+]
+},
+{
+"path": [
+"menuItem3328"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem3434"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem3436"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem3438"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem3440"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem3442"
+]
+},
+{
+"path": [
+"Nonlinear",
+"menuItem3444"
+]
+},
+{
+"path": [
+"Jiggle",
+"menuItem3447"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem3452"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem3454"
+]
+},
+{
+"path": [
+"Blend Shape",
+"menuItem3456"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem3470"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem3472"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem3474"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem3476"
+]
+},
+{
+"path": [
+"Wire",
+"menuItem3478"
+]
+}
+]
+},
+"UV": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"UV Editor"
+]
+},
+{
+"path": [
+"UV Set Editor"
+]
+},
+{
+"path": [
+"Assign Checker Shader"
+]
+},
+{
+"path": [
+"Automatic"
+]
+},
+{
+"path": [
+"menuItem1640"
+]
+},
+{
+"path": [
+"Best Plane"
+]
+},
+{
+"path": [
+"Camera-based"
+],
+"options": true
+},
+{
+"path": [
+"Contour Stretch"
+],
+"options": true
+},
+{
+"path": [
+"Normal-Based"
+]
+},
+{
+"path": [
+"menuItem1642"
+]
+},
+{
+"path": [
+"Cylindrical"
+],
+"options": true
+},
+{
+"path": [
+"Planar"
+],
+"options": true
+},
+{
+"path": [
+"Spherical"
+],
+"options": true
+},
+{
+"path": [
+"Auto Seams"
+],
+"options": true
+},
+{
+"path": [
+"Cut UV Edges"
+]
+},
+{
+"path": [
+"Sew UV Edges"
+]
+},
+{
+"path": [
+"Split UVs"
+]
+},
+{
+"path": [
+"Delete UVs"
+]
+},
+{
+"path": [
+"Merge UVs"
+]
+},
+{
+"path": [
+"menuItem1650"
+]
+},
+{
+"path": [
+"3D Cut and Sew UV Tool"
+]
+},
+{
+"path": [
+"menuItem1653"
+]
+},
+{
+"path": [
+"3D Grab UV Tool"
+]
+},
+{
+"path": [
+"menuItem1655"
+]
+}
+]
+},
+"Generate": {
+"sets": [
+"modelingMenuSet"
+],
+"items": [
+{
+"path": [
+"XGen Editor"
+]
+},
+{
+"path": [
+"XGen Library"
+]
+},
+{
+"path": [
+"Create Description"
+]
+},
+{
+"path": [
+"Import Collections or Descriptions"
+]
+},
+{
+"path": [
+"Export Collections or Descriptions"
+]
+},
+{
+"path": [
+"Export Selection as Archive(s)"
+]
+},
+{
+"path": [
+"Batch Convert Scenes to Archives"
+]
+},
+{
+"path": [
+"Convert XGen Primitives to Polygons"
+]
+},
+{
+"path": [
+"Convert to Interactive Groom"
+]
+},
+{
+"path": [
+"Import Preset"
+]
+},
+{
+"path": [
+"Export as Preset"
+]
+},
+{
+"path": [
+"Create Interactive Groom Splines"
+]
+},
+{
+"path": [
+"createInteractiveGroomSplinesOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Groom Editor"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools"
+],
+"submenu": true
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Density Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"densityBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Place Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"placeBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Length Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"lengthBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Cut Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"cutBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Width Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"widthBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Comb Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"combBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Grab Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"grabBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Twist Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"directionBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Smooth Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"smoothBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Noise Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"noiseBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Clump Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"clumpBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Part Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"partBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Freeze Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"freezeBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"Select Brush"
+]
+},
+{
+"path": [
+"Interactive Grooming Tools",
+"selectBrushOptionBoxMenuItem"
+]
+},
+{
+"path": [
+"Cache"
+],
+"submenu": true
+},
+{
+"path": [
+"Cache",
+"Create New Cache"
+],
+"options": true
+},
+{
+"path": [
+"Cache",
+"Import Cache"
+],
+"options": true
+},
+{
+"path": [
+"Cache",
+"Export Cache"
+],
+"options": true
+},
+{
+"path": [
+"Cache",
+"Disable All Caches On Selected"
+]
+},
+{
+"path": [
+"Cache",
+"Enable All Caches On Selected"
+]
+},
+{
+"path": [
+"Cache",
+"Replace Cache"
+],
+"options": true
+},
+{
+"path": [
+"Cache",
+"Delete Cache"
+],
+"options": true
+},
+{
+"path": [
+"Cache",
+"Delete Nodes Ahead of Cache"
+]
+},
+{
+"path": [
+"Convert Interactive Groom to Polygons"
+]
+},
+{
+"path": [
+"Display HUD"
+]
+},
+{
+"path": [
+"Character Generator"
+]
+},
+{
+"path": [
+"ReCap"
+]
+},
+{
+"path": [
+"Paint Effects Tool"
+],
+"options": true
+},
+{
+"path": [
+"Make Paintable"
+]
+},
+{
+"path": [
+"Get Brush"
+]
+},
+{
+"path": [
+"Template Brush Settings"
+]
+},
+{
+"path": [
+"Reset Template Brush"
+]
+},
+{
+"path": [
+"Flip Tube Direction"
+]
+},
+{
+"path": [
+"Make Collide"
+]
+},
+{
+"path": [
+"Paint on Paintable Objects"
+]
+},
+{
+"path": [
+"Paint on View Plane"
+]
+},
+{
+"path": [
+"Apply Settings to Last Stroke"
+]
+},
+{
+"path": [
+"Get Settings from Selected Stroke"
+]
+},
+{
+"path": [
+"Apply Settings to Selected Strokes"
+]
+},
+{
+"path": [
+"Share One Brush"
+]
+},
+{
+"path": [
+"Remove Brush Sharing"
+]
+},
+{
+"path": [
+"Select Brush/Stroke Names Containing"
+]
+},
+{
+"path": [
+"Create Modifier"
+]
+},
+{
+"path": [
+"Set Modifier Fill Object"
+]
+},
+{
+"path": [
+"Brush Animation"
+],
+"submenu": true
+},
+{
+"path": [
+"Brush Animation",
+"Loop Brush Animation"
+]
+},
+{
+"path": [
+"Brush Animation",
+"menuItem1682"
+]
+},
+{
+"path": [
+"Brush Animation",
+"Make Brush Spring"
+]
+},
+{
+"path": [
+"Brush Animation",
+"menuItem1684"
+]
+},
+{
+"path": [
+"Brush Animation",
+"Bake Spring Animation"
+]
+},
+{
+"path": [
+"Brush Animation",
+"menuItem1686"
+]
+},
+{
+"path": [
+"Curve Utilities"
+],
+"submenu": true
+},
+{
+"path": [
+"Curve Utilities",
+"Simplify Stroke Path Curves"
+]
+},
+{
+"path": [
+"Curve Utilities",
+"Set Stroke Control Curves"
+]
+},
+{
+"path": [
+"Curve Utilities",
+"Attach Brush to Curves"
+]
+},
+{
+"path": [
+"Curve Utilities",
+"Transfer All Strokes to new Object"
+]
+},
+{
+"path": [
+"Curve Utilities",
+"Make Pressure Curve"
+]
+},
+{
+"path": [
+"Curve Utilities",
+"menuItem1693"
+]
+},
+{
+"path": [
+"Auto Paint"
+],
+"submenu": true
+},
+{
+"path": [
+"Auto Paint",
+"Paint Grid"
+]
+},
+{
+"path": [
+"Auto Paint",
+"menuItem1696"
+]
+},
+{
+"path": [
+"Auto Paint",
+"Paint Random"
+]
+},
+{
+"path": [
+"Auto Paint",
+"menuItem1698"
+]
+},
+{
+"path": [
+"Paint Effects Globals"
+]
+},
+{
+"path": [
+"Mesh Quality Attributes"
+]
+},
+{
+"path": [
+"Preset Blending"
+]
+},
+{
+"path": [
+"Save Brush Preset"
+]
+}
+]
+},
+"Cache": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Alembic Cache"
+],
+"submenu": true
+},
+{
+"path": [
+"Alembic Cache",
+"Open Alembic"
+]
+},
+{
+"path": [
+"Alembic Cache",
+"Reference Alembic"
+],
+"options": true
+},
+{
+"path": [
+"Alembic Cache",
+"Import Alembic"
+],
+"options": true
+},
+{
+"path": [
+"Alembic Cache",
+"Replace Alembic"
+]
+},
+{
+"path": [
+"Alembic Cache",
+"Export All to Alembic"
+],
+"options": true
+},
+{
+"path": [
+"Alembic Cache",
+"Export Selection to Alembic"
+],
+"options": true
+},
+{
+"path": [
+"Alembic Cache",
+"About Alembic"
+]
+},
+{
+"path": [
+"Geometry Cache"
+],
+"submenu": true
+},
+{
+"path": [
+"Geometry Cache",
+"Create New Cache"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Import Cache"
+]
+},
+{
+"path": [
+"Geometry Cache",
+"Export Cache"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Disable All Caches On Selected"
+]
+},
+{
+"path": [
+"Geometry Cache",
+"Enable All Caches On Selected"
+]
+},
+{
+"path": [
+"Geometry Cache",
+"Replace Cache"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Merge Caches"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Delete Cache"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Append to Cache"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Replace Cache Frame"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Delete Cache Frame"
+],
+"options": true
+},
+{
+"path": [
+"Geometry Cache",
+"Delete History Ahead of Cache"
+]
+},
+{
+"path": [
+"Geometry Cache",
+"Paint Cache Weights Tool"
+],
+"options": true
+},
+{
+"path": [
+"GPU Cache"
+],
+"submenu": true
+},
+{
+"path": [
+"GPU Cache",
+"Import"
+],
+"options": true
+},
+{
+"path": [
+"GPU Cache",
+"Export All"
+],
+"options": true
+},
+{
+"path": [
+"GPU Cache",
+"Export Selection"
+],
+"options": true
+},
+{
+"path": [
+"GPU Cache",
+"Refresh All"
+]
+}
+]
+},
+"Arnold": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Render"
+]
+},
+{
+"path": [
+"Open Arnold RenderView"
+]
+},
+{
+"path": [
+"Open RenderView Logs"
+]
+},
+{
+"path": [
+"Flow Render (Tech Preview)"
+],
+"submenu": true
+},
+{
+"path": [
+"Flow Render (Tech Preview)",
+"Submit New Job"
+]
+},
+{
+"path": [
+"Flow Render (Tech Preview)",
+"Open Job Monitor"
+]
+},
+{
+"path": [
+"Scene Export"
+],
+"submenu": true
+},
+{
+"path": [
+"Scene Export",
+"Export All to .ASS.."
+]
+},
+{
+"path": [
+"Scene Export",
+"ArnoldExportAllOptionsStandIn"
+]
+},
+{
+"path": [
+"Scene Export",
+"Export All to Alembic .."
+]
+},
+{
+"path": [
+"Scene Export",
+"Export All to USD .."
+]
+},
+{
+"path": [
+"Scene Export",
+"Export Selection to .ASS.."
+]
+},
+{
+"path": [
+"Scene Export",
+"ArnoldExportSelectedOptionsStandIn"
+]
+},
+{
+"path": [
+"Scene Export",
+"Export Selection to Alembic .."
+]
+},
+{
+"path": [
+"Scene Export",
+"Export Selection to USD .."
+]
+},
+{
+"path": [
+"Lights"
+],
+"submenu": true
+},
+{
+"path": [
+"Lights",
+"Area Light"
+]
+},
+{
+"path": [
+"Lights",
+"Skydome Light"
+]
+},
+{
+"path": [
+"Lights",
+"Mesh Light"
+]
+},
+{
+"path": [
+"Lights",
+"Photometric Light"
+]
+},
+{
+"path": [
+"Lights",
+"Light Portal"
+]
+},
+{
+"path": [
+"Lights",
+"Physical Sky"
+]
+},
+{
+"path": [
+"Shaders"
+],
+"submenu": true
+},
+{
+"path": [
+"Shaders",
+"Export Selected Shaders"
+]
+},
+{
+"path": [
+"Shaders",
+"Import Arnold Shaders"
+]
+},
+{
+"path": [
+"Shaders",
+"Reload Shaders"
+]
+},
+{
+"path": [
+"Shaders",
+"Convert Legacy Shaders to Arnold"
+]
+},
+{
+"path": [
+"Shaders",
+"Convert All Standard Surface to OpenPBR Surface"
+]
+},
+{
+"path": [
+"Shaders",
+"Convert Selected Standard Surface to OpenPBR Surface"
+]
+},
+{
+"path": [
+"Operators"
+],
+"submenu": true
+},
+{
+"path": [
+"Operators",
+"Export Operator Graph"
+]
+},
+{
+"path": [
+"Operators",
+"Import Operator Graph"
+]
+},
+{
+"path": [
+"Operators",
+"aiSetParameter"
+]
+},
+{
+"path": [
+"Operators",
+"aiLookSwitch"
+]
+},
+{
+"path": [
+"Operators",
+"aiSwitchOperator"
+]
+},
+{
+"path": [
+"Operators",
+"aiIncludeGraph"
+]
+},
+{
+"path": [
+"Operators",
+"aiStringReplace"
+]
+},
+{
+"path": [
+"Operators",
+"aiMaterialx"
+]
+},
+{
+"path": [
+"Operators",
+"aiMerge"
+]
+},
+{
+"path": [
+"Operators",
+"aiDisable"
+]
+},
+{
+"path": [
+"Operators",
+"aiSetTransform"
+]
+},
+{
+"path": [
+"Operators",
+"aiCollection"
+]
+},
+{
+"path": [
+"StandIn"
+],
+"options": true
+},
+{
+"path": [
+"Curve Collector"
+]
+},
+{
+"path": [
+"Volume"
+]
+},
+{
+"path": [
+"Gaussian Splat"
+],
+"options": true
+},
+{
+"path": [
+"Flush Caches"
+],
+"submenu": true
+},
+{
+"path": [
+"Flush Caches",
+"Textures"
+]
+},
+{
+"path": [
+"Flush Caches",
+"Selected Textures"
+]
+},
+{
+"path": [
+"Flush Caches",
+"Skydome Lights"
+]
+},
+{
+"path": [
+"Flush Caches",
+"Quad Lights"
+]
+},
+{
+"path": [
+"Flush Caches",
+"All"
+]
+},
+{
+"path": [
+"Utilities"
+],
+"submenu": true
+},
+{
+"path": [
+"Utilities",
+"Arnold Denoiser (noice)"
+]
+},
+{
+"path": [
+"Utilities",
+"Bake Selected Geometry"
+]
+},
+{
+"path": [
+"Utilities",
+"Render Selection To Texture"
+]
+},
+{
+"path": [
+"Utilities",
+"TX Manager"
+]
+},
+{
+"path": [
+"Utilities",
+"Update TX Files"
+]
+},
+{
+"path": [
+"Utilities",
+"Light Editor"
+]
+},
+{
+"path": [
+"Utilities",
+"Export Selection to MaterialX"
+]
+},
+{
+"path": [
+"Licensing"
+],
+"submenu": true
+},
+{
+"path": [
+"Licensing",
+"License Manager"
+]
+},
+{
+"path": [
+"Licensing",
+"Licensing Help"
+]
+},
+{
+"path": [
+"Licensing",
+"Purchase Subscription"
+]
+},
+{
+"path": [
+"Help"
+],
+"submenu": true
+},
+{
+"path": [
+"Help",
+"User Guide"
+]
+},
+{
+"path": [
+"Help",
+"Tutorials"
+]
+},
+{
+"path": [
+"Help",
+"Arnold Community"
+]
+},
+{
+"path": [
+"Help",
+"Arnold for Maya Forum"
+]
+},
+{
+"path": [
+"Help",
+"Learning Scenes"
+]
+},
+{
+"path": [
+"Help",
+"Arnold Renderer Website"
+]
+},
+{
+"path": [
+"Help",
+"Support Blog"
+]
+},
+{
+"path": [
+"Help",
+"Developer Guide"
+]
+},
+{
+"path": [
+"Help",
+"Release Notes"
+]
+},
+{
+"path": [
+"About"
+]
+}
+]
+},
+"Help": {
+"sets": [
+"modelingMenuSet",
+"riggingMenuSet",
+"animationMenuSet",
+"dynamicsMenuSet",
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Search"
+]
+},
+{
+"path": [
+"Maya Help"
+]
+},
+{
+"path": [
+"Quick Tour"
+]
+},
+{
+"path": [
+"Interactive Tutorials"
+],
+"submenu": true
+},
+{
+"path": [
+"Interactive Tutorials",
+"Basic Skills"
+]
+},
+{
+"path": [
+"Interactive Tutorials",
+"Intro to Modeling"
+]
+},
+{
+"path": [
+"Interactive Tutorials",
+"Intro to Animation"
+]
+},
+{
+"path": [
+"Interactive Tutorials",
+"Intro to Lighting and Shading"
+]
+},
+{
+"path": [
+"Interactive Tutorials",
+"View All Interactive Tutorials"
+]
+},
+{
+"path": [
+"YouTube Learning Channel"
+]
+},
+{
+"path": [
+"Scripting Reference"
+],
+"submenu": true
+},
+{
+"path": [
+"Scripting Reference",
+"MEL Command Reference"
+]
+},
+{
+"path": [
+"Scripting Reference",
+"Python Command Reference"
+]
+},
+{
+"path": [
+"Scripting Reference",
+"Node and Attribute Reference"
+]
+},
+{
+"path": [
+"Services and Support"
+],
+"submenu": true
+},
+{
+"path": [
+"Services and Support",
+"Autodesk Account"
+]
+},
+{
+"path": [
+"Services and Support",
+"Release Notes Updates"
+]
+},
+{
+"path": [
+"Services and Support",
+"Support Center"
+]
+},
+{
+"path": [
+"Feedback"
+],
+"submenu": true
+},
+{
+"path": [
+"Feedback",
+"Report a Problem"
+]
+},
+{
+"path": [
+"Feedback",
+"Maya Ideas Community"
+]
+},
+{
+"path": [
+"Feedback",
+"Join Product Research"
+]
+},
+{
+"path": [
+"Feedback",
+"Desktop Analytics Program"
+]
+},
+{
+"path": [
+"Autodesk App Store"
+]
+},
+{
+"path": [
+"About Maya"
+]
+}
+]
+},
+"Skeleton": {
+"sets": [
+"riggingMenuSet"
+],
+"items": [
+{
+"path": [
+"Create Joints"
+],
+"options": true
+},
+{
+"path": [
+"Insert Joints"
+]
+},
+{
+"path": [
+"Mirror Joints"
+],
+"options": true
+},
+{
+"path": [
+"Orient Joint"
+],
+"options": true
+},
+{
+"path": [
+"Remove Joints"
+]
+},
+{
+"path": [
+"Connect Joint"
+],
+"options": true
+},
+{
+"path": [
+"Disconnect Joint"
+]
+},
+{
+"path": [
+"Reroot Skeleton"
+]
+},
+{
+"path": [
+"Joint Labelling"
+],
+"submenu": true
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels"
+],
+"submenu": true
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Left"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Right"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Center"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label None"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Shoulder"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Hip"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Collar"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Elbow"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Foot"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Hand"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Head"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Knee"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Neck"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Root"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Spine"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Thumb"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Index Finger"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Middle Finger"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Ring Finger"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Pinky Finger"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Extra Finger"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Finger"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Big Toe"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Index Toe"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Middle Toe"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Ring Toe"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Pinky Toe"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Foot Thumb"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Add Joint Labels",
+"Label Toe"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Toggle Selected Labels"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Show All Labels"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Hide All Labels"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Rename Joints From Labels"
+]
+},
+{
+"path": [
+"Joint Labelling",
+"Label Based on Joint Names"
+]
+},
+{
+"path": [
+"Create IK Handle"
+],
+"options": true
+},
+{
+"path": [
+"Create IK Spline Handle"
+],
+"options": true
+},
+{
+"path": [
+"Set Preferred Angle"
+],
+"options": true
+},
+{
+"path": [
+"Assume Preferred Angle"
+],
+"options": true
+},
+{
+"path": [
+"Enable IK Handle Snap"
+]
+},
+{
+"path": [
+"Enable IK/FK Control"
+]
+},
+{
+"path": [
+"Enable Selected IK Handles"
+]
+},
+{
+"path": [
+"Disable Selected IK Handles"
+]
+},
+{
+"path": [
+"Quick Rig"
+]
+},
+{
+"path": [
+"HumanIK"
+]
+}
+]
+},
+"Skin": {
+"sets": [
+"riggingMenuSet"
+],
+"items": [
+{
+"path": [
+"Bind Skin"
+],
+"options": true
+},
+{
+"path": [
+"Interactive Bind Skin"
+],
+"options": true
+},
+{
+"path": [
+"Unbind Skin"
+],
+"options": true
+},
+{
+"path": [
+"Go to Bind Pose"
+],
+"options": true
+},
+{
+"path": [
+"Skin Tools"
+]
+},
+{
+"path": [
+"Initialize Skin Layers"
+],
+"options": true
+},
+{
+"path": [
+"Delete Skin Layers"
+],
+"options": true
+},
+{
+"path": [
+"Paint Skin Weights"
+],
+"options": true
+},
+{
+"path": [
+"Mirror Skin Weights"
+],
+"options": true
+},
+{
+"path": [
+"Copy Skin Weights"
+],
+"options": true
+},
+{
+"path": [
+"Smooth Skin Weights"
+],
+"options": true
+},
+{
+"path": [
+"Hammer Skin Weights"
+],
+"options": true
+},
+{
+"path": [
+"Copy Vertex Weights"
+],
+"options": true
+},
+{
+"path": [
+"Paste Vertex Weights"
+],
+"options": true
+},
+{
+"path": [
+"Prune Small Weights"
+],
+"options": true
+},
+{
+"path": [
+"Reset Default Weights"
+],
+"options": true
+},
+{
+"path": [
+"Normalize Weights"
+],
+"submenu": true
+},
+{
+"path": [
+"Normalize Weights",
+"Disable Weight Normalization"
+],
+"options": true
+},
+{
+"path": [
+"Normalize Weights",
+"Enable Weight Post Normalization"
+],
+"options": true
+},
+{
+"path": [
+"Normalize Weights",
+"Enable Weight Normalization"
+],
+"options": true
+},
+{
+"path": [
+"Normalize Weights",
+"Normalize Weights"
+],
+"options": true
+},
+{
+"path": [
+"Export Weight Maps"
+],
+"options": true
+},
+{
+"path": [
+"Import Weights Maps"
+],
+"options": true
+},
+{
+"path": [
+"Interactive Bind Skin Tool"
+],
+"options": true
+},
+{
+"path": [
+"Move Skinned Joints"
+],
+"options": true
+},
+{
+"path": [
+"Move Weights to Influences"
+]
+},
+{
+"path": [
+"Edit Influences"
+],
+"submenu": true
+},
+{
+"path": [
+"Edit Influences",
+"Add Influence"
+],
+"options": true
+},
+{
+"path": [
+"Edit Influences",
+"Remove Influence"
+],
+"options": true
+},
+{
+"path": [
+"Edit Influences",
+"Set Max Influences"
+]
+},
+{
+"path": [
+"Edit Influences",
+"Remove Unused Influences"
+],
+"options": true
+},
+{
+"path": [
+"Substitute Geometry"
+],
+"options": true
+},
+{
+"path": [
+"Bake Deformation to Skin Weights"
+]
+}
+]
+},
+"Constrain": {
+"sets": [
+"riggingMenuSet",
+"animationMenuSet"
+],
+"items": [
+{
+"path": [
+"Parent"
+],
+"options": true
+},
+{
+"path": [
+"Point"
+],
+"options": true
+},
+{
+"path": [
+"Orient"
+],
+"options": true
+},
+{
+"path": [
+"Scale"
+],
+"options": true
+},
+{
+"path": [
+"Aim"
+],
+"options": true
+},
+{
+"path": [
+"Pole Vector"
+],
+"options": true
+},
+{
+"path": [
+"Rivet"
+]
+},
+{
+"path": [
+"Motion Paths"
+],
+"submenu": true
+},
+{
+"path": [
+"Motion Paths",
+"Attach to Motion Path"
+],
+"options": true
+},
+{
+"path": [
+"Motion Paths",
+"Flow Path Object"
+],
+"options": true
+},
+{
+"path": [
+"Motion Paths",
+"Set Motion Path Key"
+]
+},
+{
+"path": [
+"Closest Point"
+]
+},
+{
+"path": [
+"menuItem2725"
+]
+},
+{
+"path": [
+"Point On Poly"
+],
+"options": true
+},
+{
+"path": [
+"Geometry"
+],
+"options": true
+},
+{
+"path": [
+"Normal"
+],
+"options": true
+},
+{
+"path": [
+"Tangent"
+],
+"options": true
+},
+{
+"path": [
+"UV Pin"
+]
+},
+{
+"path": [
+"menuItem2728"
+]
+},
+{
+"path": [
+"Proximity Pin"
+]
+},
+{
+"path": [
+"menuItem2730"
+]
+},
+{
+"path": [
+"Remove Target"
+],
+"options": true
+},
+{
+"path": [
+"Set Rest Position"
+]
+},
+{
+"path": [
+"Modify Constrained Axis"
+]
+},
+{
+"path": [
+"menuItem2732"
+]
+},
+{
+"path": [
+"menuItem3491"
+]
+},
+{
+"path": [
+"menuItem3494"
+]
+},
+{
+"path": [
+"menuItem3496"
+]
+},
+{
+"path": [
+"menuItem3498"
+]
+}
+]
+},
+"Control": {
+"sets": [
+"riggingMenuSet"
+],
+"items": [
+{
+"path": [
+"Tag As Controller"
+]
+},
+{
+"path": [
+"Parent Controller"
+]
+},
+{
+"path": [
+"Create Control Rig"
+]
+},
+{
+"path": [
+"Create Character Set"
+],
+"options": true
+},
+{
+"path": [
+"Create Subcharacter Set"
+],
+"options": true
+},
+{
+"path": [
+"Character Mapper"
+]
+},
+{
+"path": [
+"Attribute Editor"
+]
+},
+{
+"path": [
+"Add to Character Set"
+]
+},
+{
+"path": [
+"Remove from Character Set"
+]
+},
+{
+"path": [
+"Merge Character Sets"
+]
+},
+{
+"path": [
+"Select Character Set Node"
+],
+"submenu": true
+},
+{
+"path": [
+"Select Character Set Node",
+"No Character Sets Defined"
+]
+},
+{
+"path": [
+"Select Character Set Members"
+],
+"submenu": true
+},
+{
+"path": [
+"Select Character Set Members",
+"No Character Sets Defined"
+]
+},
+{
+"path": [
+"Set Current Character Set"
+],
+"submenu": true
+},
+{
+"path": [
+"Set Current Character Set",
+"None"
+]
+},
+{
+"path": [
+"Set Current Character Set",
+"Character Set Editor"
+]
+},
+{
+"path": [
+"Redirect"
+],
+"options": true
+}
+]
+},
+"Bifrost Rigging": {
+"sets": [
+"riggingMenuSet"
+],
+"items": [
+{
+"path": [
+"Create Rig From Modules"
+]
+},
+{
+"path": [
+"BifrostRigging: Create Rig From Modules Options"
+]
+},
+{
+"path": [
+"Optimize Modules"
+]
+},
+{
+"path": [
+"Module Terminals"
+],
+"submenu": true
+},
+{
+"path": [
+"Module Terminals",
+"Enable"
+]
+},
+{
+"path": [
+"Module Terminals",
+"Disable"
+]
+},
+{
+"path": [
+"Selection Rerouting Behaviour"
+],
+"submenu": true
+},
+{
+"path": [
+"Selection Rerouting Behaviour",
+"On Tool Active"
+]
+},
+{
+"path": [
+"Selection Rerouting Behaviour",
+"Always"
+]
+},
+{
+"path": [
+"Selection Rerouting Behaviour",
+"Off"
+]
+}
+]
+},
+"Key": {
+"sets": [
+"animationMenuSet"
+],
+"items": [
+{
+"path": [
+"Set Key"
+]
+},
+{
+"path": [
+"menuItem3262"
+]
+},
+{
+"path": [
+"Set Key on Animated"
+]
+},
+{
+"path": [
+"Set Key on Translate"
+]
+},
+{
+"path": [
+"Set Key on Rotate"
+]
+},
+{
+"path": [
+"Set Key on Scale"
+]
+},
+{
+"path": [
+"Set Breakdown Key"
+],
+"options": true
+},
+{
+"path": [
+"Set Driven Key"
+],
+"submenu": true
+},
+{
+"path": [
+"Set Driven Key",
+"Set"
+]
+},
+{
+"path": [
+"Set Driven Key",
+"Go to Previous"
+]
+},
+{
+"path": [
+"Set Driven Key",
+"Go to Next"
+]
+},
+{
+"path": [
+"Set Blend Shape Target Weight Keys"
+]
+},
+{
+"path": [
+"Insert Key"
+]
+},
+{
+"path": [
+"Insert Key on Translate"
+]
+},
+{
+"path": [
+"Insert Key on Rotate"
+]
+},
+{
+"path": [
+"Insert Key on Scale"
+]
+},
+{
+"path": [
+"Cut Keys"
+],
+"options": true
+},
+{
+"path": [
+"Copy Keys"
+],
+"options": true
+},
+{
+"path": [
+"Paste Keys"
+],
+"options": true
+},
+{
+"path": [
+"Delete Keys"
+],
+"options": true
+},
+{
+"path": [
+"Scale Keys"
+],
+"options": true
+},
+{
+"path": [
+"Snap Keys"
+],
+"options": true
+},
+{
+"path": [
+"Bake Simulation"
+],
+"options": true
+},
+{
+"path": [
+"Hold Current Keys"
+]
+},
+{
+"path": [
+"IK/FK Keys"
+],
+"submenu": true
+},
+{
+"path": [
+"IK/FK Keys",
+"Set IK/FK Key"
+]
+},
+{
+"path": [
+"IK/FK Keys",
+"Enable IK Solver"
+]
+},
+{
+"path": [
+"IK/FK Keys",
+"Connect to IK/FK"
+]
+},
+{
+"path": [
+"IK/FK Keys",
+"Move IK to FK"
+]
+},
+{
+"path": [
+"Create Character Set"
+],
+"options": true
+},
+{
+"path": [
+"Create Subcharacter Set"
+],
+"options": true
+},
+{
+"path": [
+"Character Mapper"
+]
+},
+{
+"path": [
+"Attribute Editor"
+]
+},
+{
+"path": [
+"Add to Character Set"
+]
+},
+{
+"path": [
+"Remove from Character Set"
+]
+},
+{
+"path": [
+"Merge Character Sets"
+]
+},
+{
+"path": [
+"Select Character Set Node"
+],
+"submenu": true
+},
+{
+"path": [
+"Select Character Set Node",
+"No Character Sets Defined"
+]
+},
+{
+"path": [
+"Select Character Set Members"
+],
+"submenu": true
+},
+{
+"path": [
+"Select Character Set Members",
+"No Character Sets Defined"
+]
+},
+{
+"path": [
+"Set Current Character Set"
+],
+"submenu": true
+},
+{
+"path": [
+"Set Current Character Set",
+"None"
+]
+},
+{
+"path": [
+"Set Current Character Set",
+"Character Set Editor"
+]
+},
+{
+"path": [
+"Redirect"
+],
+"options": true
+},
+{
+"path": [
+"Scene Time Warp"
+],
+"submenu": true
+},
+{
+"path": [
+"Scene Time Warp",
+"Add Scene Time Warp"
+]
+},
+{
+"path": [
+"Scene Time Warp",
+"Select Scene Time Warp"
+]
+},
+{
+"path": [
+"Scene Time Warp",
+"Delete Scene Time Warp"
+]
+},
+{
+"path": [
+"Scene Time Warp",
+"Enable Scene Time Warp"
+]
+}
+]
+},
+"Playback": {
+"sets": [
+"animationMenuSet"
+],
+"items": [
+{
+"path": [
+"Playblast"
+],
+"options": true
+},
+{
+"path": [
+"Cached Playback"
+],
+"submenu": true
+},
+{
+"path": [
+"Cached Playback",
+"Cached Playback"
+]
+},
+{
+"path": [
+"Cached Playback",
+"Evaluation Cache"
+]
+},
+{
+"path": [
+"Cached Playback",
+"Viewport Software Cache"
+]
+},
+{
+"path": [
+"Cached Playback",
+"Viewport Hardware Cache"
+]
+},
+{
+"path": [
+"Cached Playback",
+"Flush cache"
+]
+},
+{
+"path": [
+"Cached Playback",
+"Cached Playback preferences"
+]
+},
+{
+"path": [
+"Cached Playback",
+"Color preferences"
+]
+},
+{
+"path": [
+"Play"
+]
+},
+{
+"path": [
+"Backward"
+]
+},
+{
+"path": [
+"Stop"
+]
+},
+{
+"path": [
+"Next Key"
+]
+},
+{
+"path": [
+"Prev Key"
+]
+},
+{
+"path": [
+"Select Next Key"
+]
+},
+{
+"path": [
+"Select Previous Key"
+]
+},
+{
+"path": [
+"Next Frame"
+]
+},
+{
+"path": [
+"Prev Frame"
+]
+},
+{
+"path": [
+"Play Range Start"
+]
+},
+{
+"path": [
+"Play Range End"
+]
+},
+{
+"path": [
+"Set Range to"
+],
+"submenu": true
+},
+{
+"path": [
+"Set Range to",
+"Enabled Clips"
+]
+},
+{
+"path": [
+"Set Range to",
+"Min/Max"
+]
+},
+{
+"path": [
+"Set Range to",
+"Preferences"
+]
+},
+{
+"path": [
+"Set Range to",
+"Selected"
+]
+},
+{
+"path": [
+"Set Range to",
+"Sound Length"
+]
+},
+{
+"path": [
+"Set Range to",
+"Start/End"
+]
+},
+{
+"path": [
+"Playback Speed"
+],
+"submenu": true
+},
+{
+"path": [
+"Playback Speed",
+"Play Every Frame, Free"
+]
+},
+{
+"path": [
+"Playback Speed",
+"Play Every Frame, Max Real-time"
+]
+},
+{
+"path": [
+"Playback Speed",
+"Real-time"
+]
+},
+{
+"path": [
+"Playback Looping"
+],
+"submenu": true
+},
+{
+"path": [
+"Playback Looping",
+"Continuous"
+]
+},
+{
+"path": [
+"Playback Looping",
+"Once"
+]
+},
+{
+"path": [
+"Playback Looping",
+"Oscillate"
+]
+},
+{
+"path": [
+"Enable Stepped Preview"
+]
+},
+{
+"path": [
+"Render Current Frame"
+]
+},
+{
+"path": [
+"Render Settings"
+]
+}
+]
+},
+"Audio": {
+"sets": [
+"animationMenuSet"
+],
+"items": [
+{
+"path": [
+"Import Audio"
+]
+},
+{
+"path": [
+"Import Audio Clip to Time Editor"
+]
+},
+{
+"path": [
+"No sounds available"
+]
+},
+{
+"path": [
+"Mute"
+]
+},
+{
+"path": [
+"Adjust Volume"
+]
+},
+{
+"path": [
+"Delete Sounds"
+],
+"submenu": true
+},
+{
+"path": [
+"Delete Sounds",
+"No sounds available"
+]
+},
+{
+"path": [
+"Waveform Display"
+],
+"submenu": true
+},
+{
+"path": [
+"Waveform Display",
+"Top"
+]
+},
+{
+"path": [
+"Waveform Display",
+"Bottom"
+]
+},
+{
+"path": [
+"Waveform Display",
+"Centered"
+]
+}
+]
+},
+"Visualize": {
+"sets": [
+"animationMenuSet"
+],
+"items": [
+{
+"path": [
+"Motion Trail Editor"
+]
+},
+{
+"path": [
+"Create Turntable"
+],
+"options": true
+},
+{
+"path": [
+"Blue Pencil"
+]
+},
+{
+"path": [
+"Ghosting Editor"
+]
+},
+{
+"path": [
+"Ghost Selected"
+]
+},
+{
+"path": [
+"Unghost Selected"
+]
+},
+{
+"path": [
+"Unghost All"
+]
+},
+{
+"path": [
+"Create Animation Snapshot"
+],
+"options": true
+},
+{
+"path": [
+"Update Snapshot"
+]
+},
+{
+"path": [
+"Create Animated Sweep"
+],
+"options": true
+},
+{
+"path": [
+"Time Slider Bookmarks"
+],
+"submenu": true
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Create"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Edit"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Next Bookmark"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Previous Bookmark"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Frame Bookmark"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Frame Previous Bookmark"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Frame Next Bookmark"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Unframe"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Delete"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Show Bookmarks"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Delete All Bookmarks"
+]
+},
+{
+"path": [
+"Time Slider Bookmarks",
+"Bookmark Manager"
+]
+}
+]
+},
+"MASH": {
+"sets": [
+"animationMenuSet",
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Create MASH Network"
+],
+"options": true
+},
+{
+"path": [
+"MASH Editor"
+]
+},
+{
+"path": [
+"Utilities"
+],
+"submenu": true
+},
+{
+"path": [
+"Utilities",
+"Cache MASH network"
+]
+},
+{
+"path": [
+"Utilities",
+"Create MASH Deformer"
+]
+},
+{
+"path": [
+"Utilities",
+"Create MASH Blend Deformer"
+]
+},
+{
+"path": [
+"Utilities",
+"Create Jiggle Deformer"
+]
+},
+{
+"path": [
+"Utilities",
+"Create Mesh from MASH Points"
+]
+},
+{
+"path": [
+"Utilities",
+"Connect MASH to Type/ SVG"
+]
+},
+{
+"path": [
+"Utilities",
+"Use nParticles to distribute MASH points"
+]
+},
+{
+"path": [
+"Utilities",
+"Set up nParticles with an initial state from MASH"
+]
+},
+{
+"path": [
+"Utilities",
+"Add Trails to Particles"
+]
+},
+{
+"path": [
+"Utilities",
+"Switch MASH Geometry Type"
+]
+},
+{
+"path": [
+"Utilities",
+"Bake Instancer to objects"
+]
+},
+{
+"path": [
+"Utilities",
+"Create Instancer Pivot"
+]
+},
+{
+"path": [
+"Dynamics"
+],
+"submenu": true
+},
+{
+"path": [
+"Dynamics",
+"Add Shell Dynamics"
+]
+},
+{
+"path": [
+"Dynamics",
+"Add Solver"
+]
+},
+{
+"path": [
+"Dynamics",
+"Assign Solver"
+]
+}
+]
+},
+"nParticles": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Fill Object"
+],
+"options": true
+},
+{
+"path": [
+"Get nParticle Example"
+]
+},
+{
+"path": [
+"Goal"
+],
+"options": true
+},
+{
+"path": [
+"Instancer"
+],
+"options": true
+},
+{
+"path": [
+"nParticle Tool"
+],
+"options": true
+},
+{
+"path": [
+"Soft Body"
+],
+"options": true
+},
+{
+"path": [
+"Paint Soft Body Weights Tool"
+],
+"options": true
+},
+{
+"path": [
+"Create Springs"
+],
+"options": true
+},
+{
+"path": [
+"Create Options"
+],
+"submenu": true
+},
+{
+"path": [
+"Create Options",
+"Point"
+]
+},
+{
+"path": [
+"Create Options",
+"Balls"
+]
+},
+{
+"path": [
+"Create Options",
+"Cloud"
+]
+},
+{
+"path": [
+"Create Options",
+"Thick Cloud"
+]
+},
+{
+"path": [
+"Create Options",
+"Water"
+]
+},
+{
+"path": [
+"Create Emitter"
+],
+"options": true
+},
+{
+"path": [
+"Emit from Object"
+],
+"options": true
+},
+{
+"path": [
+"Per-Point Emission Rates"
+]
+},
+{
+"path": [
+"Use Selected Emitter"
+]
+},
+{
+"path": [
+"Particle Collision Event Editor"
+]
+},
+{
+"path": [
+"Sprite Wizard"
+]
+},
+{
+"path": [
+"Make Collide"
+],
+"options": true
+},
+{
+"path": [
+"Particle Tool"
+],
+"options": true
+}
+]
+},
+"Fluids": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"3D Container"
+]
+},
+{
+"path": [
+"menuItem3563"
+]
+},
+{
+"path": [
+"2D Container"
+]
+},
+{
+"path": [
+"menuItem3565"
+]
+},
+{
+"path": [
+"Add/Edit Contents"
+],
+"submenu": true
+},
+{
+"path": [
+"Add/Edit Contents",
+"Emitter"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"menuItem3567"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"Emit from Object"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"menuItem3569"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"Gradients"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"menuItem3571"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"Paint Fluids Tool"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"menuItem3573"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"With Curve"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"menuItem3575"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"Initial States"
+]
+},
+{
+"path": [
+"Add/Edit Contents",
+"menuItem3577"
+]
+},
+{
+"path": [
+"Get Example"
+],
+"submenu": true
+},
+{
+"path": [
+"Get Example",
+"Fluid"
+]
+},
+{
+"path": [
+"Get Example",
+"Ocean/Pond"
+]
+},
+{
+"path": [
+"Ocean"
+]
+},
+{
+"path": [
+"menuItem3582"
+]
+},
+{
+"path": [
+"Pond"
+]
+},
+{
+"path": [
+"menuItem3584"
+]
+},
+{
+"path": [
+"Extend Fluid"
+]
+},
+{
+"path": [
+"menuItem3587"
+]
+},
+{
+"path": [
+"Edit Fluid Resolution"
+]
+},
+{
+"path": [
+"menuItem3589"
+]
+},
+{
+"path": [
+"Make Collide"
+]
+},
+{
+"path": [
+"menuItem3591"
+]
+},
+{
+"path": [
+"Make Motion Field"
+]
+},
+{
+"path": [
+"Add Dynamic Locator"
+],
+"submenu": true
+},
+{
+"path": [
+"Add Dynamic Locator",
+"Surface"
+]
+},
+{
+"path": [
+"Add Dynamic Locator",
+"Dynamic Boat"
+]
+},
+{
+"path": [
+"Add Dynamic Locator",
+"DynLocatorBoatOption"
+]
+},
+{
+"path": [
+"Add Dynamic Locator",
+"Dynamic Simple"
+]
+},
+{
+"path": [
+"Add Dynamic Locator",
+"DynLocatorSimpleOPtion"
+]
+},
+{
+"path": [
+"Add Dynamic Locator",
+"Dynamic Surface"
+]
+},
+{
+"path": [
+"Add Dynamic Locator",
+"DynLocatorDynSurfaceOption"
+]
+},
+{
+"path": [
+"Add Preview Plane"
+]
+},
+{
+"path": [
+"Create Boat"
+],
+"submenu": true
+},
+{
+"path": [
+"Create Boat",
+"Float Selected Object(s)"
+]
+},
+{
+"path": [
+"Create Boat",
+"menuItem3599"
+]
+},
+{
+"path": [
+"Create Boat",
+"Make Boat"
+]
+},
+{
+"path": [
+"Create Boat",
+"menuItem3601"
+]
+},
+{
+"path": [
+"Create Boat",
+"Make Motor Boat"
+]
+},
+{
+"path": [
+"Create Boat",
+"menuItem3603"
+]
+},
+{
+"path": [
+"Create Wake"
+]
+},
+{
+"path": [
+"menuItem3605"
+]
+}
+]
+},
+"nCloth": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Create Passive Collider"
+],
+"options": true
+},
+{
+"path": [
+"Create nCloth"
+],
+"options": true
+},
+{
+"path": [
+"Get nCloth Example"
+]
+},
+{
+"path": [
+"Delete History"
+],
+"options": true
+},
+{
+"path": [
+"Display Current Mesh"
+]
+},
+{
+"path": [
+"Display Input Mesh"
+]
+},
+{
+"path": [
+"Remove nCloth"
+]
+},
+{
+"path": [
+"Convert nCloth Output Space"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert nCloth Output Space",
+"Local Space -> World Space"
+]
+},
+{
+"path": [
+"Convert nCloth Output Space",
+"World Space -> Local Space"
+]
+},
+{
+"path": [
+"Rest Shape"
+],
+"submenu": true
+},
+{
+"path": [
+"Rest Shape",
+"Set Rest To Start Shape"
+]
+},
+{
+"path": [
+"Rest Shape",
+"Connect Input Mesh to Rest Shape"
+]
+},
+{
+"path": [
+"Rest Shape",
+"Connect Selected Mesh to Rest Shape"
+]
+},
+{
+"path": [
+"Paint Texture Properties"
+],
+"submenu": true
+},
+{
+"path": [
+"Paint Texture Properties",
+"Bounce"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3617"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Collide Strength"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3619"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Field Magnitude"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3621"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Friction"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3623"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Stickiness"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3625"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Thickness"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3627"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Tangential Drag"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3630"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Bend"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3632"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Bend Angle Dropoff"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3634"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Compression"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3636"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Damp"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3638"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Deformability"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3640"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Drag"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3642"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Input Attract"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3644"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Lift"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3646"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Mass"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3648"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Rest Length Scale"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3650"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Restitution Angle"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3652"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Rigidity"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3654"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Stretch"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3656"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"Wrinkle"
+]
+},
+{
+"path": [
+"Paint Texture Properties",
+"menuItem3658"
+]
+},
+{
+"path": [
+"Paint Vertex Properties"
+],
+"submenu": true
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Bounce"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3661"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Collide Strength"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3663"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Field Magnitude"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3665"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Friction"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3667"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Stickiness"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3669"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Thickness"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3671"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Tangential Drag"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3674"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Bend"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3676"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Bend Angle Dropoff"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3678"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Compression"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3680"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Damp"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3682"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Deformability"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3684"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Drag"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3686"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Input Attract"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3688"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Lift"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3690"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Mass"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3692"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Rest Length Scale"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3694"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Restitution Angle"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3696"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Rigidity"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3698"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Stretch"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3700"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"Wrinkle"
+]
+},
+{
+"path": [
+"Paint Vertex Properties",
+"menuItem3702"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Bounce"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Collide Strength"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Field Magnitude"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Friction"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Stickiness"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Thickness"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Tangential Drag"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Bend"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Bend Angle Dropoff"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Compression"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Damp"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Deformability"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Drag"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Input Attract"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Lift"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Mass"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Rest Length Scale"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Restitution Angle"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Rigidity"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Stretch"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Wrinkle"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Bounce"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Collide Strength"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Field Magnitude"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Friction"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Stickiness"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Thickness"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Tangential Drag"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Bend"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Bend Angle Dropoff"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Compression"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Damp"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Deformability"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Drag"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Input Attract"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Lift"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Mass"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Rest Length Scale"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Restitution Angle"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Rigidity"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Stretch"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Wrinkle"
+]
+}
+]
+},
+"nHair": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Create Hair"
+],
+"options": true
+},
+{
+"path": [
+"Get Hair Example"
+]
+},
+{
+"path": [
+"Paint Hair Follicles"
+],
+"options": true
+},
+{
+"path": [
+"Paint Hair Textures"
+],
+"submenu": true
+},
+{
+"path": [
+"Paint Hair Textures",
+"Baldness"
+]
+},
+{
+"path": [
+"Paint Hair Textures",
+"Hair Color"
+]
+},
+{
+"path": [
+"Paint Hair Textures",
+"Specular Color"
+]
+},
+{
+"path": [
+"Assign Hair System"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Hair System",
+"New Hair System"
+]
+},
+{
+"path": [
+"Convert Selection"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert Selection",
+"To Follicles"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Start Curves"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Rest Curves"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Current Positions"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Hair Systems"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Hair Constraints"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Start Curve End CVs"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Rest Curve End CVs"
+]
+},
+{
+"path": [
+"Convert Selection",
+"To Start and Rest End CVs"
+]
+},
+{
+"path": [
+"Display"
+],
+"submenu": true
+},
+{
+"path": [
+"Display",
+"All Curves"
+]
+},
+{
+"path": [
+"Display",
+"Current Position"
+]
+},
+{
+"path": [
+"Display",
+"Start Position"
+]
+},
+{
+"path": [
+"Display",
+"Rest Position"
+]
+},
+{
+"path": [
+"Display",
+"Current and Start"
+]
+},
+{
+"path": [
+"Display",
+"Current and Rest"
+]
+},
+{
+"path": [
+"Make Selected Curves Dynamic"
+],
+"options": true
+},
+{
+"path": [
+"Modify Curves"
+],
+"submenu": true
+},
+{
+"path": [
+"Modify Curves",
+"Lock Length"
+]
+},
+{
+"path": [
+"Modify Curves",
+"Unlock Length"
+]
+},
+{
+"path": [
+"Modify Curves",
+"Straighten"
+]
+},
+{
+"path": [
+"Modify Curves",
+"menuItem3780"
+]
+},
+{
+"path": [
+"Modify Curves",
+"Smooth"
+]
+},
+{
+"path": [
+"Modify Curves",
+"menuItem3782"
+]
+},
+{
+"path": [
+"Modify Curves",
+"Curl"
+]
+},
+{
+"path": [
+"Modify Curves",
+"menuItem3784"
+]
+},
+{
+"path": [
+"Modify Curves",
+"Bend"
+]
+},
+{
+"path": [
+"Modify Curves",
+"menuItem3786"
+]
+},
+{
+"path": [
+"Modify Curves",
+"Scale Curvature"
+]
+},
+{
+"path": [
+"Modify Curves",
+"menuItem3788"
+]
+},
+{
+"path": [
+"Set Rest Position"
+],
+"submenu": true
+},
+{
+"path": [
+"Set Rest Position",
+"From Start"
+]
+},
+{
+"path": [
+"Set Rest Position",
+"From Current"
+]
+},
+{
+"path": [
+"Set Start Position"
+],
+"submenu": true
+},
+{
+"path": [
+"Set Start Position",
+"From Current"
+]
+},
+{
+"path": [
+"Set Start Position",
+"From Rest"
+]
+},
+{
+"path": [
+"Add Output Curves to Hair"
+]
+},
+{
+"path": [
+"Assign Paint Effects Brush to Hair"
+]
+},
+{
+"path": [
+"Add Paint Effects Output to Hair"
+]
+},
+{
+"path": [
+"Randomize Follicles"
+],
+"options": true
+},
+{
+"path": [
+"Scale Hair Tool"
+]
+},
+{
+"path": [
+"Transplant Hair"
+],
+"options": true
+},
+{
+"path": [
+"Delete Hair"
+]
+},
+{
+"path": [
+"Delete Entire Hair System"
+]
+}
+]
+},
+"nConstraint": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Component"
+],
+"options": true
+},
+{
+"path": [
+"Component to Component"
+],
+"options": true
+},
+{
+"path": [
+"Force Field"
+],
+"options": true
+},
+{
+"path": [
+"Point to Surface"
+],
+"options": true
+},
+{
+"path": [
+"Slide on Surface"
+],
+"options": true
+},
+{
+"path": [
+"Tearable Surface"
+],
+"options": true
+},
+{
+"path": [
+"Transform Constraint"
+],
+"options": true
+},
+{
+"path": [
+"Attract to Matching Mesh"
+],
+"options": true
+},
+{
+"path": [
+"Disable Collision"
+],
+"options": true
+},
+{
+"path": [
+"Exclude Collide Pairs"
+],
+"options": true
+},
+{
+"path": [
+"Remove Dynamic Constraint"
+]
+},
+{
+"path": [
+"Weld Adjacent Borders"
+],
+"options": true
+},
+{
+"path": [
+"nConstraint Membership Tool"
+]
+},
+{
+"path": [
+"Add Members"
+]
+},
+{
+"path": [
+"Remove Members"
+]
+},
+{
+"path": [
+"Replace Members"
+]
+},
+{
+"path": [
+"Select Members"
+]
+},
+{
+"path": [
+"Paint Properties by Vertex Map"
+],
+"submenu": true
+},
+{
+"path": [
+"Paint Properties by Vertex Map",
+"Strength"
+]
+},
+{
+"path": [
+"Paint Properties by Vertex Map",
+"menuItem3838"
+]
+},
+{
+"path": [
+"Paint Properties by Vertex Map",
+"Glue Strength"
+]
+},
+{
+"path": [
+"Paint Properties by Vertex Map",
+"menuItem3840"
+]
+},
+{
+"path": [
+"Paint Properties by Vertex Map",
+"Weight"
+]
+},
+{
+"path": [
+"Paint Properties by Vertex Map",
+"menuItem3842"
+]
+},
+{
+"path": [
+"Paint Properties by Texture Map"
+],
+"submenu": true
+},
+{
+"path": [
+"Paint Properties by Texture Map",
+"Strength"
+]
+},
+{
+"path": [
+"Paint Properties by Texture Map",
+"menuItem3844"
+]
+},
+{
+"path": [
+"Paint Properties by Texture Map",
+"Glue Strength"
+]
+},
+{
+"path": [
+"Paint Properties by Texture Map",
+"menuItem3846"
+]
+},
+{
+"path": [
+"Paint Properties by Texture Map",
+"Weight"
+]
+},
+{
+"path": [
+"Paint Properties by Texture Map",
+"menuItem3848"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Strength"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Glue Strength"
+]
+},
+{
+"path": [
+"Convert Texture to Vertex Map",
+"Weight"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map"
+],
+"submenu": true
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Strength"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Glue Strength"
+]
+},
+{
+"path": [
+"Convert Vertex to Texture Map",
+"Weight"
+]
+}
+]
+},
+"nCache": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Create New Cache"
+],
+"submenu": true
+},
+{
+"path": [
+"Create New Cache",
+"nObject"
+],
+"options": true
+},
+{
+"path": [
+"Create New Cache",
+"Maya Fluid"
+],
+"options": true
+},
+{
+"path": [
+"Merge Caches"
+],
+"submenu": true
+},
+{
+"path": [
+"Merge Caches",
+"nObject"
+],
+"options": true
+},
+{
+"path": [
+"Merge Caches",
+"Maya Fluid"
+],
+"options": true
+},
+{
+"path": [
+"Replace Caches"
+],
+"submenu": true
+},
+{
+"path": [
+"Replace Caches",
+"nObject"
+],
+"options": true
+},
+{
+"path": [
+"Replace Caches",
+"Maya Fluid"
+],
+"options": true
+},
+{
+"path": [
+"Enable All Caches on Selected"
+]
+},
+{
+"path": [
+"Disable All Caches on Selected"
+]
+},
+{
+"path": [
+"Append to Cache"
+],
+"options": true
+},
+{
+"path": [
+"Attach Cache"
+]
+},
+{
+"path": [
+"Delete Cache"
+],
+"options": true
+},
+{
+"path": [
+"Replace Cache Frame"
+],
+"options": true
+},
+{
+"path": [
+"Delete Cache Frame"
+],
+"options": true
+},
+{
+"path": [
+"Paint Cache Weights Tool"
+],
+"options": true
+},
+{
+"path": [
+"Transfer Cache To Input Mesh"
+]
+},
+{
+"path": [
+"Create Particle Disk Cache"
+],
+"options": true
+},
+{
+"path": [
+"Edit Oversampling or Cache Settings"
+]
+},
+{
+"path": [
+"Memory Caching"
+],
+"submenu": true
+},
+{
+"path": [
+"Memory Caching",
+"Enable"
+]
+},
+{
+"path": [
+"Memory Caching",
+"Disable"
+]
+},
+{
+"path": [
+"Memory Caching",
+"Delete"
+]
+}
+]
+},
+"Fields/Solvers": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Air"
+],
+"options": true
+},
+{
+"path": [
+"Drag"
+],
+"options": true
+},
+{
+"path": [
+"Gravity"
+],
+"options": true
+},
+{
+"path": [
+"Newton"
+],
+"options": true
+},
+{
+"path": [
+"Radial"
+],
+"options": true
+},
+{
+"path": [
+"Turbulence"
+],
+"options": true
+},
+{
+"path": [
+"Uniform"
+],
+"options": true
+},
+{
+"path": [
+"Vortex"
+],
+"options": true
+},
+{
+"path": [
+"Volume Axis"
+],
+"options": true
+},
+{
+"path": [
+"Volume Curve"
+]
+},
+{
+"path": [
+"Use Selected as Source"
+]
+},
+{
+"path": [
+"Assign to Selected"
+]
+},
+{
+"path": [
+"Connect to Time"
+]
+},
+{
+"path": [
+"Initial State"
+],
+"submenu": true
+},
+{
+"path": [
+"Initial State",
+"Set for Selected"
+]
+},
+{
+"path": [
+"Initial State",
+"Set for All Dynamic"
+]
+},
+{
+"path": [
+"Initial State",
+"Clear Initial State"
+]
+},
+{
+"path": [
+"Initial State",
+"Set From Mesh"
+]
+},
+{
+"path": [
+"Initial State",
+"Relax Initial State"
+],
+"options": true
+},
+{
+"path": [
+"Initial State",
+"Resolve Interpenetration"
+],
+"options": true
+},
+{
+"path": [
+"Initial State",
+"Set Initial State"
+],
+"options": true
+},
+{
+"path": [
+"Initial State",
+"Save State As Example"
+]
+},
+{
+"path": [
+"Interactive Playback"
+]
+},
+{
+"path": [
+"Assign Solver"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Solver",
+"New Solver"
+]
+},
+{
+"path": [
+"Create Active Rigid Body"
+],
+"options": true
+},
+{
+"path": [
+"Create Passive Rigid Body"
+],
+"options": true
+},
+{
+"path": [
+"Create Nail Constraint"
+],
+"options": true
+},
+{
+"path": [
+"Create Pin Constraint"
+],
+"options": true
+},
+{
+"path": [
+"Create Hinge Constraint"
+],
+"options": true
+},
+{
+"path": [
+"Create Spring Constraint"
+],
+"options": true
+},
+{
+"path": [
+"Create Barrier Constraint"
+],
+"options": true
+},
+{
+"path": [
+"Set Active Key"
+]
+},
+{
+"path": [
+"Set Passive Key"
+]
+},
+{
+"path": [
+"Break Rigid Body Connections"
+]
+},
+{
+"path": [
+"Set Rigid Body Interpenetration"
+]
+},
+{
+"path": [
+"Set Rigid Body Collision"
+]
+},
+{
+"path": [
+"Rigid Body Solver Attributes"
+]
+},
+{
+"path": [
+"Current Rigid Body Solver"
+],
+"submenu": true
+},
+{
+"path": [
+"Current Rigid Body Solver",
+"No rigid solvers found"
+]
+},
+{
+"path": [
+"Create Rigid Body Solver"
+]
+}
+]
+},
+"Effects": {
+"sets": [
+"dynamicsMenuSet"
+],
+"items": [
+{
+"path": [
+"Get Effects Asset"
+]
+},
+{
+"path": [
+"Apply Effect"
+]
+},
+{
+"path": [
+"Collide with Effect"
+]
+},
+{
+"path": [
+"Fire"
+],
+"options": true
+},
+{
+"path": [
+"Fireworks"
+],
+"options": true
+},
+{
+"path": [
+"Flow"
+],
+"submenu": true
+},
+{
+"path": [
+"Flow",
+"Create Curve Flow"
+],
+"options": true
+},
+{
+"path": [
+"Flow",
+"Create Surface Flow"
+],
+"options": true
+},
+{
+"path": [
+"Flow",
+"Delete Selected Flow"
+],
+"options": true
+},
+{
+"path": [
+"Lightning"
+],
+"options": true
+},
+{
+"path": [
+"Shatter"
+],
+"options": true
+},
+{
+"path": [
+"Smoke"
+],
+"options": true
+}
+]
+},
+"Lighting/Shading": {
+"sets": [
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Material Attributes"
+]
+},
+{
+"path": [
+"Assign New Material"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Aov Write Float"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Aov Write Int"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Aov Write Rgb"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Aov Write Rgba"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Aov Write Vector"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Atmosphere Volume"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Car Paint"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Clip Geo"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Fog"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Gaussian Splat Shader"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Lambert"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Layer Shader"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Matte"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Mix Shader"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"OpenPBR Surface"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Passthrough"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Ray Switch Shader"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Standard Hair"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Standard Surface"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Standard Volume"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Switch Shader"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Trace Set"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Arnold",
+"Two Sided"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"BXDF"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"BXDF",
+"Disney Principled"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"BXDF",
+"glTF PBR"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"BXDF",
+"OpenPBR Surface"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"BXDF",
+"Standard Surface"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"BXDF",
+"USD Preview Surface"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Maya"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Maya",
+"Maya Blinn"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Maya",
+"Maya Lambert"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Maya",
+"Maya Phong"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"PBR"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"PBR",
+"Surface"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"PBR",
+"Volume"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Standard"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Standard",
+"Convert"
+]
+},
+{
+"path": [
+"Assign New Material",
+"LookdevX",
+"Standard",
+"Surface Unlit"
+]
+},
+{
+"path": [
+"Assign New Material",
+"Hypershade"
+]
+},
+{
+"path": [
+"Assign Favorite Material"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Favorite Material",
+"OpenPBR Surface"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Standard Surface"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Blinn"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Lambert"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Layered Shader"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Phong"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Phong E"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Ramp Shader"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Surface Shader"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Use Background"
+]
+},
+{
+"path": [
+"Assign Favorite Material",
+"Automatic Attribute Editor"
+]
+},
+{
+"path": [
+"Assign Existing Material"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Existing Material",
+"LookdevX"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"lambert1"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"lambert1 Options"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"openPBR_shader1"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"openPBR_shader1 Options"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"standardSurface1"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"standardSurface1 Options"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"particleCloud1"
+]
+},
+{
+"path": [
+"Assign Existing Material",
+"Hypershade",
+"particleCloud1 Options"
+]
+},
+{
+"path": [
+"Transfer Maps"
+]
+},
+{
+"path": [
+"Light Linking Editor"
+],
+"submenu": true
+},
+{
+"path": [
+"Light Linking Editor",
+"Light-Centric"
+]
+},
+{
+"path": [
+"Light Linking Editor",
+"Object-Centric"
+]
+},
+{
+"path": [
+"Make Light Links"
+]
+},
+{
+"path": [
+"Break Light Links"
+]
+},
+{
+"path": [
+"Select Objects Illuminated by Light"
+]
+},
+{
+"path": [
+"Select Lights Illuminating Object"
+]
+},
+{
+"path": [
+"Make Shadow Links"
+]
+},
+{
+"path": [
+"Break Shadow Links"
+]
+},
+{
+"path": [
+"Select Objects Shadowed by Light"
+]
+},
+{
+"path": [
+"Select Lights Shadowing Object"
+]
+}
+]
+},
+"Texturing": {
+"sets": [
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"3D Paint Tool"
+]
+},
+{
+"path": [
+"3D Paint Tool Option Box"
+]
+},
+{
+"path": [
+"Create PSD Network"
+]
+},
+{
+"path": [
+"Edit PSD Network"
+]
+},
+{
+"path": [
+"Update PSD Networks"
+]
+},
+{
+"path": [
+"Create Texture Reference Object"
+]
+},
+{
+"path": [
+"Delete Texture Reference Object"
+]
+},
+{
+"path": [
+"Select Texture Reference Object"
+]
+},
+{
+"path": [
+"NURBS Texture Placement Tool"
+],
+"options": true
+}
+]
+},
+"Render": {
+"sets": [
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Render Settings"
+]
+},
+{
+"path": [
+"Render Using"
+],
+"submenu": true
+},
+{
+"path": [
+"Render Using",
+"Maya Software"
+]
+},
+{
+"path": [
+"Render Using",
+"Maya Hardware 2.0"
+]
+},
+{
+"path": [
+"Render Using",
+"Arnold Renderer"
+]
+},
+{
+"path": [
+"Test Resolution"
+],
+"submenu": true
+},
+{
+"path": [
+"Test Resolution",
+"Camera Panel"
+]
+},
+{
+"path": [
+"Test Resolution",
+"Render Settings (960x540)"
+]
+},
+{
+"path": [
+"Test Resolution",
+"10% Settings (96x54)"
+]
+},
+{
+"path": [
+"Test Resolution",
+"25% Settings (240x135)"
+]
+},
+{
+"path": [
+"Test Resolution",
+"50% Settings (480x270)"
+]
+},
+{
+"path": [
+"Test Resolution",
+"75% Settings (720x405)"
+]
+},
+{
+"path": [
+"Test Resolution",
+"110% Settings (1056x594)"
+]
+},
+{
+"path": [
+"Test Resolution",
+"125% Settings (1200x675)"
+]
+},
+{
+"path": [
+"Test Resolution",
+"150% Settings (1440x810)"
+]
+},
+{
+"path": [
+"Set NURBS Tessellation"
+],
+"options": true
+},
+{
+"path": [
+"Run Render Diagnostics"
+]
+},
+{
+"path": [
+"Export Pre-Compositing"
+],
+"options": true
+},
+{
+"path": [
+"Render Current Frame"
+]
+},
+{
+"path": [
+"Render Option Box"
+]
+},
+{
+"path": [
+"Redo Previous Render"
+]
+},
+{
+"path": [
+"IPR Render Current Frame"
+]
+},
+{
+"path": [
+"IPR Option Box"
+]
+},
+{
+"path": [
+"Redo Previous IPR Render"
+]
+},
+{
+"path": [
+"Render Sequence"
+],
+"options": true
+},
+{
+"path": [
+"Batch Render"
+],
+"options": true
+},
+{
+"path": [
+"Cancel Batch Render"
+]
+},
+{
+"path": [
+"Show Batch Render"
+]
+},
+{
+"path": [
+"Create Backburner Job"
+]
+}
+]
+},
+"Toon": {
+"sets": [
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Assign Fill Shader"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Fill Shader",
+"Solid Color"
+]
+},
+{
+"path": [
+"Assign Fill Shader",
+"Light Angle Two Tone"
+]
+},
+{
+"path": [
+"Assign Fill Shader",
+"Shaded Brightness Two Tone"
+]
+},
+{
+"path": [
+"Assign Fill Shader",
+"Shaded Brightness Three Tone"
+]
+},
+{
+"path": [
+"Assign Fill Shader",
+"Dark Profile"
+]
+},
+{
+"path": [
+"Assign Fill Shader",
+"Rim Light"
+]
+},
+{
+"path": [
+"Assign Fill Shader",
+"Circle Highlight"
+]
+},
+{
+"path": [
+"Assign Outline"
+],
+"submenu": true
+},
+{
+"path": [
+"Assign Outline",
+"Add New Toon Outline"
+]
+},
+{
+"path": [
+"Assign Outline",
+"Remove Current Toon Outlines"
+]
+},
+{
+"path": [
+"Create Modifier"
+]
+},
+{
+"path": [
+"Set Camera Background Color"
+],
+"submenu": true
+},
+{
+"path": [
+"Set Camera Background Color",
+"persp"
+]
+},
+{
+"path": [
+"Set Camera Background Color",
+"front"
+]
+},
+{
+"path": [
+"Set Camera Background Color",
+"side"
+]
+},
+{
+"path": [
+"Set Camera Background Color",
+"top"
+]
+},
+{
+"path": [
+"Reverse Surfaces"
+]
+},
+{
+"path": [
+"Convert Toon To Polygons"
+],
+"options": true
+},
+{
+"path": [
+"Paint Line Attributes"
+],
+"submenu": true
+},
+{
+"path": [
+"Paint Line Attributes",
+"Line Width"
+]
+},
+{
+"path": [
+"Paint Line Attributes",
+"Line Offset"
+]
+},
+{
+"path": [
+"Paint Line Attributes",
+"Line Opacity"
+]
+},
+{
+"path": [
+"Paint Line Attributes",
+"Profile Color"
+]
+},
+{
+"path": [
+"Paint Line Attributes",
+"Crease Color"
+]
+},
+{
+"path": [
+"Paint Line Attributes",
+"Border Color"
+]
+},
+{
+"path": [
+"Assign Paint Effects Brush to Toon Lines"
+]
+},
+{
+"path": [
+"Get Toon Example"
+]
+}
+]
+},
+"Stereo": {
+"sets": [
+"renderingMenuSet"
+],
+"items": [
+{
+"path": [
+"Editors"
+],
+"submenu": true
+},
+{
+"path": [
+"Editors",
+"Custom Stereo Rig"
+]
+},
+{
+"path": [
+"Editors",
+"Custom Multi Rig"
+]
+},
+{
+"path": [
+"Create"
+],
+"submenu": true
+},
+{
+"path": [
+"Create",
+"Stereo Camera"
+]
+},
+{
+"path": [
+"Create",
+"Multi Stereo Rig"
+]
+},
+{
+"path": [
+"Make Links"
+]
+},
+{
+"path": [
+"Break Links"
+]
+}
+]
+}
+},
+"shelf_tabs": {
+"Curves": [
+{
+"title": "NURBS Circle",
+"annotation": "NURBS Circle: Create a NURBS circle on the grid"
+},
+{
+"title": "NURBS Square",
+"annotation": "NURBS Square: Create a NURBS square on the grid"
+},
+{
+"title": "EP Curve Tool",
+"annotation": "EP Curve Tool: Create a curve on the grid or live surface specifying edit points"
+},
+{
+"title": "Pencil Curve Tool",
+"annotation": "Pencil Curve Tool: Create a curve on the grid or live surface"
+},
+{
+"title": "Three Point Circular Arc",
+"annotation": "Three Point Circular Arc: Create a circular arc on the grid specifying three points"
+},
+{
+"title": "Attach Curves",
+"annotation": "Attach Curves: Select two curves"
+},
+{
+"title": "Detach Curves",
+"annotation": "Detach Curves: Select curve parameter point(s)"
+},
+{
+"title": "Insert Knot",
+"annotation": "Insert Knot: Select curve parameter point(s)"
+},
+{
+"title": "Extend Curve",
+"annotation": "Extend Curve: Select curve(s) or curve on surface(s)"
+},
+{
+"title": "Offset Curve",
+"annotation": "Offset Curve: Select a curve, curve on surface, isoparm or trim edge"
+},
+{
+"title": "Rebuild Curve",
+"annotation": "Rebuild Curve: Select curve(s) or curve on surface(s)"
+},
+{
+"title": "Add Points Tool",
+"annotation": "Add Points Tool: Select the curve to add points"
+},
+{
+"title": "Curve Editing Tool",
+"annotation": "Curve Editing Tool: Select a curve or curve on surface"
+},
+{
+"title": "Bezier Curve Tool",
+"annotation": "Bezier Curve Tool: Bezier curve tool"
+}
+],
+"Surfaces": [
+{
+"title": "NURBS Sphere",
+"annotation": "NURBS Sphere: Create a NURBS sphere on the grid"
+},
+{
+"title": "NURBS Cube",
+"annotation": "NURBS Cube: Create a NURBS cube on the grid"
+},
+{
+"title": "NURBS Cylinder",
+"annotation": "NURBS Cylinder: Create a NURBS cylinder on the grid"
+},
+{
+"title": "NURBS Cone",
+"annotation": "NURBS Cone: Create a NURBS cone on the grid"
+},
+{
+"title": "NURBS Plane",
+"annotation": "NURBS Plane: Create a NURBS plane on the grid"
+},
+{
+"title": "NURBS Torus",
+"annotation": "NURBS Torus: Create a NURBS torus on the grid"
+},
+{
+"title": "Revolve",
+"annotation": "Revolve: Select curve(s), isoparm(s) or trim edge(s)"
+},
+{
+"title": "Loft",
+"annotation": "Loft: Select curve(s), isoparm(s) or trim edge(s)"
+},
+{
+"title": "Planar",
+"annotation": "Planar: Select curve(s), isoparm(s) or trim edge(s) (that together form one or more closed regions)"
+},
+{
+"title": "Extrude",
+"annotation": "Extrude: Select curve(s), isoparm(s) or trim edge(s).  Select the path last"
+},
+{
+"title": "Birail 1 Tool",
+"annotation": "Birail 1 Tool: Select curve(s), isoparm(s) or trim edge(s)"
+},
+{
+"title": "Bevel Plus",
+"annotation": "Bevel Plus: Select curve(s), isoparm(s) or trim edge(s) or CoS"
+},
+{
+"title": "Project Curve on Surface",
+"annotation": "Project Curve on Surface: Select curve(s), isoparm(s) or trim edge(s) and a target surface"
+},
+{
+"title": "Intersect Surfaces",
+"annotation": "Intersect Surfaces: Select two or more surfaces - the last surface intersects all the other ones"
+},
+{
+"title": "Trim Tool",
+"annotation": "Trim Tool: Select a surface with a curve on it"
+},
+{
+"title": "Untrim Surfaces",
+"annotation": "Untrim Surfaces: Select a trimmed surface"
+},
+{
+"title": "Attach Surfaces",
+"annotation": "Attach Surfaces: Select two surfaces"
+},
+{
+"title": "Detach Surfaces",
+"annotation": "Detach Surfaces: Select isoparm(s)"
+},
+{
+"title": "Open/Close Surfaces",
+"annotation": "Open/Close Surfaces: Select surface(s) or isoparm(s) to give direction"
+},
+{
+"title": "Insert Isoparms",
+"annotation": "Insert Isoparms: Select isoparm(s)"
+},
+{
+"title": "Extend Surfaces",
+"annotation": "Extend Surfaces: "
+},
+{
+"title": "Rebuild Surfaces",
+"annotation": "Rebuild Surfaces: Select surface(s)"
+},
+{
+"title": "Sculpt Geometry Tool",
+"annotation": "Sculpt Geometry Tool: Sculpt a geometry object"
+},
+{
+"title": "Surface Editing Tool",
+"annotation": "Surface Editing Tool: Select a surface"
+}
+],
+"Polygons": [
+{
+"title": "Polygon Sphere",
+"annotation": "Polygon Sphere: Create a polygonal sphere on the grid"
+},
+{
+"title": "Polygon Cube",
+"annotation": "Polygon Cube: Create a polygonal cube on the grid"
+},
+{
+"title": "Polygon Cylinder",
+"annotation": "Polygon Cylinder: Create a polygonal cylinder on the grid"
+},
+{
+"title": "Polygon Cone",
+"annotation": "Polygon Cone: Create a polygonal cone on the grid"
+},
+{
+"title": "Polygon Torus",
+"annotation": "Polygon Torus: Create a polygonal torus on the grid"
+},
+{
+"title": "Polygon Plane",
+"annotation": "Polygon Plane: Create a polygonal plane on the grid"
+},
+{
+"title": "Polygon Disc",
+"annotation": "Polygon Disc: Create a polygon disc on the grid"
+},
+{
+"title": "Platonic Solid",
+"annotation": "Platonic Solid: Create a polygon polyhedron on the grid. Right-click for more polygon primitive types"
+},
+{
+"title": "Super Ellipse",
+"annotation": "Super Ellipse: Create a polygon super ellipse shape on the grid.\nRight-click to choose shape type."
+},
+{
+"title": "Sweep Mesh",
+"annotation": "Sweep Mesh: Create sweep mesh based on selected curve(s)"
+},
+{
+"title": "Polygon Type",
+"annotation": "Polygon Type: Create 3D text on the grid"
+},
+{
+"title": "SVG",
+"annotation": "SVG: Create polygons using scalable vector graphics from the clipboard or an imported SVG file"
+},
+{
+"title": "Content Browser",
+"annotation": "Content Browser: Browse assets and example content and import them into your scene"
+},
+{
+"title": "Center Pivot",
+"annotation": "Center Pivot: Resets the selected object's pivot to the center"
+},
+{
+"title": "Delete By Type",
+"annotation": "Delete By Type: History: Delete construction history on the selected object(s)"
+},
+{
+"title": "Freeze Transformations",
+"annotation": "Freeze Transformations: Select an object(s)"
+},
+{
+"title": "Difference (A - B)",
+"annotation": "Difference (A - B): Subtracts the second selected object (B) from the first selected object (A). RMB: More operations. Right-click for more Boolean operations."
+},
+{
+"title": "Combine",
+"annotation": "Combine: Combine the selected polygon objects into one single object to allow operations such as merges or face trims."
+},
+{
+"title": "Extract",
+"annotation": "Extract: Extract the currently selected faces from their shell and shows a manipulator to adjust their offset."
+},
+{
+"title": "Mirror",
+"annotation": "Mirror: Mirror geometry across an axis."
+},
+{
+"title": "Smooth",
+"annotation": "Smooth: Add faces to the selected polygon objects to smooth them."
+},
+{
+"title": "Reduce",
+"annotation": "Reduce: Reduce number of polygonal components for selected objects."
+},
+{
+"title": "Remesh",
+"annotation": "Remesh: Redefines the topology of a mesh by splitting edges to add detail and/or collapsing edges to reduce detail. Use Remesh to create a uniformly tessellated triangular mesh."
+},
+{
+"title": "Retopologize",
+"annotation": "Retopologize: Generates clean, new topology that preserves the shape of the source while converting the mesh into four-sided faces (quads)."
+},
+{
+"title": "Extrude",
+"annotation": "Extrude: Extend new vertices/edges/faces from existing spots on a mesh."
+},
+{
+"title": "Smart Extrude",
+"annotation": "Smart Extrude: Perform a Smart Extrude operation on mesh faces to interactively clean up surrounding topology for optimal results."
+},
+{
+"title": "Bridge",
+"annotation": "Bridge: Create a bridge between two sets of edges or faces"
+},
+{
+"title": "Bevel Components",
+"annotation": "Bevel Components: Create a bevel along the selected edges or faces"
+},
+{
+"title": "Smart Bevel",
+"annotation": "Smart Bevel: Interactively bevel along selected edges for procedural results, regardless of topology."
+},
+{
+"title": "Merge",
+"annotation": "Merge: Merge vertices / border edges based on selection."
+},
+{
+"title": "Merge to Center",
+"annotation": "Merge to Center: Merge selected components to their center point."
+},
+{
+"title": "Flip Triangle Edge",
+"annotation": "Flip Triangle Edge: Flip the edge between two triangles"
+},
+{
+"title": "Duplicate",
+"annotation": "Duplicate: Duplicate the currently selected faces in a new object."
+},
+{
+"title": "Collapse",
+"annotation": "Collapse: Removes selected components by merging their adjacent vertices."
+},
+{
+"title": "Circularize",
+"annotation": "Circularize: Organize the vertices of selected components into a circle that aligns to the mesh surface."
+},
+{
+"title": "Multi-Cut",
+"annotation": "Multi-Cut: Cut, slice and insert edges on polygons."
+},
+{
+"title": "Target Weld",
+"annotation": "Target Weld: Merges two edges or vertices into a single component."
+},
+{
+"title": "Quad Draw",
+"annotation": "Quad Draw: Drop points on Live objects to create new faces for re-topology"
+}
+],
+"Sculpting": [
+{
+"title": "Lift a surface",
+"annotation": "Lift a surface"
+},
+{
+"title": "Smooth the surface of a mesh.",
+"annotation": "Smooth the surface of a mesh."
+},
+{
+"title": "Smooth the surface of a mesh without changing its original shape.",
+"annotation": "Smooth the surface of a mesh without changing its original shape."
+},
+{
+"title": "Pull a single vertex along a surface in any direction",
+"annotation": "Pull a single vertex along a surface in any direction"
+},
+{
+"title": "Sharpen soft edges",
+"annotation": "Sharpen soft edges"
+},
+{
+"title": "Level a surface",
+"annotation": "Level a surface"
+},
+{
+"title": "Softly lift a surface.",
+"annotation": "Softly lift a surface."
+},
+{
+"title": "Randomly spray a stamp imprint on a surface",
+"annotation": "Randomly spray a stamp imprint on a surface"
+},
+{
+"title": "Stamp a pattern on a surface repeatedly.",
+"annotation": "Stamp a pattern on a surface repeatedly."
+},
+{
+"title": "Imprint a single copy of a stamp on a surface",
+"annotation": "Imprint a single copy of a stamp on a surface"
+},
+{
+"title": "Build up a surface",
+"annotation": "Build up a surface"
+},
+{
+"title": "Minimize or remove raised areas on a surface",
+"annotation": "Minimize or remove raised areas on a surface"
+},
+{
+"title": "Fill in the valleys on a surface",
+"annotation": "Fill in the valleys on a surface"
+},
+{
+"title": "Cut fine strokes into a surface",
+"annotation": "Cut fine strokes into a surface"
+},
+{
+"title": "Pull a surface in the direction of the stroke",
+"annotation": "Pull a surface in the direction of the stroke"
+},
+{
+"title": "Inflate an area on a surface",
+"annotation": "Inflate an area on a surface"
+},
+{
+"title": "Accentuate surface detail",
+"annotation": "Accentuate surface detail"
+},
+{
+"title": "Paint areas of a surface to prevent further modification",
+"annotation": "Paint areas of a surface to prevent further modification"
+},
+{
+"title": "Convert To Frozen",
+"annotation": "Convert To Frozen"
+},
+{
+"title": "Open Content Browser for Sculpting Base Meshes",
+"annotation": "Open Content Browser for Sculpting Base Meshes"
+},
+{
+"title": "Shape Editor",
+"annotation": "Shape Editor: Create, edit and manage shapes"
+},
+{
+"title": "Pose Editor",
+"annotation": "Pose Editor: Create, edit and manage pose space deformations"
+},
+{
+"title": "Smooth Target Tool",
+"annotation": "Smooth Target Tool: Even out surface detail only for the current blend shape target in Edit mode"
+},
+{
+"title": "Clone Target Tool",
+"annotation": "Clone Target Tool: Copy edits from a blend shape target source to the current target in Edit mode"
+},
+{
+"title": "Mask Target Tool",
+"annotation": "Mask Target Tool: Paint areas on a mesh to hide edits for the current blend shape target in Edit mode"
+},
+{
+"title": "Erase Target Tool",
+"annotation": "Erase Target Tool: Remove edits for the current blend shape target in Edit mode"
+}
+],
+"UVEditing": [
+{
+"title": "Planar Mapping",
+"annotation": "Planar Mapping: Create UV texture coordinates for the selected object, using a planar projection shape. Best suited for surfaces that are relatively flat or completely visible from a single camera angle"
+},
+{
+"title": "Cylindrical Mapping",
+"annotation": "Cylindrical Mapping: Create UV texture coordinates for the selected object, using a cylindrical projection shape that gets wrapped around the mesh. Best suited for completely enclosed cylindrical shapes with no holes or projections on the surface"
+},
+{
+"title": "Spherical Mapping",
+"annotation": "Spherical Mapping: Create UV texture coordinates for the selected object, using a spherical projection shape that gets wrapped around the mesh. Best suited for completely enclosed spherical shapes with no holes or projections on the surface"
+},
+{
+"title": "Automatic Mapping",
+"annotation": "Automatic Mapping: Create UV texture coordinates for the selected object or faces by automatically finding the best UV placement using simultaneous projections from multiple planes"
+},
+{
+"title": "Contour Stretch",
+"annotation": "Contour Stretch: Create UV texture coordinates that follow along the contours of the selected faces. Best suited for tracks and roads on irregular, terrain-like meshes"
+},
+{
+"title": "Auto Seams",
+"annotation": "Auto Seams: Automatically select and cut seams for the selected objects or shells"
+},
+{
+"title": "Cut UV Edges",
+"annotation": "Cut UV Edges: Separate UVs and create borders along the selected components"
+},
+{
+"title": "Delete UVs",
+"annotation": "Delete UVs: Deletes the texture coordinates of the selected faces, or connected faces when vertices, edges or UVs are selected"
+},
+{
+"title": "3D UV Grab Tool",
+"annotation": "3D UV Grab Tool: Grab UVs in 3D viewport"
+},
+{
+"title": "3D Cut and Sew UV Tool",
+"annotation": "3D Cut and Sew UV Tool: Interactively cut and sew UVs directly on the model."
+},
+{
+"title": "UV Editor...",
+"annotation": "UV Editor...: Texture coordinate mapping view"
+},
+{
+"title": "UV Set Editor",
+"annotation": "UV Set Editor: Edit UV sets on selected objects"
+}
+],
+"Rigging": [
+{
+"title": "Create Locator",
+"annotation": "Create Locator: Create a locator object on the grid"
+},
+{
+"title": "Create Joints",
+"annotation": "Create Joints: Click to place joint, click on existing joint to add to skeleton, click/drag to position joint"
+},
+{
+"title": "Create IK Handle",
+"annotation": "Create IK Handle: Create IK handle on joint chain"
+},
+{
+"title": "Bind Skin",
+"annotation": "Bind Skin: Smooth bind skin without layers"
+},
+{
+"title": "Quick Rig",
+"annotation": "Quick Rig: Opens the Quick Rig tool, a quick character rigging tool which outputs an HIK rig"
+},
+{
+"title": "Human IK",
+"annotation": "Human IK: Display the character controls window"
+},
+{
+"title": "Skin Tools",
+"annotation": "Skin Tools: Tools for layered weight painting on smooth bound skins"
+},
+{
+"title": "Paint Skin Weights",
+"annotation": "Paint Skin Weights: Paint weights on smooth bound skins"
+},
+{
+"title": "Blend Shapes",
+"annotation": "Blend Shapes: Create a new Blend Shape on an object/group that can blend between other deformations / the original mesh shape."
+},
+{
+"title": "Create Lattice",
+"annotation": "Create Lattice: Surrounds geometry with a flexible grid that you can use to change the object's shape."
+},
+{
+"title": "Create Cluster",
+"annotation": "Create Cluster: Creates a transform driven deformation for a set of points on an object (CVs, vertices, or lattice points)."
+},
+{
+"title": "Parent Constraint",
+"annotation": "Parent Constraint: Constrain one object to the position/orientation/scale of another."
+},
+{
+"title": "Point Constraint",
+"annotation": "Point Constraint: Constrain one object to the position of another."
+},
+{
+"title": "Orient Constraint",
+"annotation": "Orient Constraint: Constrain one object to the orientation of another."
+},
+{
+"title": "Scale Constraint",
+"annotation": "Scale Constraint: Constrain one object to the scale of another."
+},
+{
+"title": "Aim Constraint",
+"annotation": "Aim Constraint: Constrain one mesh to always point towards another."
+},
+{
+"title": "Pole Vector Constraint",
+"annotation": "Pole Vector Constraint: Constrain the end of an IK handle to follow the position of an object."
+},
+{
+"title": "Set Key",
+"annotation": "Set Key: Sets a keyframe on all channels that are selected."
+},
+{
+"title": "Set Driven Key",
+"annotation": "Set Driven Key: Opens the Set Driven Key window; driven keys use one object's attribute(s) to drive the animation of other attribute(s)"
+}
+],
+"Animation": [
+{
+"title": "Playblast",
+"annotation": "Playblast: Preview animation by screen-capturing frames"
+},
+{
+"title": "Motion Trail",
+"annotation": "Motion Trail: Select object(s) to generate a motion trail over time"
+},
+{
+"title": "Motion Trail Editor",
+"annotation": "Motion Trail Editor: Opens the Motion Trail Editor, a tool to create a visual representation of an object's movement over time"
+},
+{
+"title": "Ghost Selected",
+"annotation": "Ghost Selected: Ghost selected objects"
+},
+{
+"title": "Unghost Selected",
+"annotation": "Unghost Selected: Remove ghosts from selected objects"
+},
+{
+"title": "Ghost Selected",
+"annotation": "Ghost Selected: Open the ghosting editor window"
+},
+{
+"title": "Bake Animation",
+"annotation": "Bake Animation: Bake existing animation into keys"
+},
+{
+"title": "Set Key",
+"annotation": "Set Key: Sets a keyframe on all channels that are selected."
+},
+{
+"title": "Set Key on Animated",
+"annotation": "Set Key on Animated: Sets a key on selected channels that are already animated/keyed."
+},
+{
+"title": "Set Key on Translate",
+"annotation": "Set Key on Translate: Sets a keyframe on all translate (T) channels that are selected."
+},
+{
+"title": "Set Key on Rotate",
+"annotation": "Set Key on Rotate: Sets a keyframe on all rotate (R) channels that are selected."
+},
+{
+"title": "Set Key on Scale",
+"annotation": "Set Key on Scale: Sets a keyframe on all scale (S) channels that are selected."
+},
+{
+"title": "Parent Constraint",
+"annotation": "Parent Constraint: Constrain one object to the position/orientation/scale of another."
+},
+{
+"title": "Point Constraint",
+"annotation": "Point Constraint: Constrain one object to the position of another."
+},
+{
+"title": "Orient Constraint",
+"annotation": "Orient Constraint: Constrain one object to the orientation of another."
+},
+{
+"title": "Scale Constraint",
+"annotation": "Scale Constraint: Constrain one object to the scale of another."
+},
+{
+"title": "Aim Constraint",
+"annotation": "Aim Constraint: Constrain one mesh to always point towards another."
+},
+{
+"title": "Pole Vector Constraint",
+"annotation": "Pole Vector Constraint: Constrain the end of an IK handle to follow the position of an object."
+}
+],
+"Rendering": [
+{
+"title": "Ambient Light",
+"annotation": "Ambient Light: Create an ambient light on the grid or live surface"
+},
+{
+"title": "Directional Light",
+"annotation": "Directional Light: Create a directional light on the grid or live surface"
+},
+{
+"title": "Point Light",
+"annotation": "Point Light: Create a point light on the grid or live surface"
+},
+{
+"title": "Spot Light",
+"annotation": "Spot Light: Create a spot light on the grid or live surface"
+},
+{
+"title": "Area Light",
+"annotation": "Area Light: Create an area light on the grid or live surface"
+},
+{
+"title": "Volume Light",
+"annotation": "Volume Light: Create a volume light on the grid or live surface"
+},
+{
+"title": "Create Camera",
+"annotation": "Create Camera: Create a camera on the grid"
+},
+{
+"title": "Edit Material Attributes",
+"annotation": "Edit Material Attributes: Show shading group Attribute Editor"
+},
+{
+"title": "Standard Surface Material",
+"annotation": "Standard Surface Material: Assign a new standard surface material to the active objects"
+},
+{
+"title": "OpenPBR Surface Material",
+"annotation": "OpenPBR Surface Material: Assign a new OpenPBR surface material to the active objects"
+},
+{
+"title": "Anisotropic Material",
+"annotation": "Anisotropic Material: Assign a new anisotropic material to the active objects"
+},
+{
+"title": "Blinn Material",
+"annotation": "Blinn Material: Assign a new Blinn material to the active objects"
+},
+{
+"title": "Lambert Material",
+"annotation": "Lambert Material: Assign a new Lambert material to the active objects"
+},
+{
+"title": "Phong Material",
+"annotation": "Phong Material: Assign a new Phong material to the active objects"
+},
+{
+"title": "Phong E Material",
+"annotation": "Phong E Material: Assign a new Phong E material to the active objects"
+},
+{
+"title": "Layered Material",
+"annotation": "Layered Material: Assign a new layered material to the active objects"
+},
+{
+"title": "Ramp Material",
+"annotation": "Ramp Material: Assign a new ramp material to the active objects"
+},
+{
+"title": "Shading Map",
+"annotation": "Shading Map: Assign a new shading map to the active objects"
+},
+{
+"title": "Surface Material",
+"annotation": "Surface Material: Assign a new surface material to the active objects"
+},
+{
+"title": "Use Background",
+"annotation": "Use Background: Assign a new Use Background material to the active objects"
+},
+{
+"title": "Render Diagnostics",
+"annotation": "Render Diagnostics: Show render diagnostics in the script editor"
+},
+{
+"title": "Batch Render",
+"annotation": "Batch Render: Export the current scene to a file and render that file in the background"
+},
+{
+"title": "Cancel Batch Render",
+"annotation": "Cancel Batch Render: Cancel batch render"
+},
+{
+"title": "Show Batch Render",
+"annotation": "Show Batch Render: Display the batch render image"
+},
+{
+"title": "Render Sequence",
+"annotation": "Render Sequence: Render all frames in the current animation sequence"
+},
+{
+"title": "3D Paint Tool",
+"annotation": "3D Paint Tool: Paint file textures"
+}
+],
+"FX": [
+{
+"title": "Emitter",
+"annotation": "Emitter: Generate moving or stationary particles in your simulations"
+},
+{
+"title": "Add Emitter",
+"annotation": "Add Emitter: Select the object(s) to emit nParticles"
+},
+{
+"title": "3D Fluid Container with Emitter",
+"annotation": "3D Fluid Container with Emitter: Create an emitter and a 3D fluid container"
+},
+{
+"title": "2D Fluid Container with Emitter",
+"annotation": "2D Fluid Container with Emitter: Create an emitter and a 2D fluid container"
+},
+{
+"title": "Emit Fluid from Object",
+"annotation": "Emit Fluid from Object: Select a fluid and the emitting object(s)"
+},
+{
+"title": "Make Collide",
+"annotation": "Make Collide: Select fluid object(s) and geometry object(s) to collide"
+},
+{
+"title": "Create Hair",
+"annotation": "Create Hair: Create hair options"
+},
+{
+"title": "Paint hair tool options",
+"annotation": "Paint hair tool options"
+},
+{
+"title": "Make Selected Curves Dynamic",
+"annotation": "Make Selected Curves Dynamic: Make selected curves dynamic"
+},
+{
+"title": "Current Position",
+"annotation": "Current Position: Display current position curves or pfxHair for selected or all hair systems"
+},
+{
+"title": "Start Position",
+"annotation": "Start Position: Display start position curves for selected or all hair systems"
+},
+{
+"title": "Rest Position",
+"annotation": "Rest Position: Display rest position curves for selected or all hair systems"
+},
+{
+"title": "To Hair Systems",
+"annotation": "To Hair Systems: Select hair system nodes related to current selection"
+},
+{
+"title": "To Follicles",
+"annotation": "To Follicles: Select follicles related to current selection"
+},
+{
+"title": "To Start Curves",
+"annotation": "To Start Curves: Select start curves related to current selection"
+},
+{
+"title": "To Rest Curves",
+"annotation": "To Rest Curves: Select rest curves related to current selection"
+},
+{
+"title": "Scale Hair Tool",
+"annotation": "Scale Hair Tool: Select hairs (directly or indirectly) then drag left and right to scale"
+},
+{
+"title": "To Start Curve End CVs",
+"annotation": "To Start Curve End CVs: Select start curve end CVs related to current selection"
+},
+{
+"title": "To Rest Curve End CVs",
+"annotation": "To Rest Curve End CVs: Select rest curve end CVs related to current selection"
+},
+{
+"title": "From Current",
+"annotation": "From Current: Set start position to current position for selected hairs"
+},
+{
+"title": "Current and Start",
+"annotation": "Current and Start: Display current and start position curves for selected or all hair systems"
+},
+{
+"title": "From Current",
+"annotation": "From Current: Set rest position to current position for selected hairs"
+},
+{
+"title": "Current and Rest",
+"annotation": "Current and Rest: Display current and rest position curves for selected or all hair systems"
+},
+{
+"title": "Create nCloth from the selected mesh.",
+"annotation": "Create nCloth from the selected mesh."
+},
+{
+"title": "Select one or more polygon meshes to act as colliders for nCloth, nParticles, or nHair objects.",
+"annotation": "Select one or more polygon meshes to act as colliders for nCloth, nParticles, or nHair objects."
+},
+{
+"title": "Revert the selected nCloth or passive collider to a regular mesh.",
+"annotation": "Revert the selected nCloth or passive collider to a regular mesh."
+},
+{
+"title": "Display the input mesh",
+"annotation": "Display the input mesh"
+},
+{
+"title": "Display the current mesh",
+"annotation": "Display the current mesh"
+},
+{
+"title": "Start Interactive playback.",
+"annotation": "Start Interactive playback."
+}
+],
+"FXCaching": [
+{
+"title": "Set Initial State",
+"annotation": "Set Initial State: Set current state of fluid as its initial conditions"
+},
+{
+"title": "Clear Initial State",
+"annotation": "Clear Initial State: Remove previously set initial conditions"
+},
+{
+"title": "Create Cache",
+"annotation": "Create Cache: Runup to create playback and render cache"
+},
+{
+"title": "Delete Cache",
+"annotation": "Delete Cache: Delete cache on selected nCloth mesh, nParticle or fluid object."
+},
+{
+"title": "Save the selected nCloth's simulation to a nCache file.",
+"annotation": "Save the selected nCloth's simulation to a nCache file."
+},
+{
+"title": "Delete cache on selected nCloth mesh, nHair or nParticle.",
+"annotation": "Delete cache on selected nCloth mesh, nHair or nParticle."
+},
+{
+"title": "Enable all caches on selected nCloth, nHair or nParticle objects",
+"annotation": "Enable all caches on selected nCloth, nHair or nParticle objects"
+},
+{
+"title": "Disable all caches on selected nCloth, nHair or nParticle objects",
+"annotation": "Disable all caches on selected nCloth, nHair or nParticle objects"
+},
+{
+"title": "Given a selected nCloth or nParticle, merge existing caches into a new cache.",
+"annotation": "Given a selected nCloth or nParticle, merge existing caches into a new cache."
+},
+{
+"title": "Replace frame(s) in nCache",
+"annotation": "Replace frame(s) in nCache"
+}
+],
+"Custom": [],
+"Arnold": [
+{
+"title": "Create Area Light",
+"annotation": "Create Area Light"
+},
+{
+"title": "Create Mesh Light",
+"annotation": "Create Mesh Light"
+},
+{
+"title": "Create Photometric Light",
+"annotation": "Create Photometric Light"
+},
+{
+"title": "Create SkyDome Light",
+"annotation": "Create SkyDome Light"
+},
+{
+"title": "Create Light Portal",
+"annotation": "Create Light Portal"
+},
+{
+"title": "Create Physical Sky",
+"annotation": "Create Physical Sky"
+},
+{
+"title": "Create StandIn",
+"annotation": "Create StandIn"
+},
+{
+"title": "Export StandIn",
+"annotation": "Export StandIn"
+},
+{
+"title": "Create Curve Collector",
+"annotation": "Create Curve Collector"
+},
+{
+"title": "Create Volume",
+"annotation": "Create Volume"
+},
+{
+"title": "Create Gaussian Splat",
+"annotation": "Create Gaussian Splat"
+},
+{
+"title": "TX Manager",
+"annotation": "TX Manager"
+},
+{
+"title": "Update TX files",
+"annotation": "Update TX files"
+},
+{
+"title": "Flush Texture Cache",
+"annotation": "Flush Texture Cache"
+},
+{
+"title": "Bake Selected Geometry",
+"annotation": "Bake Selected Geometry"
+},
+{
+"title": "Render Selection to Texture",
+"annotation": "Render Selection to Texture"
+},
+{
+"title": "Arnold RenderView",
+"annotation": "Arnold RenderView"
+},
+{
+"title": "Arnold RenderView Logs",
+"annotation": "Arnold RenderView Logs"
+},
+{
+"title": "Render",
+"annotation": "Render"
+}
+],
+"XGen": [
+{
+"title": "Open the XGen Window",
+"annotation": "Open the XGen Window"
+},
+{
+"title": "Update the XGen Preview",
+"annotation": "Update the XGen Preview"
+},
+{
+"title": "Clear the XGen Preview",
+"annotation": "Clear the XGen Preview"
+},
+{
+"title": "Create a new XGen Description",
+"annotation": "Create a new XGen Description"
+},
+{
+"title": "Patches bindings menu.",
+"annotation": "Patches bindings menu."
+},
+{
+"title": "Add or Move Guides",
+"annotation": "Add or Move Guides"
+},
+{
+"title": "Hide/Show the Guides of the current XGen Description",
+"annotation": "Hide/Show the Guides of the current XGen Description"
+},
+{
+"title": "Turn the Selectability of Guides on and off",
+"annotation": "Turn the Selectability of Guides on and off"
+},
+{
+"title": "Mirror selected Guides across the X-axis",
+"annotation": "Mirror selected Guides across the X-axis"
+},
+{
+"title": "Match XGen patch visibility to geometry visibility.",
+"annotation": "Match XGen patch visibility to geometry visibility."
+},
+{
+"title": "Flip selected between patches and their associated geometry",
+"annotation": "Flip selected between patches and their associated geometry"
+},
+{
+"title": "Select Primitives\nMMB to Isolate Primitves",
+"annotation": "Select Primitives\nMMB to Isolate Primitves"
+},
+{
+"title": "Cull selected Primitves\nMore culling options can be found in the Generator Tab",
+"annotation": "Cull selected Primitves\nMore culling options can be found in the Generator Tab"
+},
+{
+"title": "Sculpt guides",
+"annotation": "Sculpt guides"
+},
+{
+"title": "Convert primitives to polygons",
+"annotation": "Convert primitives to polygons"
+},
+{
+"title": "Open the Interactive Groom Editor to create, edit, and manage grooms.",
+"annotation": "Open the Interactive Groom Editor to create, edit, and manage grooms."
+},
+{
+"title": "Create Interactive Groom Splines",
+"annotation": "Create Interactive Groom Splines"
+},
+{
+"title": "Add or reduce the number of hairs.",
+"annotation": "Add or reduce the number of hairs."
+},
+{
+"title": "Adds a single hair.",
+"annotation": "Adds a single hair."
+},
+{
+"title": "Lengthen or shorten hairs.",
+"annotation": "Lengthen or shorten hairs."
+},
+{
+"title": "Trim hairs.",
+"annotation": "Trim hairs."
+},
+{
+"title": "Scales the width of hairs.",
+"annotation": "Scales the width of hairs."
+},
+{
+"title": "Rotates the primitive faces of hairs.",
+"annotation": "Rotates the primitive faces of hairs."
+},
+{
+"title": "Change the orientation and bend of hairs in the direction of the brush stroke.",
+"annotation": "Change the orientation and bend of hairs in the direction of the brush stroke."
+},
+{
+"title": "Pulls a selection of hairs in any direction.",
+"annotation": "Pulls a selection of hairs in any direction."
+},
+{
+"title": "Straightens hairs or smooth transitions between hairs of different size and shape.",
+"annotation": "Straightens hairs or smooth transitions between hairs of different size and shape."
+},
+{
+"title": "Noise Tool",
+"annotation": "Noise Tool: Paint 3D noise to vary hair orientation making hair appear more natural."
+},
+{
+"title": "Pull hairs together to form clumps.",
+"annotation": "Pull hairs together to form clumps."
+},
+{
+"title": "Push hairs away from each other.",
+"annotation": "Push hairs away from each other."
+},
+{
+"title": "Lock hairs so they cannot be modified.",
+"annotation": "Lock hairs so they cannot be modified."
+},
+{
+"title": "Select hairs by painting.",
+"annotation": "Select hairs by painting."
+}
+],
+"MASH": [
+{
+"title": "Create MASH Network",
+"annotation": "Create MASH Network: Procedurally scatter and animate instances."
+},
+{
+"title": "MASH Editor",
+"annotation": "MASH Editor: Open the MASH Editor to organise and reorder MASH networks."
+},
+{
+"title": "Connect MASH to Type/ SVG",
+"annotation": "Connect MASH to Type/ SVG: Animate a Type or SVG object using MASH."
+},
+{
+"title": "Switch MASH Geometry Type",
+"annotation": "Switch MASH Geometry Type: Toggle between Repro (mesh) or Instancer MASH geometry types."
+},
+{
+"title": "Cache MASH network",
+"annotation": "Cache MASH network: Create caches for network rendering or to speed up playback on heavy MASH networks."
+},
+{
+"title": "Add Trails to Particles",
+"annotation": "Add Trails to Particles: Add Trails to Particles."
+},
+{
+"title": "Create Mesh from MASH Points",
+"annotation": "Create Mesh from MASH Points: Creates a mesh with a vertex at every MASH point in your network."
+},
+{
+"title": "Create MASH Points Node",
+"annotation": "Create MASH Points Node: Create MASH Points Node."
+},
+{
+"title": "Polygon Type",
+"annotation": "Polygon Type: Create 3D text on the grid"
+},
+{
+"title": "SVG",
+"annotation": "SVG: Create polygons using scalable vector graphics from the clipboard or an imported SVG file"
+},
+{
+"title": "Curve Warp",
+"annotation": "Curve Warp: Deform along a path. Select first the object to deform and then a NURBS curve as the path."
+},
+{
+"title": "Create MASH Deformer",
+"annotation": "Create MASH Deformer: Use MASH points to deform a mesh."
+},
+{
+"title": "Create MASH Jiggle Deformer",
+"annotation": "Create MASH Jiggle Deformer: Create Jiggle Deformer."
+},
+{
+"title": "Create MASH Blend Deformer",
+"annotation": "Create MASH Blend Deformer: Blend meshes using MASH points and Falloffs."
+},
+{
+"title": "Texture Deformer",
+"annotation": "Texture Deformer: Select object(s)"
+},
+{
+"title": "Import Alembic...",
+"annotation": "Import Alembic...: Import an Alembic file to the current scene"
+}
+],
+"MotionGraphics": [
+{
+"title": "Create MASH Network",
+"annotation": "Create MASH Network: Procedurally scatter and animate instances."
+},
+{
+"title": "MASH Editor",
+"annotation": "MASH Editor: Open the MASH Editor to organise and reorder MASH networks."
+},
+{
+"title": "Connect MASH to Type/ SVG",
+"annotation": "Connect MASH to Type/ SVG: Animate a Type or SVG object using MASH."
+},
+{
+"title": "Add Shell Dynamics",
+"annotation": "Add Shell Dynamics"
+},
+{
+"title": "Polygon Sphere",
+"annotation": "Polygon Sphere: Create a polygonal sphere on the grid"
+},
+{
+"title": "EP Curve Tool",
+"annotation": "EP Curve Tool: Create a curve on the grid or live surface specifying edit points"
+},
+{
+"title": "Polygon Type",
+"annotation": "Polygon Type: Create 3D text on the grid"
+},
+{
+"title": "SVG",
+"annotation": "SVG: Create polygons using scalable vector graphics from the clipboard or an imported SVG file"
+},
+{
+"title": "Show Modeling Toolkit",
+"annotation": "Show Modeling Toolkit"
+},
+{
+"title": "Bend",
+"annotation": "Bend: Bends geometry relative to a central handle."
+},
+{
+"title": "Texture Deformer",
+"annotation": "Texture Deformer: Deform objects using the colors of a texture."
+},
+{
+"title": "Blend Shapes",
+"annotation": "Blend Shapes: Create a new Blend Shape on an object/group that can blend between other deformations / the original mesh shape."
+},
+{
+"title": "Curve Warp",
+"annotation": "Curve Warp: Deform along a path. Select first the object to deform and then a NURBS curve as the path."
+},
+{
+"title": "Camera",
+"annotation": "Camera: Create a camera on the grid"
+},
+{
+"title": "Emitter",
+"annotation": "Emitter: Generate moving or stationary particles in your simulations"
+},
+{
+"title": "Create nCloth from the selected mesh.",
+"annotation": "Create nCloth from the selected mesh."
+},
+{
+"title": "Soft Body",
+"annotation": "Soft Body: Select geometry object(s) to create soft bodies"
+},
+{
+"title": "Radial",
+"annotation": "Radial: Create a radial field.  Select objects to be affected by the field"
+},
+{
+"title": "Set Key",
+"annotation": "Set Key: Sets a keyframe on all channels that are selected."
+}
+],
+"Bifrost": [
+{
+"title": "Bifrost Graph Editor",
+"annotation": "Bifrost Graph Editor: Display and edit the contents of a Bifrost graph."
+},
+{
+"title": "Bifrost Browser",
+"annotation": "Bifrost Browser: Open library of sample Bifrost graphs"
+},
+{
+"title": "Create Rig From Modules",
+"annotation": "Create Rig From Modules: Creates a Maya rig (controls and joints) from Bifrost Rigging Modules"
+},
+{
+"title": "Optimize Modules",
+"annotation": "Optimize Modules: Maximize the performance of Bifrost Rigging Modules"
+},
+{
+"title": "Enable Module Terminals",
+"annotation": "Enable Module Terminals: Activates the terminal D flags of Bifrost Rigging Modules"
+},
+{
+"title": "Disable Module Terminals",
+"annotation": "Disable Module Terminals: Desactivates the terminal D flags of Bifrost Rigging Modules"
+}
+]
+}
+}

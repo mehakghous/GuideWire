@@ -34,15 +34,15 @@ SAMPLE_DIR = Path(__file__).resolve().parents[2] / "shared" / "examples"
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, db: Database, video_provider_factory=None, ask_model_factory=None, sync: bool = False, discover=None, vision=None, vision_bridge=None, cloud=None, show_welcome: bool = False, gateway=None):
-        """`video_provider_factory` (the AI for video links) and `ask_model_factory` (the AI for questions) and `discover` (the YouTube tutorial search: (goal, app) -> DiscoveryResult) are given by `main()`; tests and any run without them stay offline. `vision_bridge` (app.vision_bridge.VisionBridge) is the screen guidance for sessions; `vision` is the older form, a vision service that is wrapped in a bridge. None of them means sessions run by hand. `cloud` (app.cloud: Supabase) is the online account and sync; None means everything stays on this computer. `gateway` (ingestion.gateway_client.GatewayClient) is the AI service: when given, video links are read by it (no key on this computer). `show_welcome` shows the first-run welcome after a learner's first login (the real app turns it on; tests leave it off)."""
+    def __init__(self, db: Database, video_provider_factory=None, ask_model_factory=None, sync: bool = False, discover=None, vision=None, vision_bridge=None, cloud=None, show_welcome: bool = False, remember_store=None, auto_login: bool = False, gateway=None):
+        """`video_provider_factory` (the AI for video links) and `ask_model_factory` (the AI for questions) and `discover` (the YouTube tutorial search: (goal, app) -> DiscoveryResult) are given by `main()`; tests and any run without them stay offline. `vision_bridge` (app.vision_bridge.VisionBridge) is the screen guidance for sessions; `vision` is the older form, a vision service that is wrapped in a bridge. None of them means sessions run by hand. `cloud` (app.cloud: Supabase) is the online account and sync; None means everything stays on this computer. `gateway` (ingestion.gateway_client.GatewayClient) is the AI service: when given, video links are read by it (no key on this computer). `remember_store` (app.remember) keeps a learner signed in between runs and `auto_login` signs them in at start-up (the real app turns both on). `show_welcome` shows the first-run welcome after a learner's first login (the real app turns it on; tests leave it off)."""
         super().__init__()
         self.setWindowTitle("GuideWire")
         self.resize(1260, 800)
         self.layout().setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)      # a screen's own minimum must not push the window past a small laptop screen (1366x768 leaves ~705 high)
         self.setMinimumSize(900, 560)
         self.db = db
-        self.accounts = Accounts(db, cloud)
+        self.accounts = Accounts(db, cloud, remember_store)
         if gateway is not None:
             from ..remote import use_login
             use_login(gateway, self.accounts, os.environ.get("GUIDEWIRE_GATEWAY_TOKEN", ""))      # the learner's own login is the gateway's key to them
@@ -105,7 +105,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(shell)
         self.stack.currentChanged.connect(self._sync_sidebar)
         self.stack.currentChanged.connect(self._fade_in)
-        self.login.logged_in.connect(self.on_logged_in)
+        self.login.logged_in.connect(self._login_done)
         self.home.logout.connect(self.on_logout)
         self.home.open_review.connect(self.open_review)
         self.home.import_sample.connect(self.import_sample)
@@ -149,6 +149,10 @@ class MainWindow(QMainWindow):
         self.sync_timer.timeout.connect(self.request_sync)
         self.stack.setCurrentWidget(self.login)
         self.refresh_connection()
+        if auto_login:
+            user = self.accounts.auto_login()
+            if user is not None:
+                self.on_logged_in(user)                                # stays signed in: straight to Home
 
     def changeEvent(self, event) -> None:  # noqa: N802 (Qt override)
         if event.type() == QEvent.Type.WindowStateChange:
@@ -291,6 +295,11 @@ class MainWindow(QMainWindow):
         app.setStyleSheet(build_style(theme))
         recolour_shadows()                                         # the soft shadows are not in the style sheet
         self.centralWidget().update()
+
+    def _login_done(self, user: User) -> None:
+        """A password login: keep the learner signed in only if they ticked the box."""
+        self.accounts.remember_me(user, self.login.remember_box.isChecked())
+        self.on_logged_in(user)
 
     def on_logged_in(self, user: User) -> None:
         self.user = user
@@ -561,7 +570,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         ask_factory, video_factory = default_model_factory, default_video_provider
         discover = lambda goal, app, limit=3, exclude=(), check=True: find_tutorials(goal, app, limit=limit, exclude=exclude, fit_provider=default_fit_provider if check else None)      # noqa: E731
-    window = MainWindow(Database(), cloud=SupabaseCloud.from_env(), show_welcome=True, video_provider_factory=video_factory, ask_model_factory=ask_factory, discover=discover,
+    from ..remember import RememberStore
+    db = Database()
+    window = MainWindow(db, cloud=SupabaseCloud.from_env(), show_welcome=True, remember_store=RememberStore.for_database(db), auto_login=True, video_provider_factory=video_factory, ask_model_factory=ask_factory, discover=discover,
                         vision_bridge=_make_bridge(), gateway=gateway)
     from .. import crash_ui
     from shared.diagnostics import get_logger

@@ -10,7 +10,7 @@ import time
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QGridLayout, QScrollArea, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
-from .. import key_alternatives
+from .. import key_alternatives, plain_terms
 from ..ask import StepPosition
 from ..accounts import AccountError, AccountNotice, Accounts, User
 from ..db import Database
@@ -768,10 +768,10 @@ class SessionScreen(QWidget):
         self.watch_label = QLabel("")                    # the status line: what GuideWire sees, in words
         self.watch_label.setWordWrap(True)
         self.watch_label.setObjectName("hint")
-        self.connect_button = QPushButton("Connect Houdini")      # shown only while a Houdini session cannot see inside Houdini (vision/houdini_connect.py)
+        self.connect_button = QPushButton("Connect Houdini")      # shown only while a Houdini or Maya session cannot see inside the application (vision/houdini_connect.py, maya_connect.py)
         self.connect_button.setVisible(False)
         self.connect_button.clicked.connect(self.connect_houdini)
-        self.confirm_connect = lambda text: QMessageBox.question(self, "Connect Houdini", text) == QMessageBox.StandardButton.Yes       # replaceable in tests
+        self.confirm_connect = lambda text: QMessageBox.question(self, "Connect", text) == QMessageBox.StandardButton.Yes       # replaceable in tests
         self.cover_label = QLabel("")
         self.cover_label.setWordWrap(True)
         self.cover_label.setObjectName("error")
@@ -1083,7 +1083,7 @@ class SessionScreen(QWidget):
                 self.panel.hide()
             return
         p = self._ensure_panel()
-        p.set_content(f"GuideWire · step {e.position} of {len(e.steps)}", step.goal, [h.text for h in step.how_to], "Paused: press Resume to continue." if self.paused else self._last_hint, () if self.paused else self._last_keys,
+        p.set_content(f"GuideWire · step {e.position} of {len(e.steps)}", step.goal, [h.text for h in step.how_to] + [f"Tip: {t}" for t in plain_terms.tips(step)], "Paused: press Resume to continue." if self.paused else self._last_hint, () if self.paused else self._last_keys,
                       "" if self.paused else self._last_route, [h.text for h in step.check])
         p.set_paused(self.paused)
         screen = self.window().screen()
@@ -1179,42 +1179,56 @@ class SessionScreen(QWidget):
             self.viewing = None
             self.refresh()
 
+    def _connector(self):
+        """The Connect module and its display name for this session's application (Houdini or Maya), or None."""
+        if self._app == "houdini":
+            from vision import houdini_connect
+            return houdini_connect, "Houdini", houdini_connect.package_path
+        if self._app == "maya":
+            from vision import maya_connect
+            return maya_connect, "Maya", maya_connect.module_path
+        return None
+
     def _update_connect_button(self, state: str) -> None:
-        """Houdini sessions only: Connect while GuideWire cannot see inside Houdini and nothing is installed; Disconnect while the startup file is there."""
-        if self._app != "houdini":
+        """Houdini and Maya sessions: Connect while GuideWire cannot see inside the application and nothing is installed; Disconnect while the startup file is there."""
+        c = self._connector()
+        if c is None:
             self.connect_button.setVisible(False)
             return
-        from vision import houdini_connect
-        if houdini_connect.installed():
-            self.connect_button.setText("Disconnect Houdini")
+        mod, name, _path = c
+        if mod.installed():
+            self.connect_button.setText(f"Disconnect {name}")
             self.connect_button.setVisible(True)
         else:
-            self.connect_button.setText("Connect Houdini")
+            self.connect_button.setText(f"Connect {name}")
             self.connect_button.setVisible(state == "not_connected")
 
     def connect_houdini(self) -> None:
-        """Connect Houdini: after the learner agrees to the notice, write the one package file that starts the probe with Houdini. When it is already there the same button removes it."""
-        from vision import houdini_connect
-        if houdini_connect.installed():
-            if not self.confirm_connect("This removes the GuideWire file from your Houdini preferences. Houdini will no longer start the probe, and GuideWire will not be able to highlight inside it. Continue?"):
+        """Connect Houdini / Maya: after the learner agrees to the notice, write the one startup file that starts the probe with the application. When it is already there the same button removes it."""
+        c = self._connector()
+        if c is None:
+            return
+        mod, name, path = c
+        if mod.installed():
+            if not self.confirm_connect(f"This removes the GuideWire file from your {name} preferences. {name} will no longer start the probe, and GuideWire will not be able to highlight inside it. Continue?"):
                 return
             try:
-                houdini_connect.disconnect()
+                mod.disconnect()
             except OSError as exc:
-                self.watch_label.setText(f"Could not remove the file ({type(exc).__name__}). Delete {houdini_connect.package_path()} yourself.")
+                self.watch_label.setText(f"Could not remove the file ({type(exc).__name__}). Delete {path()} yourself.")
                 return
-            self.connect_button.setText("Connect Houdini")
-            self.watch_label.setText("Disconnected. Restart Houdini to stop the probe that is running now.")
+            self.connect_button.setText(f"Connect {name}")
+            self.watch_label.setText(f"Disconnected. Restart {name} to stop the probe that is running now.")
             return
-        if not self.confirm_connect(houdini_connect.CONSENT + " Continue?"):
+        if not self.confirm_connect(mod.CONSENT + " Continue?"):
             return
         try:
-            houdini_connect.connect()
+            mod.connect()
         except OSError as exc:
-            self.watch_label.setText(f"Could not connect Houdini ({type(exc).__name__}). Start the probe by hand as written in docs/houdini_grounding.md.")
+            self.watch_label.setText(f"Could not connect {name} ({type(exc).__name__}). See docs/vision.md to start the probe by hand.")
             return
-        self.connect_button.setText("Disconnect Houdini")
-        self.watch_label.setText(f"{houdini_connect.status(answering=False).text} (File written: {houdini_connect.package_path()})")
+        self.connect_button.setText(f"Disconnect {name}")
+        self.watch_label.setText(f"{mod.status(answering=False).text} (File written: {path()})")
 
     def _steady_view(self, tick, look):
         """What to show for this look: the message, the hint, the keys and the rectangle. The screen read flickers (a menu that was read on one look is missed on the next), and the words under the heading then
@@ -1372,7 +1386,7 @@ class SessionScreen(QWidget):
         key = (self._video_step() and self._video_step().id, None if r is None else r[0])
         if r is not None and key != getattr(self, "_player_at", None):
             self._player_at = key
-            self.player.seek(r[0])
+            self.player.seek(r[0], play=not plain_terms.points_at(self._video_step()))      # a step that only points at its target waits on that picture
 
     def watch_video(self) -> None:
         """Open the tutorial's video at the moment this step is shown in it (in the web browser; GuideWire only opens a normal web link)."""
@@ -1583,6 +1597,8 @@ class SessionScreen(QWidget):
             parts.append("Why\n" + step.why)
         if step.how_to:
             parts.append("How to do it\n" + "\n".join(f"• {h.text}" for h in step.how_to))
+        if plain_terms.tips(step):
+            parts.append("Words used here\n" + "\n".join(f"• {t}" for t in plain_terms.tips(step)))
         if step.check:
             parts.append("How you can tell it worked\n" + "\n".join(f"• {h.text}" for h in step.check))
         alts = key_alternatives.alternatives_of(step, mode)

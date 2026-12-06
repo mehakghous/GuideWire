@@ -62,6 +62,14 @@ class MayaShelfButton:
 
 
 @dataclass(frozen=True)
+class MayaShelfTab:
+    label: str                # what the tab bar shows: "Poly Modeling"
+    rect: Rect
+    selected: bool
+    name: str = ""            # Maya's own name for it: "Polygons"
+
+
+@dataclass(frozen=True)
 class MayaHit:
     kind: str                 # tool | shelf | menu | menu_set | region
     name: str                 # what was matched: "Move Tool", "Polygon Cube", "Create"
@@ -77,6 +85,7 @@ class MayaUi:
     shelf_tab: str = ""
     shelf: tuple[MayaShelfButton, ...] = ()
     menubar: tuple[tuple[str, Rect], ...] = ()
+    shelf_tabs: tuple[MayaShelfTab, ...] = ()
     menu_set: tuple[str, str, Rect] | None = None             # (label, id, dropdown rect)
     regions: dict[str, Rect] = field(default_factory=dict)
 
@@ -100,7 +109,8 @@ class MayaUi:
         ms = ui.get("menu_set")
         menu_set = (ms.get("label", ""), ms.get("id", ""), r) if ms and (r := _rect(ms.get("rect"))) is not None else None
         regions = {k: r for k, v in (ui.get("regions") or {}).items() if (r := _rect(v)) is not None}
-        return cls(window, tools, (ui.get("shelf") or {}).get("tab", ""), tuple(shelf), menubar, menu_set, regions)
+        tabs = tuple(MayaShelfTab(t["label"], r, bool(t.get("selected")), t.get("name", "")) for t in (ui.get("shelf") or {}).get("tabs", []) if t.get("label") and (r := _rect(t.get("rect"))) is not None)
+        return cls(window, tools, (ui.get("shelf") or {}).get("tab", ""), tuple(shelf), menubar, tabs, menu_set, regions)
 
     def valid_for(self, client: Rect | None) -> bool:
         """True when the snapshot describes the window as it is now (same place and size, within a border's rounding)."""
@@ -168,6 +178,14 @@ class MayaUi:
         for label, r in self.menubar:
             if _norm(label) == want:
                 return MayaHit("menu", label, r, complete)
+        return None
+
+    def tab_named(self, label: str) -> MayaHit | None:
+        """A shelf tab by its name ("Rigging"); `active` says whether it is the one showing now."""
+        want = _norm(label).replace(" ", "")                      # "UV Editing" on screen, "UVEditing" in Maya's own name
+        for t in self.shelf_tabs:
+            if want in (_norm(t.label).replace(" ", ""), _norm(t.name).replace(" ", "")):
+                return MayaHit("shelf_tab", t.label, t.rect, True, t.selected)
         return None
 
     def menu_set_dropdown(self) -> MayaHit | None:

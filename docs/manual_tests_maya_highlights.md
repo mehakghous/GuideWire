@@ -1,0 +1,19 @@
+# Manual tests: Maya highlights, Part A (Windows, Maya 2027)
+
+Start Maya the usual way after pressing nothing, or with `powershell -ExecutionPolicy Bypass -File scripts\start_for_testing.ps1 maya` (probe loaded). Sign in to Autodesk if asked. Open a new scene. Use the project's venv.
+Run the app with `python -m app.ui.main_window`, log in, **Add demo tutorials**, open **Maya leg IK** (or **Maya quick rig**) and press Start. Keep Maya in front and not covered by other windows.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | Step "Select the Joint tool from the Animation shelf" with the **Poly Modeling** shelf showing | a box on the **Rigging** shelf tab (not on a button): "Open the Rigging shelf tab first, then click Create Joints" |
+| 2 | Click the Rigging tab | the step's words stay (the tutorial named the Animation shelf and Maya has the button on Rigging): **no box** on the button, only words |
+| 3 | Step "Skeleton > Mirror Joints" with the **Modeling** menu set | a box on the menu-set dropdown: "The Skeleton menu is in the Rigging menu set. Switch the menu set first." |
+| 4 | Switch the menu set to **Rigging** by the dropdown | a box on the **Skeleton** menu in the menu bar: "Click Skeleton, then Mirror Joints" |
+| 5 | Open Skeleton and hover Mirror Joints | the box follows the open menu (read from the screen text) |
+| 6 | Maya quick rig, step "Rigging Shelf Tab" | a box on the Rigging tab; if Rigging is showing it says "The Rigging shelf is already showing" |
+| 7 | Step "Quick Rig Icon" | with the Rigging tab showing: a box on the Quick Rig button; with another tab showing: a box on the Rigging tab |
+| 8 | Move or resize the Maya window while a box is shown | the box disappears at once (the old snapshot is refused) and comes back in the right place after a moment |
+| 9 | Close Maya and start a session | the guide says GuideWire cannot see inside Maya, with the reason (not connected / restart Maya), never "Open Maya in front" while it is in front |
+| 10 | Any step with Channel Box, Outliner, a dialog field or a viewport item | words only, no box (Parts B and C) |
+
+What to write down if something fails: the step, the menu set and shelf tab showing, the Windows display scaling, and the line from `python scripts/vision_check.py`.

@@ -56,6 +56,11 @@ class SessionEngine:
                 resolved = resolve_houdini([s for _, s in self.steps])
                 self.steps = [(sid, new) for (sid, _), new in zip(self.steps, resolved, strict=True)]
                 return
+            if self.app == "maya":                                 # menus, shelf tabs and buttons, tool-box tools (ingestion/targets_maya.py)
+                from ingestion.targets_maya import resolve_steps as resolve_maya
+                resolved = resolve_maya([s for _, s in self.steps])
+                self.steps = [(sid, new) for (sid, _), new in zip(self.steps, resolved, strict=True)]
+                return
             if self.app != "blender":
                 return
             from ingestion.targets import resolve_steps

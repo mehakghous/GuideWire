@@ -60,6 +60,6 @@ A step is completed by the screen only when the screen SAW its state come true d
 
 ## 6. Open items
 
-- Only Blender has vision; Maya and Houdini adapters are not started.
+- Blender has full screen guidance; Houdini and Maya are pointed at through their own probes (Maya: menus, shelf and tool box so far; see `docs/maya_highlights_plan.md`).
 - `name_exists`, `attribute_exists` and `node_count` (schema 0.11) are checked by the verification harness against saved scenes, but the app cannot read them live, so those steps are manual in the app.
 - Display groups (schema 0.12) are not handled by the step editor yet.

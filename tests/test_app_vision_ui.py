@@ -731,3 +731,19 @@ def test_connect_houdini_asks_first_writes_one_file_and_the_same_button_removes_
     screen._app = "blender"
     screen._update_connect_button("not_connected")
     assert screen.connect_button.isHidden()                                               # never for another application
+
+
+def test_connect_maya_uses_the_same_button_and_writes_one_module_file(env, tmp_path, monkeypatch):
+    from vision import maya_connect as mc
+    screen, _engine, _svc, _o = env
+    monkeypatch.setattr(mc, "maya_dir", lambda: tmp_path)
+    monkeypatch.setattr("vision.probe_client.read_probe", lambda **k: None)
+    monkeypatch.setattr("vision.probe_client.probe_info", lambda app: None)
+    screen._app = "maya"
+    screen._update_connect_button("not_connected")
+    assert not screen.connect_button.isHidden() and screen.connect_button.text() == "Connect Maya"
+    screen.confirm_connect = lambda text: True
+    screen.connect_houdini()
+    assert mc.installed() and screen.connect_button.text() == "Disconnect Maya" and (tmp_path / "modules" / "guidewire.mod").exists()
+    screen.connect_houdini()
+    assert not mc.installed() and screen.connect_button.text() == "Connect Maya"

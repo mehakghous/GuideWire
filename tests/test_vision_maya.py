@@ -113,6 +113,9 @@ class _FakeApi:
     def menubar(self):
         return [{"label": "File", "rect": {"x": 140, "y": 52, "w": 40, "h": 30}}]
 
+    def shelf_tabs(self):
+        return [{"label": "Polygons", "selected": True, "rect": {"x": 130, "y": 92, "w": 70, "h": 20}}, {"label": "Rigging", "selected": False, "rect": {"x": 205, "y": 92, "w": 60, "h": 20}}]
+
     def combo(self, object_name):
         return ("Rigging", {"x": 110, "y": 100, "w": 120, "h": 28}) if object_name == "menuMode" else None
 
@@ -126,7 +129,7 @@ def _fake_cmds():
         return "Polygon Cube: Create a polygonal cube" if annotation else "Polygon Cube"
     return NS(getPanel=lambda type: ["modelPanel4"] if type == "modelPanel" else [],
               menuSet=lambda q=True, currentMenuSet=True: "riggingMenuSet",
-              shelfTabLayout=lambda name, q=True, selectTab=True: "Polygons",
+              shelfTabLayout=lambda name, q=True, selectTab=False, childArray=False: ["Polygons", "Rigging"] if childArray else "Polygons",
               shelfLayout=lambda tab, q=True, childArray=True: ["shelfButton1", "separator2"],
               shelfButton=shelf_button)
 
@@ -137,8 +140,10 @@ def test_the_probe_builds_its_interface_snapshot_from_the_widgets():
     assert snap["toolbox"][0] == {"name": "moveTool", "tip": "Move Tool", "rect": {"x": 104, "y": 300, "w": 50, "h": 50}, "checked": True, "context": "moveSuperContext"}
     assert snap["menu_set"] == {"label": "Rigging", "id": "riggingMenuSet", "rect": {"x": 110, "y": 100, "w": 120, "h": 28}}
     assert snap["shelf"]["tab"] == "Polygons" and snap["shelf"]["buttons"][0]["annotation"].startswith("Polygon Cube:")
+    assert [t["label"] for t in snap["shelf"]["tabs"]] == ["Polygons", "Rigging"]
     parsed = MayaUi.parse({"interface": snap})
     assert parsed is not None and parsed.find("Polygon Cube") is not None and parsed.find("Move Tool").active
+    assert parsed.tab_named("Rigging").rect.x == 205 and not parsed.tab_named("Rigging").active and parsed.tab_named("polygons").active
 
 
 def test_a_failing_interface_does_not_spoil_the_rest_of_the_state():

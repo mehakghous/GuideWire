@@ -1,0 +1,144 @@
+"""What a Maya step's words mean on screen: a menu item, a shelf tab or shelf button, a tool-box tool, the menu-set selector. The Maya counterpart of ingestion/targets.py (Blender) and
+ingestion/targets_houdini.py. Pure: reads knowledge/app_vocab/maya_ui.json (every menu of every menu set and every shelf button, dumped from Maya 2027.2 by scripts/maya_ui_survey.py), never a model.
+
+Resolved kinds (what a grounder can find from Maya's own widgets):
+  menu   path = [menu, ..., item]; candidates = the menu sets that show this menu (Skeleton exists only in the Rigging set), so guidance can say "switch the menu set first";
+  tool   a shelf button: tab = its shelf tab, path = ["Shelf", tab, button]; a shelf tab itself: label = tab, path = ["Shelf", tab]; a tool-box tool: id = Maya's object name (moveTool);
+         the menu-set dropdown: label "Menu Set Selector".
+Anything else (Channel Box, Attribute Editor, Outliner, option-box fields, viewport objects) stays unresolved: guidance then says the step's words and points at nothing (Part B of docs/maya_highlights_plan.md).
+A name that is not in Maya's own list is never guessed: it stays unresolved. The few ALIASES are tutorial names for things Maya calls differently, each checked against the dumped list.
+"""
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from shared.step_record import Action, Step, TargetRef
+from vision.mayaui import TOOL_ALIASES
+
+CATALOG = Path(__file__).resolve().parent.parent / "knowledge" / "app_vocab" / "maya_ui.json"
+_SEP = re.compile(r"\s*(?:>|›|→|‣|->)\s*")
+# What tutorials call a thing -> the name Maya shows. Every right-hand side must exist in the catalogue (a test checks it).
+ALIASES = {"joint tool": "create joints", "ik handle tool": "create ik handle", "ik spline handle tool": "create ik spline handle", "mirror joint": "mirror joints",
+           "bind skin": "bind skin", "smooth bind": "bind skin"}
+_NOISE_SUFFIX = ("icon", "button", "shelf tab", "tab", "shelf", "menu")
+
+
+def _n(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", s.lower())).strip()
+
+
+def _strip(s: str) -> str:
+    """'Rigging Shelf Tab' -> 'rigging', 'Quick Rig Icon' -> 'quick rig'."""
+    t = _n(s)
+    for w in _NOISE_SUFFIX:
+        if t.endswith(" " + w):
+            t = t[: -len(w) - 1]
+    return t
+
+
+@lru_cache(maxsize=1)
+def catalog() -> dict:
+    return json.loads(CATALOG.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _menu_items() -> dict[str, dict[str, tuple[list[str], list[str]]]]:
+    """menu name (normalised) -> item path (normalised, joined) -> (the path as Maya writes it, the menu sets). The menu itself is the empty path."""
+    out: dict[str, dict[str, tuple[list[str], list[str]]]] = {}
+    for label, m in catalog()["menus"].items():
+        items = {"": ([label], m["sets"])}
+        for it in m["items"]:
+            items[" > ".join(_n(p) for p in it["path"])] = ([label] + it["path"], m["sets"])
+        out[_n(label)] = items
+    return out
+
+
+@lru_cache(maxsize=1)
+def _shelf() -> tuple[dict[str, str], dict[str, list[tuple[str, str]]]]:
+    """(normalised tab -> tab name, normalised button title -> [(tab, title)])."""
+    flat = lambda t: _n(t).replace(" ", "")                                  # "UV Editing" and "UVEditing" are one tab
+    tabs = {flat(t): t for t in catalog()["shelf_tabs"]}
+    tabs.update({flat(label): name for name, label in catalog().get("shelf_tab_labels", {}).items()})     # a tutorial says what the tab bar shows ("Poly Modeling"), Maya's name is "Polygons"
+    buttons: dict[str, list[tuple[str, str]]] = {}
+    for tab, items in catalog()["shelf_tabs"].items():
+        for b in items:
+            buttons.setdefault(_n(b["title"]), []).append((tab, b["title"]))
+    return tabs, buttons
+
+
+def _alias(part: str) -> str:
+    return ALIASES.get(_n(part), _n(part))
+
+
+def menu_target(parts: list[str]) -> TargetRef | None:
+    menu = _menu_items().get(_n(parts[0]).removesuffix(" menu"))
+    if menu is None:
+        return None
+    key = " > ".join(_alias(p) for p in parts[1:])
+    hit = menu.get(key)
+    if hit is None:
+        return None
+    path, sets = hit
+    return TargetRef(kind="menu", label=path[-1], path=list(path), candidates=list(sets) if len(sets) < len(catalog()["menu_sets"]) else [], confidence=1.0)
+
+
+def shelf_target(parts: list[str]) -> TargetRef | None:
+    tabs, buttons = _shelf()
+    if len(parts) == 1:
+        tab = tabs.get(_strip(parts[0]).replace(" ", ""))
+        if tab is not None and not buttons.get(_n(parts[0])):                # "Rigging Shelf Tab", "Animation shelf": the tab itself
+            return TargetRef(kind="tool", label=tab, path=["Shelf", tab], tab=tab, confidence=1.0)
+        found = buttons.get(_alias(_strip(parts[0]))) or buttons.get(_alias(parts[0]))
+        return _button(found, None)
+    said = tabs.get(_strip(parts[0]).replace(" ", ""))
+    if said is None:                                                   # "Mirror Joint Options > Mirror" is a dialog's button, not the shelf's: only a path that starts at a shelf tab names a shelf button
+        return None
+    found = buttons.get(_alias(_strip(parts[-1]))) or buttons.get(_alias(parts[-1]))
+    return _button(found, said)
+
+
+def _button(found: list[tuple[str, str]] | None, said_tab: str | None) -> TargetRef | None:
+    if not found:
+        return None
+    in_tab = [f for f in found if f[0] == said_tab] if said_tab else []
+    pick = in_tab[0] if len(in_tab) == 1 else (found[0] if len(found) == 1 else None)
+    if pick is None:
+        return None                                                    # the same name on several tabs and the step names none of them: not a clear target
+    tab, title = pick
+    exact = said_tab is None or said_tab == tab
+    return TargetRef(kind="tool", label=title, path=["Shelf", tab, title], tab=tab, confidence=1.0 if exact else 0.8)   # 0.8: the tutorial named another tab than the one Maya has the button on
+
+
+def toolbox_target(parts: list[str]) -> TargetRef | None:
+    leaf = _n(parts[-1]).removesuffix(" tool").strip()
+    name = TOOL_ALIASES.get(leaf) or TOOL_ALIASES.get(leaf + " tool")
+    if name is None or (len(parts) > 1 and _n(parts[0]) not in ("toolbox", "tool box", "toolbar", "tools")):
+        return None
+    return TargetRef(kind="tool", label=parts[-1], id=name, path=["Tool Box", parts[-1]], confidence=1.0)
+
+
+def resolve_action(a: Action) -> TargetRef | None:
+    text = (a.ui_element or "").strip()
+    if not text or a.verb in ("press_keys", "drag", "set_value"):
+        return None
+    if "menu set" in _n(text):
+        return TargetRef(kind="menu", label="Menu Set Selector", path=["Menu Set Selector"], confidence=1.0)
+    parts = [p.strip() for p in _SEP.split(text) if p.strip()]
+    if not parts:
+        return None
+    return menu_target(parts) or shelf_target(parts) or toolbox_target(parts)
+
+
+def resolve_step(step: Step) -> Step:
+    actions = []
+    for a in step.actions:
+        t = resolve_action(a)
+        actions.append(a.model_copy(update={"target": t}) if t is not None else a)
+    return step.model_copy(update={"actions": actions})
+
+
+def resolve_steps(steps: list[Step]) -> list[Step]:
+    return [resolve_step(s) for s in steps]

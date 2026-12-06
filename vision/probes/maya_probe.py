@@ -182,7 +182,8 @@ class QtApi:
             try:
                 if not w.isVisible() or w is self.main or isinstance(w, self.QtWidgets.QMenu) or not w.windowTitle():
                     continue
-                controls, buttons = {}, []
+                controls: dict[str, dict] = {}
+                buttons: list[dict] = []
                 for a in self.accessible(w, 8, 400):
                     if a["role"] in (42, 44, 45, 46, 51) and a["name"]:
                         controls.setdefault(a["name"], {"label": a["name"], "kind": {42: "text", 44: "check", 45: "radio", 46: "combo", 51: "slider"}[a["role"]], "rects": []})["rects"].append(a["rect"])

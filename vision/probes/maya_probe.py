@@ -232,7 +232,7 @@ class QtApi:
                 continue
             kind = cmds.objectTypeUI(path)
             if kind in ("button", "iconTextButton", "symbolButton"):
-                inside = None                                          # the Show / Hide / Focus / Select buttons sit outside the scrolling part
+                pass                                          # the Show / Hide / Focus / Select buttons sit outside the scrolling part
             elif clip is None or not (clip["x"] <= r["x"] and clip["y"] <= r["y"] and r["x"] + r["w"] <= clip["x"] + clip["w"] and r["y"] + r["h"] <= clip["y"] + clip["h"]):
                 continue                                               # scrolled out of sight or behind the Notes box: not on screen
             label = ""

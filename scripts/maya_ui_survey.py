@@ -378,10 +378,9 @@ def viewport_deep(api, cmds) -> dict:
 
 def open_menu_deep(api, cmds) -> dict:
     """An open menu is a top-level QMenu: pop one up (the survey does; the probe never would), read it as a learner's probe would, close it."""
-    from PySide6 import QtCore, QtWidgets
+    from PySide6 import QtWidgets
     bar = max((b for b in api.main.findChildren(QtWidgets.QMenuBar) if b.isVisible()), key=lambda b: b.width())
     act = next(a for a in bar.actions() if a.text().replace("&", "") == "Create")
-    r = bar.actionGeometry(act)
     bar.setActiveAction(act)                                         # opens the menu the way hovering it does
     for _ in range(8):
         QtWidgets.QApplication.processEvents()

@@ -191,6 +191,14 @@ def test_the_same_question_can_be_mapped_onto_another_application(win):
     assert len(a._cards[-1][0].steps.steps) > 0 and a._cards[-1][0].steps.app == "blender"
 
 
+def test_a_question_naming_maya_gets_maya_steps_even_with_the_picker_on_blender(win):
+    a = chat(win)
+    assert a.app.currentText() == "blender"
+    say(a, "where do i start rigging in maya")
+    card = a._cards[-1][0]
+    assert card.steps.app == "maya" and set(card.map_buttons) == {"blender", "houdini"}
+
+
 # ---------------------------------------------------------------- history: use a session again
 def finish_one_session(win):
     win.home.demo_button.click()

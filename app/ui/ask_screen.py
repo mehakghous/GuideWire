@@ -716,6 +716,9 @@ class AskScreen(QWidget):
         if tid is not None and self.load_tutorial is not None:
             tut, title, url = self.load_tutorial(tid)
         app, use_model = self.app.currentText(), self.asker.model_available
+        if tid is None:
+            from ..chat_context import app_in_text
+            app = app_in_text(text) or app                 # "steps for rigging in Maya" gets Maya's steps and card, whatever the picker (default Blender) says
         self._prepare_saved_lookup(text)
         self.send_button.setEnabled(False)
         self.status.setText("")

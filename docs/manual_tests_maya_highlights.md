@@ -32,3 +32,16 @@ Select a cube (Create > Polygon Primitives > Cube) so the Channel Box and Attrib
 | 17 | Step "Outliner" | a region box on the Outliner panel; "Outliner > <a node>" stays words only |
 | 18 | Open Create (leave it open) with a step "Create > Polygon Primitives > Cube" | a box on Polygon Primitives; open it: a box on Cube |
 | 19 | Type quickly in the Channel Box while the guide runs | Maya stays responsive (the probe reads at most once a second); if it stutters, write it down |
+
+## Part C (objects in the 3D view)
+Make a cube and a joint (Skeleton > Create Joints, click twice, Enter) so there are objects with names (`pCube1`, `joint1`).
+
+| # | Do | Expect |
+|---|---|---|
+| 20 | A step that selects `joint1` with the joint in view | a small square on the joint (not a big box) |
+| 21 | A step that selects `pCube1` | a box around the cube, within a few pixels of its drawn outline |
+| 22 | Orbit or zoom, keep the step | the box follows within a second |
+| 23 | Pan the joint out of the view | the whole 3D view is outlined with "select it and press F" |
+| 24 | Rename the joint, same step | no box; "There is no joint1 in the scene yet" |
+| 25 | Two objects with the same short name under different parents | no box |
+| 26 | Hide the object behind a bigger one | known limit: the box is still drawn (occlusion is not read); write it down |

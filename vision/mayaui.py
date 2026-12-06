@@ -15,6 +15,7 @@ from typing import Any
 
 from shared.grounding import Rect
 
+POINT_SIZE = 28            # px: the square drawn at a node's pivot when it has no size of its own (a joint, a locator)
 SIZE_TOLERANCE = 3          # px: Maya's window client area may differ from the snapshot's by a border rounding
 
 # What a request calls each tool-box tool -> the button's object name in Maya.
@@ -89,6 +90,7 @@ class MayaUi:
     shelf_tabs: tuple[MayaShelfTab, ...] = ()
     menu_set: tuple[str, str, Rect] | None = None             # (label, id, dropdown rect)
     regions: dict[str, Rect] = field(default_factory=dict)
+    scene: dict[str, Any] = field(default_factory=dict)       # the probe's `scene` block: where requested nodes are in the 3D view
     panels: dict[str, Any] = field(default_factory=dict)      # Channel Box rows, Attribute Editor frames, open dialogs, open menus (the probe's `panels` block, screen pixels)
 
     # ---- reading
@@ -112,7 +114,7 @@ class MayaUi:
         menu_set = (ms.get("label", ""), ms.get("id", ""), r) if ms and (r := _rect(ms.get("rect"))) is not None else None
         regions = {k: r for k, v in (ui.get("regions") or {}).items() if (r := _rect(v)) is not None}
         tabs = tuple(MayaShelfTab(t["label"], r, bool(t.get("selected")), t.get("name", "")) for t in (ui.get("shelf") or {}).get("tabs", []) if t.get("label") and (r := _rect(t.get("rect"))) is not None)
-        return cls(window, tools, (ui.get("shelf") or {}).get("tab", ""), tuple(shelf), menubar, tabs, menu_set, regions, ui.get("panels") or {})
+        return cls(window, tools, (ui.get("shelf") or {}).get("tab", ""), tuple(shelf), menubar, tabs, menu_set, regions, (state or {}).get("scene") or {}, ui.get("panels") or {})
 
     def valid_for(self, client: Rect | None) -> bool:
         """True when the snapshot describes the window as it is now (same place and size, within a border's rounding)."""
@@ -194,6 +196,25 @@ class MayaUi:
         if self.menu_set is None:
             return None
         return MayaHit("menu_set", self.menu_set[0], self.menu_set[2], True)
+
+    # ---- the 3D view (Part C)
+    def viewport_node(self, name: str) -> MayaHit | None:
+        """A requested node's place in the 3D view: the projected box when it has a real size, else a small square at its pivot. None when the probe was not asked, the name is ambiguous, or it does not exist.
+        `complete` False means the node exists but its point is outside the view."""
+        entry = (self.scene.get("nodes") or {}).get(name)
+        if not entry or entry.get("ambiguous"):
+            return None
+        view = _rect(self.scene.get("viewport"))
+        if view is None:
+            return None
+        x, y = entry["pivot"]
+        if not entry.get("inside") or not (view.x <= x <= view.x + view.w and view.y <= y <= view.y + view.h):
+            return MayaHit("viewport_node", name, Rect(x, y, 1, 1), False)
+        box = _rect(entry.get("box"))
+        if box is not None and 24 <= box.w <= view.w * 0.6 and 24 <= box.h <= view.h * 0.6:
+            return MayaHit("viewport_node", name, box, True)
+        half = POINT_SIZE // 2
+        return MayaHit("viewport_node", name, Rect(x - half, y - half, POINT_SIZE, POINT_SIZE), True)
 
     # ---- panels (Part B): rows of the Channel Box and Attribute Editor, dialogs and open menus
     @staticmethod

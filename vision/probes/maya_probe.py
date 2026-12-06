@@ -72,6 +72,7 @@ TOOLBOX_CONTEXTS = {"selectTool": "selectSuperContext", "lassoTool": "lassoSelec
 # Named containers Maya creates, and the key each is reported under.
 REGIONS = {"toolbox": "ToolBox", "shelf": "Shelf", "statusline": "StatusLine", "timeslider": "TimeSlider", "rangeslider": "RangeSlider",
            "commandline": "CommandLine", "channelbox": "ChannelBoxForm"}
+GEOMETRY_SHAPES = {"mesh", "nurbsSurface", "nurbsCurve", "subdiv"}
 MENU_SET_COMBO = "menuMode"        # the "Modeling / Rigging / Animation ..." dropdown at the left of the status line
 
 
@@ -121,6 +122,45 @@ class QtApi:
             if r.width() > 0 and r.height() > 0 and a.text().strip():
                 p, k = bar.mapToGlobal(r.topLeft()), bar.devicePixelRatioF()
                 out.append({"label": a.text().replace("&", "").strip(), "rect": {"x": round(p.x() * k), "y": round(p.y() * k), "w": round(r.width() * k), "h": round(r.height() * k)}})
+        return out
+
+    def project_nodes(self, cmds, names: list[str]) -> dict:
+        """Where the named nodes are in the active 3D view, in screen pixels, from Maya's own projection (M3dView.worldToView; checked on Maya 2027.2 against a capture: within 2 px).
+        Per name: `pivot` (x, y), `inside` (the point is in the view), `box` (the projected bounding box, only for something with a real size), `ambiguous` (more than one node has the name).
+        Read only: nothing is selected, moved or shown. Occlusion (an object behind another) is not known."""
+        from maya import OpenMaya as om1
+        from maya import OpenMayaUI as omui
+        view = omui.M3dView.active3dView()
+        widget = self.wrap(int(view.widget()), self.QtWidgets.QWidget)
+        k, origin = widget.devicePixelRatioF(), widget.mapToGlobal(self.QtCore.QPoint(0, 0))
+        port_h = view.portHeight()
+
+        def project(p):
+            x, y = om1.MScriptUtil(), om1.MScriptUtil()
+            x.createFromInt(0)
+            y.createFromInt(0)
+            xp, yp = x.asShortPtr(), y.asShortPtr()
+            inside = bool(view.worldToView(om1.MPoint(p[0], p[1], p[2]), xp, yp))
+            return round(origin.x() * k + om1.MScriptUtil.getShort(xp)), round(origin.y() * k + (port_h - om1.MScriptUtil.getShort(yp))), inside     # worldToView counts y from the bottom
+        out: dict = {"viewport": self._rect(widget), "nodes": {}}
+        for name in names:
+            found = cmds.ls(name, long=True) or []
+            if not found:
+                continue
+            if len(found) > 1:
+                out["nodes"][name] = {"ambiguous": True}
+                continue
+            piv = cmds.xform(found[0], q=True, ws=True, rotatePivot=True)
+            x, y, inside = project(piv)
+            entry = {"pivot": [x, y], "inside": inside, "box": None}
+            bb = cmds.exactWorldBoundingBox(found[0])
+            shapes = {cmds.nodeType(sh) for sh in (cmds.listRelatives(found[0], shapes=True, fullPath=True) or [])}
+            if shapes & GEOMETRY_SHAPES and all(abs(v) < 1e10 for v in bb):    # a box only for real geometry: a locator's or a joint's box is far larger than what Maya draws, so those get a square at the pivot
+                pts = [project((a, b, c)) for a in (bb[0], bb[3]) for b in (bb[1], bb[4]) for c in (bb[2], bb[5])]
+                if all(p[2] for p in pts):
+                    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                    entry["box"] = {"x": min(xs), "y": min(ys), "w": max(xs) - min(xs), "h": max(ys) - min(ys)}
+            out["nodes"][name] = entry
         return out
 
     def shelf_tabs(self) -> list[dict]:
@@ -344,6 +384,12 @@ def gather(cmds, properties=(), attributes=(), history_lines=(), api=None) -> di
             attrs[a] = bool(cmds.objExists(a))
         except Exception:
             pass
+    names = [a for a in attributes if "." not in a and a in attrs and attrs[a]]       # a node name in `attributes` is also asked "where is it on screen?"
+    if api is not None and names:
+        try:
+            out["scene"] = api.project_nodes(cmds, names[:16])
+        except Exception as e:
+            out["scene_error"] = f"{type(e).__name__}: {e}"[:160]
     if props:
         out["properties"] = props
     if attrs:

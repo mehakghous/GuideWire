@@ -170,7 +170,7 @@ class QtApi:
     def occlusion(self, cmds, view, node: str, bb) -> dict:
         """Is the node hidden behind another object in the active 3D view? {"state": "clear" | "blocked" | "unknown", "by": [names]}.
         Read only: rays from the camera to the node's centre and to eight points just inside its bounding box are tested against every other visible mesh (MFnMesh.closestIntersection).
-        "blocked" only when EVERY sample ray hits another mesh first; "clear" when any gets through. "unknown" (never a guess): wireframe or X-ray display, X-ray joints, a see-through material, too many meshes, or a Maya error."""
+        "blocked" only when EVERY sample ray hits another mesh first; "clear" when any gets through. "unknown" (never a guess): wireframe or X-ray display, X-ray joints, too many meshes, or a Maya error. A mesh with any transparency is not counted as a blocker."""
         try:
             panel = next((p for p in (cmds.getPanel(visiblePanels=True) or []) if cmds.getPanel(typeOf=p) == "modelPanel" and cmds.modelEditor(p, q=True, activeView=True)), None)
             if panel is None:
@@ -185,8 +185,7 @@ class QtApi:
             blockers = [m for m in (cmds.ls(type="mesh", visible=True, noIntermediate=True, long=True) or []) if m not in own and not any(m.startswith(o + "|") for o in own)]
             if len(blockers) > self.MAX_BLOCKERS:
                 return {"state": "unknown", "why": "too many meshes to test"}
-            if any(self._see_through(cmds, m) for m in blockers):
-                return {"state": "unknown", "why": "a see-through material"}
+            blockers = [m for m in blockers if not self._see_through(cmds, m)]        # glass hides nothing: a mesh with any transparency is not a blocker
             from maya.api import OpenMaya as om2
             cam = om2.MFnCamera(self._camera_path(view, om2))
             eye = om2.MFloatPoint(cam.eyePoint(om2.MSpace.kWorld))
@@ -364,8 +363,8 @@ class QtApi:
         return None
 
 
-_PANELS_CACHE: dict = {"t": 0.0, "v": None}
-PANELS_TTL = 1.0                  # seconds: reading every panel costs about 220 ms on Maya's main thread, so it is done at most once a second
+_PANELS_CACHE: dict = {"t": 0.0, "v": None, "cost": 0.0}
+PANELS_TTL = 1.0                  # seconds: reading every panel costs about 220 ms on Maya's main thread, so it is done at most once a second, and never more than about a tenth of the time (a slow read of a big scene waits ten times as long before the next one)
 
 
 def interface_snapshot(api, cmds, panel_ttl: float | None = None) -> dict:
@@ -408,7 +407,8 @@ def interface_snapshot(api, cmds, panel_ttl: float | None = None) -> dict:
     except Exception:
         pass
     import time
-    ttl = PANELS_TTL if panel_ttl is None else panel_ttl
+    ttl = max(PANELS_TTL, 10 * _PANELS_CACHE["cost"]) if panel_ttl is None else panel_ttl
+    started = time.monotonic()
     if _PANELS_CACHE["v"] is not None and time.monotonic() - _PANELS_CACHE["t"] < ttl:
         out["panels"] = _PANELS_CACHE["v"]
         return out
@@ -422,7 +422,7 @@ def interface_snapshot(api, cmds, panel_ttl: float | None = None) -> dict:
         if value:
             panels[key] = value
     out["panels"] = panels
-    _PANELS_CACHE.update(t=time.monotonic(), v=panels)
+    _PANELS_CACHE.update(t=time.monotonic(), v=panels, cost=time.monotonic() - started)
     return out
 
 

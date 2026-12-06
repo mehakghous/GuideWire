@@ -62,3 +62,23 @@ def test_wireframe_or_xray_display_is_unknown_because_everything_shows_through()
         r = api.occlusion(FakeCmds(**flags), None, "|ball", [0] * 6)
         assert r["state"] == "unknown" and "through" in r["why"]
     assert api.occlusion(FakeCmds(displayAppearance="smoothShaded"), None, "|ball", [0] * 6)["state"] == "unknown"     # (no Maya here: an error is "unknown", never "blocked")
+
+
+def test_a_slow_panel_read_waits_ten_times_as_long_before_the_next_one(monkeypatch):
+    """Maya's main thread is the user's: the panels are never read more than about a tenth of the time, however big the scene."""
+    from test_vision_maya import _FakeApi, _fake_cmds
+    reads = []
+    api = _FakeApi()
+    api.channel_box = lambda: reads.append(1) or []
+    cmds = _fake_cmds()
+    clock = [100.0]
+    monkeypatch.setattr("time.monotonic", lambda: clock[0])
+    maya_probe._PANELS_CACHE.update(t=0.0, v=None, cost=0.0)
+    maya_probe.interface_snapshot(api, cmds)
+    maya_probe._PANELS_CACHE["cost"] = 0.5                       # as if that read had taken half a second
+    clock[0] += 3
+    maya_probe.interface_snapshot(api, cmds)
+    assert len(reads) == 1                                      # 3 s < 10 x 0.5 s: the cached panels are served
+    clock[0] += 3
+    maya_probe.interface_snapshot(api, cmds)
+    assert len(reads) == 2

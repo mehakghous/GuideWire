@@ -55,6 +55,6 @@ Smooth-shaded view, a big `pSphere1` with a small `pCube1` fully inside it.
 | 28 | Move the cube out of the sphere (or hide the sphere) | the normal "Select pCube1" box, no "behind" |
 | 29 | Press 4 (wireframe) with the cube inside the sphere | normal box; nothing is called hidden in wireframe |
 | 30 | Turn on X-ray (Shading > X-Ray), cube inside | normal box |
-| 31 | Give the sphere a see-through material (transparency up), cube inside | normal box (a see-through blocker hides nothing) |
+| 31 | Give the sphere a see-through material (transparency up), cube inside | the cube is not called hidden (a see-through blocker hides nothing) |
 | 32 | A joint inside a mesh with X-ray joints on | normal square at the pivot |
 | 33 | A cube half out of the sphere | normal box (some rays get through) |

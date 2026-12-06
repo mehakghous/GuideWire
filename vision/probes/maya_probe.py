@@ -138,6 +138,115 @@ class QtApi:
                             "rect": {"x": round(p.x() * k), "y": round(p.y() * k), "w": round(r.width() * k), "h": round(r.height() * k)}})
         return out
 
+    # ---- panels, dialogs and open menus (read through Qt accessibility, which names every control and says where it is; checked on Maya 2027.2)
+    def accessible(self, w, depth: int = 6, limit: int = 400) -> list[dict]:
+        """The visible accessible elements under a widget: role, name, value and screen rectangle. Zero-size elements (hidden parts) are dropped."""
+        from PySide6 import QtGui
+        out: list[dict] = []
+        k = w.devicePixelRatioF()
+
+        def walk(iface, d):
+            if iface is None or len(out) >= limit:
+                return
+            r = iface.rect()
+            role = iface.role()
+            if r.width() > 0 and r.height() > 0:
+                out.append({"role": int(getattr(role, "value", role)), "name": iface.text(QtGui.QAccessible.Text.Name), "value": iface.text(QtGui.QAccessible.Text.Value),
+                            "rect": {"x": round(r.x() * k), "y": round(r.y() * k), "w": round(r.width() * k), "h": round(r.height() * k)}})
+            if d < depth:
+                for i in range(iface.childCount()):
+                    walk(iface.child(i), d + 1)
+        walk(QtGui.QAccessible.queryAccessibleInterface(w), 0)
+        return out
+
+    def channel_box(self) -> dict | None:
+        """The Channel Box when it is showing (it shares a docked column with the Attribute Editor): the node it shows and every attribute row with the label's and the value's rectangles."""
+        w = self.widget("mainChannelBox")
+        if w is None or not w.isVisible():
+            return None
+        rows, node = [], ""
+        items = self.accessible(w, 3, 200)
+        for a in items:
+            if a["role"] == 42 and a["name"] and a["name"] == a["value"]:
+                node = node or a["name"]                                   # the header row names the node
+        labels = {a["name"]: a for a in items if a["role"] == 41 and a["name"]}
+        for a in items:
+            if a["role"] == 42 and a["name"] in labels and a["value"] != a["name"]:
+                rows.append({"label": a["name"], "rect": labels[a["name"]]["rect"], "value": a["value"].strip(), "value_rect": a["rect"]})
+        return {"node": node, "rect": self._rect(w), "rows": rows}
+
+    def dialogs(self) -> list[dict]:
+        """Open top-level windows other than the main window (option boxes, Quick Rig, Hypershade...): title, rectangle, and each labelled control with its rectangle."""
+        out = []
+        for w in self.QtWidgets.QApplication.topLevelWidgets():
+            try:
+                if not w.isVisible() or w is self.main or isinstance(w, self.QtWidgets.QMenu) or not w.windowTitle():
+                    continue
+                controls: dict[str, dict] = {}
+                buttons: list[dict] = []
+                for a in self.accessible(w, 8, 400):
+                    if a["role"] in (42, 44, 45, 46, 51) and a["name"]:
+                        controls.setdefault(a["name"], {"label": a["name"], "kind": {42: "text", 44: "check", 45: "radio", 46: "combo", 51: "slider"}[a["role"]], "rects": []})["rects"].append(a["rect"])
+                    elif a["role"] == 41 and a["name"]:
+                        controls.setdefault(a["name"], {"label": a["name"], "kind": "label", "rects": []})["label_rect"] = a["rect"]
+                    elif a["role"] == 43 and a["name"]:
+                        buttons.append({"name": a["name"], "rect": a["rect"]})
+                out.append({"title": w.windowTitle(), "rect": self._rect(w), "controls": list(controls.values())[:60], "buttons": buttons[:30]})
+            except RuntimeError:                                           # a window whose C++ side is already gone
+                continue
+        return out
+
+    def open_menus(self) -> list[dict]:
+        """Menus that are open now (a QMenu window): each row's text and rectangle. Read, never opened."""
+        out = []
+        for w in self.QtWidgets.QApplication.topLevelWidgets():
+            try:
+                if not (w.isVisible() and isinstance(w, self.QtWidgets.QMenu)):
+                    continue
+                k, rows = w.devicePixelRatioF(), []
+                for a in w.actions()[:80]:
+                    g = w.actionGeometry(a)
+                    if a.isSeparator() or not a.text().strip() or g.width() <= 0:
+                        continue
+                    p = w.mapToGlobal(g.topLeft())
+                    rows.append({"text": a.text().replace("&", "").strip(), "submenu": a.menu() is not None, "rect": {"x": round(p.x() * k), "y": round(p.y() * k), "w": round(g.width() * k), "h": round(g.height() * k)}})
+                out.append({"title": w.title(), "rect": self._rect(w), "items": rows})
+            except RuntimeError:
+                continue
+        return out
+
+    def attribute_editor(self, cmds) -> dict | None:
+        """The Attribute Editor when it is showing: its frames (Transform Attributes, Mesh...) and every named control Maya lists inside it, each with its rectangle."""
+        w = self.widget("AttributeEditor")
+        if w is None or not w.isVisible():
+            return None
+        scroll = next((x for x in w.findChildren(self.QtWidgets.QWidget) if x.isVisible() and x.metaObject().className() == "QmayaScrollArea"), None)
+        clip = self._rect(scroll) if scroll is not None else None
+        rows, seen = [], set()
+        for path in (cmds.lsUI(controls=True, long=True) or []) + (cmds.lsUI(type="frameLayout", long=True) or []):
+            if not path.startswith("AttributeEditor|") or path in seen:
+                continue
+            seen.add(path)
+            r = self.control_rect(path)
+            if r is None or r["w"] < 8:
+                continue
+            kind = cmds.objectTypeUI(path)
+            if kind in ("button", "iconTextButton", "symbolButton"):
+                pass                                          # the Show / Hide / Focus / Select buttons sit outside the scrolling part
+            elif clip is None or not (clip["x"] <= r["x"] and clip["y"] <= r["y"] and r["x"] + r["w"] <= clip["x"] + clip["w"] and r["y"] + r["h"] <= clip["y"] + clip["h"]):
+                continue                                               # scrolled out of sight or behind the Notes box: not on screen
+            label = ""
+            for q in ("label", "annotation"):
+                try:
+                    label = getattr(cmds, kind)(path, q=True, **{q: True}) or ""
+                except Exception:
+                    label = ""
+                if label:
+                    break
+            if label:
+                rows.append({"label": label.split(":")[0].strip() if kind in ("button", "iconTextButton", "symbolButton") else label, "kind": kind, "name": path.rsplit("|", 1)[-1], "rect": r})
+        return {"rect": self._rect(w), "rows": rows[:200]}
+
     def combo(self, object_name: str) -> tuple[str, dict] | None:
         for c in self.main.findChildren(self.QtWidgets.QComboBox):
             if c.objectName() == object_name and c.isVisible():
@@ -145,7 +254,11 @@ class QtApi:
         return None
 
 
-def interface_snapshot(api, cmds) -> dict:
+_PANELS_CACHE: dict = {"t": 0.0, "v": None}
+PANELS_TTL = 1.0                  # seconds: reading every panel costs about 220 ms on Maya's main thread, so it is done at most once a second
+
+
+def interface_snapshot(api, cmds, panel_ttl: float | None = None) -> dict:
     """What is on screen and where, from Maya itself: the tool box (with the active tool), the current shelf and its buttons (with their tooltips), the menu bar,
     the menu-set dropdown, and the panel regions. Screen pixels. Runs on Maya's main thread only."""
     out: dict = {"v": 1, "window": api.main_rect(), "regions": {}}
@@ -184,6 +297,22 @@ def interface_snapshot(api, cmds) -> dict:
         out["shelf"] = {"tab": tab, "buttons": buttons, "tabs": tabs}
     except Exception:
         pass
+    import time
+    ttl = PANELS_TTL if panel_ttl is None else panel_ttl
+    if _PANELS_CACHE["v"] is not None and time.monotonic() - _PANELS_CACHE["t"] < ttl:
+        out["panels"] = _PANELS_CACHE["v"]
+        return out
+    panels: dict = {}
+    for key, read in (("channel_box", lambda: api.channel_box()), ("dialogs", lambda: api.dialogs()), ("open_menus", lambda: api.open_menus()), ("attribute_editor", lambda: api.attribute_editor(cmds))):
+        try:
+            value = read()
+        except Exception as e:                              # one panel that cannot be read must not hide the others
+            panels[key + "_error"] = f"{type(e).__name__}: {e}"[:120]
+            continue
+        if value:
+            panels[key] = value
+    out["panels"] = panels
+    _PANELS_CACHE.update(t=time.monotonic(), v=panels)
     return out
 
 

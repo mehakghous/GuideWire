@@ -131,7 +131,7 @@ class VisionService:
             return
         from vision import uimodel, winplatform
         from vision.probe_client import read_probe
-        self._probe = read_probe(properties=properties, attributes=attributes, app=self.profile.key, keys=keys)
+        self._probe = read_probe(timeout=1.0 if self.profile.key == "maya" else 0.5, properties=properties, attributes=attributes, app=self.profile.key, keys=keys)      # Maya reads every panel on its main thread: up to ~0.4 s
         if not getattr(frame, "region", None):
             return
         model = uimodel.parse(self._probe)

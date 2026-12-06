@@ -50,18 +50,30 @@ class LoginScreen(QWidget):
         self.password.setPlaceholderText("Password")
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         self.name = QLineEdit()
-        self.name.setPlaceholderText("Display name (for registering)")
+        self.name.setPlaceholderText("What should we call you? (optional)")
+        self.confirm = QLineEdit()
+        self.confirm.setPlaceholderText("Type the password again")
+        self.confirm.setEchoMode(QLineEdit.EchoMode.Password)
+        self.mode = "login"                                           # "login" (an existing account) or "create" (a new one): only the fields each needs are shown
         self.message = QLabel("")
         self.message.setWordWrap(True)
         self.login_button = QPushButton("Log in")
         self.register_button = QPushButton("Create account")
+        self.switch_button = QPushButton("")                          # "New to GuideWire? Create an account" / "I already have an account"
+        self.switch_button.setObjectName("navLogout")                 # a quiet text button
+        self.switch_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.switch_button.clicked.connect(lambda: self.set_mode("login" if self.mode == "create" else "create"))
         self.login_button.clicked.connect(self.do_login)
         self.register_button.clicked.connect(self.do_register)
-        self.password.returnPressed.connect(self.do_login)
+        self.password.returnPressed.connect(self._password_enter)
+        self.confirm.returnPressed.connect(self.do_register)
         self.message.setObjectName("error")
         self.notice = QLabel("")                                   # something to do next (check your email), not an error
         self.notice.setObjectName("hint")
         self.notice.setWordWrap(True)
+        self.remember_box = QCheckBox("Keep me signed in on this computer")
+        self.remember_box.setChecked(False)                  # off unless the learner asks: a shared school or lab computer must not keep anyone signed in
+        self.remember_box.setToolTip("Tick this on your own computer: a sign-in key (never your password) is kept here, protected by Windows for your account, so you do not have to log in each time. Log Out removes it.")
         self.forgot_button = QPushButton("Forgot your password?")
         self.forgot_button.setObjectName("navLogout")              # a quiet text button
         self.forgot_button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -80,6 +92,7 @@ class LoginScreen(QWidget):
         self.cancel_reset_button.clicked.connect(lambda: self.show_reset(False))
         self.reset_mode = False
         self.login_button.setObjectName("primary")
+        self.register_button.setObjectName("primary")
         grid = page_grid(self)
         brand = HeroTile(padding=40)
         name = QLabel("GuideWire")
@@ -99,20 +112,25 @@ class LoginScreen(QWidget):
         form_tile = Head()                                          # no box: the sign-in form sits directly on the page
         form_tile.setMinimumWidth(400)
         form_tile.setMaximumWidth(460)
-        form_heading = QLabel("Log in or create an account")
-        form_heading.setObjectName("pageTitle")
-        form_heading.setWordWrap(True)
-        form_tile.body.addWidget(form_heading)
+        self.heading = QLabel("")
+        self.heading.setObjectName("pageTitle")
+        self.heading.setWordWrap(True)
+        self.subheading = QLabel("")
+        self.subheading.setObjectName("hint")
+        self.subheading.setWordWrap(True)
+        form_tile.body.addWidget(self.heading)
+        form_tile.body.addWidget(self.subheading)
         form_tile.body.addSpacing(14)
         form = QFormLayout()
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)       # each label sits above its box, so nothing is out of line
         form.setVerticalSpacing(6)
         form.setContentsMargins(0, 0, 0, 0)
-        for box in (self.email, self.password, self.name, self.reset_code, self.reset_password):
+        for box in (self.email, self.password, self.name, self.confirm, self.reset_code, self.reset_password):
             box.setMinimumHeight(40)
+        form.addRow("Nickname", self.name)
         form.addRow("Email", self.email)
         form.addRow("Password", self.password)
-        form.addRow("Name", self.name)
+        form.addRow("Confirm password", self.confirm)
         form.addRow("Code", self.reset_code)
         form.addRow("New password", self.reset_password)
         self.form = form
@@ -125,37 +143,77 @@ class LoginScreen(QWidget):
         buttons.addWidget(self.login_button)
         buttons.addWidget(self.register_button)
         form_tile.body.addLayout(buttons)
+        form_tile.body.addWidget(self.switch_button, 0, Qt.AlignmentFlag.AlignLeft)
         reset_buttons = QHBoxLayout()
         reset_buttons.setSpacing(12)
         reset_buttons.addWidget(self.send_code_button)
         reset_buttons.addWidget(self.set_password_button)
         form_tile.body.addLayout(reset_buttons)
         form_tile.body.addSpacing(6)
+        form_tile.body.addWidget(self.remember_box)
         form_tile.body.addWidget(self.forgot_button, 0, Qt.AlignmentFlag.AlignLeft)
         form_tile.body.addWidget(self.cancel_reset_button, 0, Qt.AlignmentFlag.AlignLeft)
         form_tile.body.addWidget(self.notice)
         form_tile.body.addWidget(self.message)
-        self.show_reset(False)
+        self.set_mode("login")
         grid.addWidget(brand, 0, 0)                                  # full height, edge to edge
         grid.addWidget(form_tile, 0, 1, Qt.AlignmentFlag.AlignCenter)
         grid.setRowStretch(0, 1)
         grid.setColumnStretch(0, 5)
         grid.setColumnStretch(1, 4)
 
+    def _password_enter(self) -> None:
+        """Enter in the password box: log in; when creating an account, go on to the second password box."""
+        if self.mode == "create":
+            self.confirm.setFocus()
+        else:
+            self.do_login()
+
+    def set_mode(self, mode: str) -> None:
+        """"login": an existing account (email and password). "create": a new one (nickname, email, password twice). Switching clears the messages, never what was typed in the email box."""
+        self.mode = "create" if mode == "create" else "login"
+        self.reset_mode = False
+        self.message.setText("")
+        self.notice.setText("")
+        self.confirm.clear()
+        self._refresh()
+
     def show_reset(self, on: bool) -> None:
         """Forgotten password: ask for a code by email, then type it with a new password. Only offered when the online service is set up."""
         self.reset_mode = on
         self.message.setText("")
         self.notice.setText("")
-        self.form.setRowVisible(self.password, not on)
-        self.form.setRowVisible(self.name, not on)
-        self.form.setRowVisible(self.reset_code, on)
-        self.form.setRowVisible(self.reset_password, on)
-        for w in (self.login_button, self.register_button):
-            w.setVisible(not on)
+        if on:
+            self.mode = "login"
+        self._refresh()
+
+    def _refresh(self) -> None:
+        """Show exactly the fields and buttons the current mode needs. The nickname and the second password exist only when creating an account."""
+        create, reset = self.mode == "create" and not self.reset_mode, self.reset_mode
+        self.form.setRowVisible(self.name, create)
+        self.form.setRowVisible(self.email, True)
+        self.form.setRowVisible(self.password, not reset)
+        self.form.setRowVisible(self.confirm, create)
+        self.form.setRowVisible(self.reset_code, reset)
+        self.form.setRowVisible(self.reset_password, reset)
+        self.password.setPlaceholderText("At least 8 characters" if create else "Password")
+        self.login_button.setVisible(not create and not reset)
+        self.register_button.setVisible(create)
+        self.remember_box.setVisible(not reset)
         for w in (self.send_code_button, self.set_password_button, self.cancel_reset_button):
-            w.setVisible(on)
-        self.forgot_button.setVisible(not on and self.accounts.online_enabled)
+            w.setVisible(reset)
+        self.forgot_button.setVisible(not create and not reset and self.accounts.online_enabled)
+        self.switch_button.setVisible(not reset)
+        self.switch_button.setText("I already have an account" if create else "New to GuideWire? Create an account")
+        if reset:
+            self.heading.setText("Reset your password")
+            self.subheading.setText("We email you a code. Type it here with your new password.")
+        elif create:
+            self.heading.setText("Create your account")
+            self.subheading.setText("It takes a minute. Next we ask a few quick questions so GuideWire fits you.")
+        else:
+            self.heading.setText("Welcome back")
+            self.subheading.setText("Log in to carry on with your tutorials.")
 
     def do_send_code(self) -> None:
         try:
@@ -183,15 +241,21 @@ class LoginScreen(QWidget):
         self.message.setText("")
         self.notice.setText("")
         self.password.clear()
+        self.confirm.clear()
         self.reset_code.clear()
         self.reset_password.clear()
-        self.show_reset(False)
+        self.reset_mode = False
+        self._refresh()
         self.logged_in.emit(user)
 
     def do_login(self) -> None:
         self._run(lambda: self.accounts.login(self.email.text(), self.password.text()))
 
     def do_register(self) -> None:
+        if self.mode == "create" and self.confirm.text() != self.password.text():
+            self.notice.setText("")
+            self.message.setText("The two passwords do not match. Type the same password twice.")
+            return
         self._run(lambda: self.accounts.register(self.email.text(), self.password.text(), self.name.text()))
 
 
@@ -273,6 +337,10 @@ class HomeScreen(QWidget):
         title_box.setSpacing(0)
         title_box.addWidget(kicker)
         title_box.addWidget(self.greeting)
+        self.profile_label = QLabel("")                        # for example "Beginner · Blender · learning rigging", from the welcome questions
+        self.profile_label.setObjectName("tileHint")
+        self.profile_label.setVisible(False)
+        title_box.addWidget(self.profile_label)
         hero = HeroTile(padding=26)
         hero.setMinimumHeight(220)
         hero.body.addWidget(pill("Your next tutorial"), 0, Qt.AlignmentFlag.AlignLeft)
@@ -326,6 +394,11 @@ class HomeScreen(QWidget):
     def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().showEvent(event)
         scroll_to_top(self.scroll)                                   # Home always opens at its top, whatever took the focus before
+
+    def set_profile(self, text: str) -> None:
+        """The one-line summary of the learner from the welcome questions (hidden when they answered none)."""
+        self.profile_label.setText(text)
+        self.profile_label.setVisible(bool(text))
 
     def _show_hero(self) -> None:
         tid = self.selected_tutorial()

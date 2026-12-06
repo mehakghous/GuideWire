@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from ingestion.starter_plan import starter_bundle
 from ingestion.answer_model import ModelAnswerer, changes_progress, default_manual, session_from_tutorial
 from ingestion.budget import BudgetedProvider, BudgetExceeded
-from ingestion.extract import GAP_PASS_APPS, ExtractionError, default_prompt_version, extract_from_text, extract_from_video, fill_gaps, recommended_video_prompt_version
+from ingestion.extract import GAP_PASS_APPS, ExtractionError, default_prompt_version, extract_from_text, extract_from_video, extract_from_video_part, fill_gaps, recommended_video_prompt_version
 from ingestion.fit_check import check_fit
 from ingestion.followup import respond
 from ingestion.providers.base import ProviderError, QuotaError
@@ -43,6 +43,8 @@ class ExtractIn(BaseModel):
     duration_s: float | None = Field(default=None, ge=0)
     title_hint: str | None = Field(default=None, max_length=200)
     group: bool = True                                                        # give the steps display groups (one more model call)
+    start_s: float | None = Field(default=None, ge=0)                         # read only this part of the video (seconds); video_url only. A part is MIN_PART_S to MAX_PART_S long
+    end_s: float | None = Field(default=None, ge=0)
 
 
 class FitVideoIn(BaseModel):
@@ -83,11 +85,33 @@ class AnswerIn(BaseModel):
     history: list[str] = Field(default_factory=list, max_length=3)           # the learner's last messages, oldest first
 
 
+MIN_PART_S, MAX_PART_S = 30.0, 25 * 60.0                                       # the same limits the app applies (app.pipeline.MAX_VIDEO_S): a part is read in one call
+
+
+def part_of(body: "ExtractIn") -> tuple[float, float] | None:
+    """(start, end) in seconds of the part to read, or None for the whole video. Raises ValueError with a plain message when the part is not one that can be read."""
+    if body.start_s is None and body.end_s is None:
+        return None
+    a = float(body.start_s or 0.0)
+    b = float(body.end_s) if body.end_s is not None else (float(body.duration_s) if body.duration_s else None)
+    if b is None:
+        raise ValueError("send end_s (or duration_s) with start_s")
+    if body.duration_s:
+        b = min(b, float(body.duration_s))
+    if b - a < MIN_PART_S or b - a > MAX_PART_S:
+        raise ValueError(f"a part must be {MIN_PART_S:g} seconds to {MAX_PART_S / 60:g} minutes long")
+    return a, b
+
+
 def read_video(provider, vid: str, body: "ExtractIn"):
     """The same reading the app does locally (app.pipeline.video_steps), so a learner gets the same steps with or without the gateway: first pass, then the gap pass for the apps that use it,
     then the parameter-label repair, then display groups. Every extra pass keeps the first pass's steps when it fails."""
     version = recommended_video_prompt_version(body.app, True)
-    sl = extract_from_video(provider, vid, app=body.app, duration_s=body.duration_s, title_hint=body.title_hint, prompt_version=version)
+    part = part_of(body)
+    if part:
+        sl = extract_from_video_part(provider, vid, part[0], part[1], app=body.app, duration_s=body.duration_s, title_hint=body.title_hint, prompt_version=version)
+    else:
+        sl = extract_from_video(provider, vid, app=body.app, duration_s=body.duration_s, title_hint=body.title_hint, prompt_version=version)
     if body.app in GAP_PASS_APPS:
         sl = fill_gaps(provider, sl, vid, app=body.app, prompt_version=version, duration_s=body.duration_s, title_hint=body.title_hint)
         if any("is not a parameter of" in f for s in sl.steps for f in s.flags):
@@ -184,19 +208,22 @@ def create_app(*, provider_factory: Callable, tokens: dict[str, str] | None = No
                 if hit[1] != fp:
                     raise HTTPException(409, "this Idempotency-Key was already used for a different request")
                 return hit[2]
-            vid = None
+            vid, part = None, None
             if body.video_url:
                 try:
                     vid = parse_video_id(body.video_url)     # rejects anything that is not a YouTube video URL
+                    part = part_of(body)
                 except ValueError as e:
                     raise HTTPException(422, str(e))
+            elif body.start_s is not None or body.end_s is not None:
+                raise HTTPException(422, "start_s and end_s are for a video_url")
             if not slots.acquire(blocking=False):
                 raise HTTPException(503, "gateway is busy, retry shortly")
             try:
                 charge(uid)
                 provider = provider_factory()
                 if hasattr(provider, "video_seconds"):
-                    provider.video_seconds = body.duration_s
+                    provider.video_seconds = (part[1] - part[0]) if vid and part else body.duration_s       # the part is what is watched, so it is what is costed
                 sl = provider_call(lambda: read_video(provider, vid, body) if vid else extract_from_text(provider, body.text, app=body.app, prompt_version=default_prompt_version(body.app)))
             finally:
                 slots.release()

@@ -158,3 +158,28 @@ def test_discovery_with_the_gateway_fit_drops_a_wrong_application_video_and_keep
         r = discovery.find_tutorials("rig a leg with ik", "blender", search=search, metadata=meta, cache_path=None, fit_checker=remote.fit_checker(c))
         assert bool(r.suggestions) is kept
         assert any("different application" in n for n in r.notes) is (not kept)
+
+
+# ---- reading one part of a long video through the gateway
+LONG = [{"id": VID, "title": "A long course", "duration_s": 3000.0, "privacy": "public"}]
+
+
+def test_a_part_of_a_long_video_is_read_through_the_gateway_and_only_that_clip_is_watched():
+    c, prov = client_for()
+    c.videos = lambda ids: LONG
+    out = video_steps(URL, "blender", gateway=c, group=False, start_s=600, end_s=1200)
+    assert out.steps is not None and any("10:00 to 20:00" in n for n in out.notes)
+    assert "#t=600,1200" in str(prov.calls[0])                                    # the model was shown only that clip
+    assert all(s.video_start_s is None or s.video_start_s >= 600 for s in out.steps.steps)       # times are on the whole video's timeline
+
+
+def test_a_long_video_through_the_gateway_asks_for_a_part_and_a_bad_part_is_refused_there_too():
+    c, prov = client_for()
+    c.videos = lambda ids: LONG
+    out = video_steps(URL, "blender", gateway=c)
+    assert out.steps is None and out.needs_part and prov.calls == []
+    http_body = {"video_url": URL, "app": "blender", "start_s": 0, "end_s": 2000}          # 33 minutes: over the part limit
+    r = TestClient(create_app(provider_factory=lambda: prov, tokens={"t1": "u1"})).post("/v1/extract", json=http_body, headers={"Authorization": "Bearer t1", "Idempotency-Key": "k"})
+    assert r.status_code == 422 and prov.calls == []
+    r = TestClient(create_app(provider_factory=lambda: prov, tokens={"t1": "u1"})).post("/v1/extract", json={"text": "press tab", "start_s": 0, "end_s": 100}, headers={"Authorization": "Bearer t1", "Idempotency-Key": "k2"})
+    assert r.status_code == 422                                                           # a part only makes sense for a video

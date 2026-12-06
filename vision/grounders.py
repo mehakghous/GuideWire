@@ -624,6 +624,11 @@ def _ground_maya_node(ctx: GroundContext, ref: TargetRef) -> Grounded:
         return Grounded("node", UNKNOWN, None, 0.0, ("the 3D view was not read",), f"Find {name} in the Outliner or the viewport.", label=name)
     if not hit.complete:
         return Grounded("node", HIDDEN, view, 0.9, (f"Maya places '{name}' outside the 3D view",), f"{name} is outside the 3D view: select it and press F to frame it.", label=name)
+    occ = ui.node_occlusion(name)
+    if occ.get("state") == "blocked" and occ.get("by"):                    # every test ray from the camera hit another mesh first: say where it is AND what is in front
+        front = " and ".join(occ["by"][:2])
+        return Grounded("node", HIDDEN, hit.rect, 0.85, (f"Maya's rays from the camera to '{name}' all hit {front} first",),
+                        f"{name} is here, but it is behind {front}. Hide {front} (select it, Ctrl+H), or orbit the camera, then select {name}.", matched=name, complete=True, label=name)
     box = hit.rect.w > 28 or hit.rect.h > 28
     return Grounded("node", VISIBLE, hit.rect, 0.9 if box else 0.85, (f"Maya projects the node '{name}' here",), f"Select {name} in the viewport.", matched=name, complete=True, label=name)
 

@@ -127,7 +127,7 @@ class QtApi:
     def project_nodes(self, cmds, names: list[str]) -> dict:
         """Where the named nodes are in the active 3D view, in screen pixels, from Maya's own projection (M3dView.worldToView; checked on Maya 2027.2 against a capture: within 2 px).
         Per name: `pivot` (x, y), `inside` (the point is in the view), `box` (the projected bounding box, only for something with a real size), `ambiguous` (more than one node has the name).
-        Read only: nothing is selected, moved or shown. Occlusion (an object behind another) is not known."""
+        Read only: nothing is selected, moved or shown. Occlusion is tested separately (see `occlusion`)."""
         from maya import OpenMaya as om1
         from maya import OpenMayaUI as omui
         view = omui.M3dView.active3dView()
@@ -160,8 +160,77 @@ class QtApi:
                 if all(p[2] for p in pts):
                     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
                     entry["box"] = {"x": min(xs), "y": min(ys), "w": max(xs) - min(xs), "h": max(ys) - min(ys)}
+            if inside:
+                entry["occlusion"] = self.occlusion(cmds, view, found[0], bb)
             out["nodes"][name] = entry
         return out
+
+    MAX_BLOCKERS = 60                  # more visible meshes than this: the test would cost too much on Maya's main thread, so it says "unknown" rather than guess
+
+    def occlusion(self, cmds, view, node: str, bb) -> dict:
+        """Is the node hidden behind another object in the active 3D view? {"state": "clear" | "blocked" | "unknown", "by": [names]}.
+        Read only: rays from the camera to the node's centre and to eight points just inside its bounding box are tested against every other visible mesh (MFnMesh.closestIntersection).
+        "blocked" only when EVERY sample ray hits another mesh first; "clear" when any gets through. "unknown" (never a guess): wireframe or X-ray display, X-ray joints, too many meshes, or a Maya error. A mesh with any transparency is not counted as a blocker."""
+        try:
+            panel = next((p for p in (cmds.getPanel(visiblePanels=True) or []) if cmds.getPanel(typeOf=p) == "modelPanel" and cmds.modelEditor(p, q=True, activeView=True)), None)
+            if panel is None:
+                return {"state": "unknown", "why": "no active 3D view"}
+            if cmds.modelEditor(panel, q=True, displayAppearance=True) in ("wireframe", "boundingBox") or cmds.modelEditor(panel, q=True, xray=True):
+                return {"state": "unknown", "why": "wireframe or X-ray display shows through objects"}
+            own = {s for s in (cmds.listRelatives(node, allDescendents=True, shapes=True, fullPath=True) or [])} | {node}
+            kinds = {cmds.nodeType(s) for s in own}
+            if "joint" in kinds or cmds.nodeType(node) == "joint":
+                if cmds.modelEditor(panel, q=True, jointXray=True):
+                    return {"state": "unknown", "why": "joints are drawn on top (X-ray joints)"}
+            blockers = [m for m in (cmds.ls(type="mesh", visible=True, noIntermediate=True, long=True) or []) if m not in own and not any(m.startswith(o + "|") for o in own)]
+            if len(blockers) > self.MAX_BLOCKERS:
+                return {"state": "unknown", "why": "too many meshes to test"}
+            blockers = [m for m in blockers if not self._see_through(cmds, m)]        # glass hides nothing: a mesh with any transparency is not a blocker
+            from maya.api import OpenMaya as om2
+            cam = om2.MFnCamera(self._camera_path(view, om2))
+            eye = om2.MFloatPoint(cam.eyePoint(om2.MSpace.kWorld))
+            centre = [(bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, (bb[2] + bb[5]) / 2]
+            samples = [centre] + [[c + (v - c) * 0.9 for c, v in zip(centre, (x, y, z))] for x in (bb[0], bb[3]) for y in (bb[1], bb[4]) for z in (bb[2], bb[5])]
+            if cmds.nodeType(node) != "transform" or not (cmds.listRelatives(node, shapes=True) or []):
+                samples = [cmds.xform(node, q=True, ws=True, rotatePivot=True)]           # a joint or locator: its pivot is what is drawn
+            fns = {}
+            for m in blockers:
+                sel = om2.MSelectionList()
+                sel.add(m)
+                fns[m] = om2.MFnMesh(sel.getDagPath(0))
+            blocked_by: set[str] = set()
+            for p in samples:
+                direction = om2.MFloatVector(p[0] - eye.x, p[1] - eye.y, p[2] - eye.z)
+                dist = direction.length()
+                if dist < 1e-6:
+                    return {"state": "unknown", "why": "the camera is at the object"}
+                direction.normalize()
+                by = [m for m, fn in fns.items() if fn.closestIntersection(eye, direction, om2.MSpace.kWorld, dist * 0.995, False) is not None]
+                if not by:
+                    return {"state": "clear", "by": []}
+                blocked_by.update(by)
+            return {"state": "blocked", "by": sorted({(b.split("|")[-2] if b.count("|") > 1 else b.lstrip("|")) for b in blocked_by})}
+        except Exception as exc:
+            return {"state": "unknown", "why": type(exc).__name__}
+
+    @staticmethod
+    def _camera_path(view, om2):
+        from maya import OpenMaya as om1
+        dp = om1.MDagPath()
+        view.getCamera(dp)
+        sel = om2.MSelectionList()
+        sel.add(dp.fullPathName())
+        return sel.getDagPath(0)
+
+    @staticmethod
+    def _see_through(cmds, mesh: str) -> bool:
+        """A blocker whose material is not fully opaque shows what is behind it, so it must not count as hiding anything."""
+        for sg in cmds.listConnections(mesh, type="shadingEngine") or []:
+            for shader in cmds.listConnections(sg + ".surfaceShader") or []:
+                if cmds.attributeQuery("transparency", node=shader, exists=True):
+                    if cmds.listConnections(shader + ".transparency") or any(v > 0 for v in (cmds.getAttr(shader + ".transparency") or [(0, 0, 0)])[0]):
+                        return True
+        return False
 
     def shelf_tabs(self) -> list[dict]:
         """The shelf's tab bar: each tab's label, rectangle and whether it is the selected one."""
@@ -294,8 +363,8 @@ class QtApi:
         return None
 
 
-_PANELS_CACHE: dict = {"t": 0.0, "v": None}
-PANELS_TTL = 1.0                  # seconds: reading every panel costs about 220 ms on Maya's main thread, so it is done at most once a second
+_PANELS_CACHE: dict = {"t": 0.0, "v": None, "cost": 0.0}
+PANELS_TTL = 1.0                  # seconds: reading every panel costs about 220 ms on Maya's main thread, so it is done at most once a second, and never more than about a tenth of the time (a slow read of a big scene waits ten times as long before the next one)
 
 
 def interface_snapshot(api, cmds, panel_ttl: float | None = None) -> dict:
@@ -338,7 +407,8 @@ def interface_snapshot(api, cmds, panel_ttl: float | None = None) -> dict:
     except Exception:
         pass
     import time
-    ttl = PANELS_TTL if panel_ttl is None else panel_ttl
+    ttl = max(PANELS_TTL, 10 * _PANELS_CACHE["cost"]) if panel_ttl is None else panel_ttl
+    started = time.monotonic()
     if _PANELS_CACHE["v"] is not None and time.monotonic() - _PANELS_CACHE["t"] < ttl:
         out["panels"] = _PANELS_CACHE["v"]
         return out
@@ -352,7 +422,7 @@ def interface_snapshot(api, cmds, panel_ttl: float | None = None) -> dict:
         if value:
             panels[key] = value
     out["panels"] = panels
-    _PANELS_CACHE.update(t=time.monotonic(), v=panels)
+    _PANELS_CACHE.update(t=time.monotonic(), v=panels, cost=time.monotonic() - started)
     return out
 
 

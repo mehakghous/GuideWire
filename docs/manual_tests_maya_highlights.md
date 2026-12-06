@@ -44,4 +44,17 @@ Make a cube and a joint (Skeleton > Create Joints, click twice, Enter) so there 
 | 23 | Pan the joint out of the view | the whole 3D view is outlined with "select it and press F" |
 | 24 | Rename the joint, same step | no box; "There is no joint1 in the scene yet" |
 | 25 | Two objects with the same short name under different parents | no box |
-| 26 | Hide the object behind a bigger one | known limit: the box is still drawn (occlusion is not read); write it down |
+| 26 | Put a small cube inside a bigger sphere (both visible, smooth-shaded), step selects the cube | the cube's place is outlined and the note says it is behind the sphere, naming it (Part D) |
+
+## Part D (hidden behind other objects)
+Smooth-shaded view, a big `pSphere1` with a small `pCube1` fully inside it.
+
+| # | Do | Expect |
+|---|---|---|
+| 27 | Step selects `pCube1` | outline where the cube is; note "behind pSphere1. Hide pSphere1 (select it, Ctrl+H), or orbit..." |
+| 28 | Move the cube out of the sphere (or hide the sphere) | the normal "Select pCube1" box, no "behind" |
+| 29 | Press 4 (wireframe) with the cube inside the sphere | normal box; nothing is called hidden in wireframe |
+| 30 | Turn on X-ray (Shading > X-Ray), cube inside | normal box |
+| 31 | Give the sphere a see-through material (transparency up), cube inside | the cube is not called hidden (a see-through blocker hides nothing) |
+| 32 | A joint inside a mesh with X-ray joints on | normal square at the pivot |
+| 33 | A cube half out of the sphere | normal box (some rays get through) |

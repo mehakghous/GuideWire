@@ -216,6 +216,10 @@ class MayaUi:
         half = POINT_SIZE // 2
         return MayaHit("viewport_node", name, Rect(x - half, y - half, POINT_SIZE, POINT_SIZE), True)
 
+    def node_occlusion(self, name: str) -> dict:
+        """What the probe found out about the node being hidden behind another object: {"state": "clear" | "blocked" | "unknown", "by": [...]}. Empty (unknown) when it was not tested."""
+        return ((self.scene.get("nodes") or {}).get(name) or {}).get("occlusion") or {}
+
     # ---- panels (Part B): rows of the Channel Box and Attribute Editor, dialogs and open menus
     @staticmethod
     def _key(text: str) -> str:

@@ -284,18 +284,17 @@ class InstructionPanel(QWidget):
         shown_route = route if route and route.strip().lower() != goal.strip().lower() else ""
         self.route.setText(f"Where: {shown_route}" if shown_route else "")
         self.route.setVisible(bool(shown_route))
-        self.check_lines.setText(chr(10).join(f"• {x}" for x in check))
-        self.check_button.setVisible(bool(check))
-        check_open = bool(check) and self._check_open                           # how you can tell it worked: there, closed, until the learner opens it
-        self.check_lines.setVisible(check_open)
-        self.check_button.setText("How you can tell it worked ▴" if check_open else "How you can tell it worked ▾")
+        self.check_lines.setText("How you can tell it worked:" + chr(10) + chr(10).join(f"• {x}" for x in check))        # always shown when the step has one: no button to open first
+        self.check_lines.setVisible(bool(check))
+        self.check_button.setVisible(False)
 
     def set_paused(self, on: bool) -> None:
         self.pause_button.setText("Resume" if on else "Pause")
 
     def _tab_text(self) -> str:
-        """The short words on the minimized tab: "GuideWire 3/18 ▸"."""
-        return getattr(self, "_title", "GuideWire").replace("GuideWire · step ", "GuideWire ").replace(" of ", "/") + " ▸"
+        """The short words on the minimized tab: "GuideWire 3 ▸" (the number of steps is left out)."""
+        import re
+        return re.sub(r" of \d+$", "", getattr(self, "_title", "GuideWire").replace("GuideWire · step ", "GuideWire ")) + " ▸"
 
     def _toggle_check(self) -> None:
         on = not self._check_open

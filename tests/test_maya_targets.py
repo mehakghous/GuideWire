@@ -40,7 +40,7 @@ def test_shelf_tabs_and_buttons_resolve_and_a_wrong_tab_is_marked_less_sure():
 def test_things_that_are_not_in_mayas_lists_are_never_guessed():
     t = target("Mirror Joint Options > Mirror")
     assert t.kind == "parm" and t.panel == "Mirror Joint Options"                              # the window's own button, never the Polygons shelf's "Mirror"
-    assert target("Viewport > Right Wrist Control Effector") is None and target("Skeleton > Flatten the horizon") is None and target("Outliner > LeftUpLeg Guide") is None
+    assert target("Viewport > Right Wrist Control Effector").kind == "pane" and target("Skeleton > Flatten the horizon") is None and target("Outliner > LeftUpLeg Guide") is None
     assert target("Skeleton > Mirror Joints", verb="press_keys") is None
 
 
@@ -56,7 +56,7 @@ def test_the_demo_tutorials_resolve_what_maya_can_be_asked_about():
     for f in sorted((ROOT / "demo" / "data").glob("maya_*.json")):
         for s in tm.resolve_steps(StepList.model_validate(json.loads(f.read_text(encoding="utf-8"))).steps):
             got += [a.target.path for a in s.actions if a.target]
-    assert len(got) == 39                                                                          # of 53 phrases: menus, shelf, Channel Box rows, option-window and Quick Rig controls, the Outliner pane, objects by name
+    assert len(got) == 42                                                                          # of 53 phrases: menus, shelf, Channel Box rows, option-window and Quick Rig controls, the Outliner pane, objects by name
     assert ["Skeleton", "Mirror Joints"] in got and ["Shelf", "Rigging", "Quick Rig"] in got and ["Mirror Joint Options", "Search For"] in got
 
 
@@ -130,7 +130,6 @@ def test_quick_rig_controls_resolve_to_the_open_window_with_the_names_maya_carri
 
 
 def test_quick_rig_sections_pick_the_right_create_update_and_use_mayas_names():
-    from shared.grounding import Rect
     from shared.step_record import Action
     from ingestion.targets_maya import resolve_action
     from vision.mayaui import MayaUi

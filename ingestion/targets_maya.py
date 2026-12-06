@@ -162,6 +162,13 @@ def node_target(parts: list[str]) -> TargetRef | None:
     return TargetRef(kind="node", label=leaf, id=leaf, path=[leaf], confidence=0.9)
 
 
+def viewport_target(parts: list[str]) -> TargetRef | None:
+    """"Viewport > Mesh", "Viewport > Right Wrist Control Effector": something in the 3D view that is not an object Maya can name (node_target took those): the 3D view itself is what to point at."""
+    if len(parts) >= 2 and _n(parts[0]) in _VIEW_WORDS:
+        return TargetRef(kind="pane", label="3D view", id="Viewport", path=list(parts), confidence=0.9)
+    return None
+
+
 def resolve_action(a: Action) -> TargetRef | None:
     text = (a.ui_element or "").strip()
     if not text or a.verb in ("press_keys", "drag"):
@@ -171,7 +178,7 @@ def resolve_action(a: Action) -> TargetRef | None:
     parts = [p.strip() for p in _SEP.split(text) if p.strip()]
     if not parts:
         return None
-    return menu_target(parts) or shelf_target(parts) or toolbox_target(parts) or panel_target(parts) or node_target(parts)
+    return menu_target(parts) or shelf_target(parts) or toolbox_target(parts) or panel_target(parts) or node_target(parts) or viewport_target(parts)
 
 
 def resolve_step(step: Step) -> Step:

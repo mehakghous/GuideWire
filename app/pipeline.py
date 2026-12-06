@@ -67,17 +67,18 @@ def default_video_provider():
         raise RuntimeError("The AI model is not set up on this computer: put GEMINI_API_KEY in the .env file.") from e
 
 
-def _gateway_steps(gateway, url: str, vid: str, app: str, duration: float | None, title: str | None, say) -> PipelineResult:
+def _gateway_steps(gateway, url: str, vid: str, app: str, duration: float | None, title: str | None, say, part: tuple[float, float] | None = None) -> PipelineResult:
     """The AI service reads the video (first pass, gap pass, label repair and grouping all run there): the same steps the local path gives, with no provider key on this computer."""
     from ingestion.providers.base import ProviderError, QuotaError
     say("The AI is watching the video. This takes about one to two minutes...")
     try:
-        sl = gateway.extract(video_url=f"https://www.youtube.com/watch?v={vid}", app=app, duration_s=duration, title_hint=title)
+        opts = {"start_s": part[0], "end_s": part[1]} if part else {}
+        sl = gateway.extract(video_url=f"https://www.youtube.com/watch?v={vid}", app=app, duration_s=duration, title_hint=title, **opts)
     except QuotaError as e:
         return PipelineResult(None, plain(e, "read the video"))
     except ProviderError as e:
         return PipelineResult(None, plain(e, "read the video"))
-    notes = [f"Drafted automatically by {sl.model_id} ({sl.prompt_version}) from the video; review the steps before you use them."]
+    notes = ([f"Only {int(part[0]) // 60}:{int(part[0]) % 60:02d} to {int(part[1]) // 60}:{int(part[1]) % 60:02d} of the video was read."] if part else [])         + [f"Drafted automatically by {sl.model_id} ({sl.prompt_version}) from the video; review the steps before you use them."]
     if not any(s.group_id for s in sl.steps):
         notes.append("The steps could not be grouped; they are shown one by one.")
     return PipelineResult(sl, f"{len(sl.steps)} steps found" + (f" in {len(sl.groups)} groups." if any(s.group_id for s in sl.steps) else "."), notes, "youtube_video", api_calls=1, network_calls=1)
@@ -112,11 +113,6 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
         title, duration = md.title, md.duration_s
     except Exception:
         pass                                                # no YouTube key or no network: go on without the length (the steps still work, the cost estimate is rougher)
-    if gateway is not None and (start_s is not None or end_s is not None):
-        return PipelineResult(None, "Reading one part of a video is not available through the AI service yet. Leave From and To empty and use a video of up to "
-                              f"{MAX_VIDEO_S // 60} minutes, or ask for this to be added.")
-    if gateway is not None and duration and duration > MAX_VIDEO_S:
-        return PipelineResult(None, f"That video is {duration / 60:.0f} minutes long. Through the AI service GuideWire reads videos up to {MAX_VIDEO_S // 60} minutes for now: choose a shorter one.")
     part = start_s is not None or end_s is not None
     a = float(start_s or 0.0)
     b = float(end_s) if end_s is not None else (float(duration) if duration else None)
@@ -132,7 +128,7 @@ def video_steps(url: str, app: str = "blender", *, provider_factory=None, fetch_
     elif duration and duration > MAX_VIDEO_S:
         return PipelineResult(None, f"That video is {duration / 60:.0f} minutes long and GuideWire reads up to {MAX_VIDEO_S // 60} minutes at a time. Fill in From and To (for example 10:00 to 30:00) to read one part of it.", needs_part=True, video_s=float(duration))
     if gateway is not None:
-        return _gateway_steps(gateway, url, vid, app, duration, title, say)
+        return _gateway_steps(gateway, url, vid, app, duration, title, say, (a, b) if part else None)
     try:
         provider = provider_factory()
     except RuntimeError as e:                               # the factory's own message ("the AI model is not set up on this computer ...") is written for the person who sets it up

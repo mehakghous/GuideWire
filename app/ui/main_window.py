@@ -307,6 +307,7 @@ class MainWindow(QMainWindow):
         self._last_report = None
         self.apply_theme()
         self._apply_privacy()
+        self._apply_profile()
         self.sync_timer.start() if self.sync_service else self.sync_timer.stop()
         if self._prefs().get("onboarded") or not self.show_welcome:
             self.show_home()
@@ -343,11 +344,28 @@ class MainWindow(QMainWindow):
         if not prefs["ai"]:
             self.ask_screen.use_model.setToolTip("The AI model is turned off in Privacy.")
 
+    def _apply_profile(self) -> None:
+        """Use what the learner said about themselves: start the screens on their application, write the Find example in their terms, and say it on Home. Nothing answered: the plain defaults."""
+        from .. import profile
+        prefs = self._prefs()
+        app = profile.default_app(prefs)
+        for combo in (self.new_tutorial.app, self.ask_screen.app):
+            combo.setCurrentIndex(0)                                          # the first one (Blender), unless the learner uses another
+            if app:
+                combo.setCurrentText(app)
+        only = profile.only_app(prefs)
+        self.find_screen.app.setCurrentIndex(0)                               # "from my words"
+        if only:
+            self.find_screen.app.setCurrentText(only)
+        self.find_screen.goal.setPlaceholderText(profile.search_example(prefs))
+        self.home.set_profile(profile.describe(prefs))
+
     def finish_onboarding(self, choices: dict) -> None:
         if self.user is None:
             return
         self.accounts.set_preferences(self.user.id, **choices)
         self._apply_privacy()
+        self._apply_profile()
         self.request_sync()
         self.show_home()
 

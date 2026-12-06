@@ -1,14 +1,15 @@
 """First-run welcome and the Privacy screen. They say, in plain words, what GuideWire does, what stays on this computer, what goes online and when, and let the learner switch each online part off.
 
 The choices are stored as preferences (app/accounts.py): `sync` (keep my tutorials and progress online), `ai` (send my text, questions and video links to the AI model),
-`overlay` (watch the application window and highlight the next click), `onboarded` (the welcome was seen). The screens only collect them; MainWindow stores them and the
-features check them (the sync, the Ask screen and New tutorial).
+`overlay` (watch the application window and highlight the next click), `onboarded` (the welcome was seen). The welcome also asks a few optional questions about the learner
+(level, applications, what to learn first, how they like to learn: app/profile.py). The screens only collect the answers; MainWindow stores them and the features use them.
 """
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QPushButton, QWidget
+from PyQt6.QtWidgets import QButtonGroup, QCheckBox, QGridLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
+from .. import profile
 from .bento import HeroTile, Tile, header, page_grid, pill
 
 DEFAULTS = {"sync": True, "ai": True, "overlay": True}
@@ -49,19 +50,98 @@ def _choices() -> tuple[QCheckBox, QCheckBox, QCheckBox]:
     return sync, ai, overlay
 
 
+class Chips(QWidget):
+    """A row of round choices to tick: one of them (`multi=False`) or any number (`multi=True`). `values()` are the stored values of the ticked ones."""
+
+    def __init__(self, options: tuple[tuple[str, str], ...], multi: bool = False, columns: int = 3):
+        super().__init__()
+        self.multi = multi
+        self.group = QButtonGroup(self)
+        self.group.setExclusive(not multi)
+        self.buttons: dict[str, QPushButton] = {}
+        grid = QGridLayout(self)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(8)
+        for i, (value, label) in enumerate(options):
+            b = QPushButton(label)
+            b.setObjectName("chip")
+            b.setCheckable(True)
+            b.setMinimumHeight(40)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.group.addButton(b)
+            self.buttons[value] = b
+            grid.addWidget(b, i // columns, i % columns)
+
+    def values(self) -> list[str]:
+        return [v for v, b in self.buttons.items() if b.isChecked()]
+
+    def set_values(self, values) -> None:
+        wanted = set(values or [])
+        self.group.setExclusive(False)                      # so that clearing every chip is allowed
+        for v, b in self.buttons.items():
+            b.setChecked(v in wanted)
+        self.group.setExclusive(not self.multi)
+
+
 class OnboardingScreen(QWidget):
-    """Shown once, right after the first login."""
-    finished = pyqtSignal(dict)           # the chosen preferences
+    """Shown once, right after a learner creates their account (and once for an older account that never saw it). Step 1: a few optional questions about them. Step 2: how it works and the privacy choices."""
+    finished = pyqtSignal(dict)           # the chosen preferences, including the answers to the questions
 
     def __init__(self):
         super().__init__()
         self.sync_box, self.ai_box, self.overlay_box = _choices()
+        self.level = Chips(profile.LEVELS)
+        self.apps = Chips(profile.APPS, multi=True)
+        self.goal = Chips(profile.GOALS)
+        self.style = Chips(profile.STYLES)
+        self.next_button = QPushButton("Next")
+        self.next_button.setObjectName("primary")
+        self.next_button.setMinimumHeight(40)
+        self.skip_button = QPushButton("Skip for now")
+        self.skip_button.setMinimumHeight(40)
+        self.back_button = QPushButton("Back")
+        self.back_button.setMinimumHeight(40)
         self.start_button = QPushButton("Get started")
         self.start_button.setObjectName("primary")
         self.start_button.setMinimumHeight(40)
+        self.next_button.clicked.connect(lambda: self.show_step(1))
+        self.skip_button.clicked.connect(lambda: self.show_step(1))
+        self.back_button.clicked.connect(lambda: self.show_step(0))
         self.start_button.clicked.connect(lambda: self.finished.emit(self.choices()))
-        grid = page_grid(self)
-        grid.addWidget(header("Welcome to GuideWire", "Learn Blender, Maya and Houdini one step at a time, right on your own screen.", kicker="Hello"), 0, 0, 1, 3)
+        self.pages = QStackedWidget()
+        self.pages.addWidget(self._questions_page())
+        self.pages.addWidget(self._how_page())
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.pages)
+        self.load({})
+
+    def _questions_page(self) -> QWidget:
+        page = QWidget()
+        grid = page_grid(page)
+        grid.addWidget(header("Tell us about you", "Four quick questions so GuideWire fits you. All optional, and you can skip them.", kicker="Step 1 of 2"), 0, 0, 1, 2)
+        for row, col, title, chips in ((1, 0, "How would you describe yourself?", self.level), (1, 1, "Which 3D apps do you use?", self.apps),
+                                       (2, 0, "What do you want to learn first?", self.goal), (2, 1, "How do you like to learn?", self.style)):
+            tile = HeroTile(title) if (row, col) == (1, 0) else Tile(title)
+            tile.setMinimumHeight(150)
+            tile.body.addWidget(chips)
+            tile.body.addStretch()
+            grid.addWidget(tile, row, col)
+        bottom = QHBoxLayout()
+        bottom.addStretch()
+        bottom.addWidget(self.skip_button)
+        bottom.addWidget(self.next_button)
+        grid.addLayout(bottom, 3, 0, 1, 2)
+        grid.setRowStretch(4, 1)
+        for col in range(2):
+            grid.setColumnStretch(col, 1)
+        return page
+
+    def _how_page(self) -> QWidget:
+        page = QWidget()
+        grid = page_grid(page)
+        grid.addWidget(header("Welcome to GuideWire", "Learn Blender, Maya and Houdini one step at a time, right on your own screen.", kicker="Step 2 of 2"), 0, 0, 1, 3)
         hero = HeroTile("How it works", padding=24)
         hero.body.addWidget(_text(_bullets((
             "Pick a tutorial (or let GuideWire find or write one) and review its steps.",
@@ -79,6 +159,7 @@ class OnboardingScreen(QWidget):
             choose.body.addWidget(box)
         row = QHBoxLayout()
         row.addStretch()
+        row.addWidget(self.back_button)
         row.addWidget(self.start_button)
         choose.body.addLayout(row)
         grid.addWidget(hero, 1, 0, 1, 3)
@@ -89,9 +170,23 @@ class OnboardingScreen(QWidget):
         grid.setRowStretch(2, 3)
         for col in range(3):
             grid.setColumnStretch(col, 1)
-        self.load({})
+        return page
+
+    def show_step(self, step: int) -> None:
+        self.pages.setCurrentIndex(0 if step <= 0 else 1)
+
+    def answers(self) -> dict:
+        """The questions the learner answered, in the stored form (nothing for the ones they left)."""
+        raw = {"level": (self.level.values() or [None])[0], "apps": self.apps.values(), "goal": (self.goal.values() or [None])[0], "style": (self.style.values() or [None])[0]}
+        return profile.clean(raw)
 
     def load(self, prefs: dict, online_enabled: bool = False) -> None:
+        self.show_step(0)
+        a = profile.clean(prefs)
+        self.level.set_values([a["level"]] if "level" in a else [])
+        self.apps.set_values(a.get("apps", []))
+        self.goal.set_values([a["goal"]] if "goal" in a else [])
+        self.style.set_values([a["style"]] if "style" in a else [])
         self.sync_box.setChecked(bool(prefs.get("sync", DEFAULTS["sync"])) and online_enabled)
         self.sync_box.setEnabled(online_enabled)
         self.sync_box.setToolTip("" if online_enabled else "The online service is not set up on this computer, so everything stays here.")
@@ -99,7 +194,7 @@ class OnboardingScreen(QWidget):
         self.overlay_box.setChecked(bool(prefs.get("overlay", DEFAULTS["overlay"])))
 
     def choices(self) -> dict:
-        return {"sync": self.sync_box.isChecked(), "ai": self.ai_box.isChecked(), "overlay": self.overlay_box.isChecked(), "onboarded": True}
+        return {"sync": self.sync_box.isChecked(), "ai": self.ai_box.isChecked(), "overlay": self.overlay_box.isChecked(), "onboarded": True, **self.answers()}
 
 
 class PrivacyScreen(QWidget):

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from PyQt6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QTimer
-from PyQt6.QtWidgets import QApplication, QGraphicsOpacityEffect, QHBoxLayout, QLayout, QMainWindow, QStackedWidget
+from PyQt6.QtWidgets import QApplication, QGraphicsOpacityEffect, QHBoxLayout, QLayout, QMainWindow
 
 from .. import demo_content
 from ..accounts import Accounts, User
@@ -19,7 +19,7 @@ from ..sync import Report, Result, SyncService
 from .ask_screen import AskScreen
 from .find_screen import FindScreen
 from .backdrop import Backdrop
-from .bento import recolour_shadows
+from .bento import PageStack, recolour_shadows
 from .onboarding import DEFAULTS as PRIVACY_DEFAULTS
 from .onboarding import OnboardingScreen, PrivacyScreen
 from .sidebar import Sidebar
@@ -86,7 +86,7 @@ class MainWindow(QMainWindow):
         if video_runner is not None:
             self.new_tutorial.video_runner = video_runner
         self.new_tutorial.sync = sync
-        self.stack = QStackedWidget()
+        self.stack = PageStack()                   # a screen that does not scroll by itself is wrapped, so a small window scrolls instead of cutting it off
         for screen in (self.login, self.home, self.review, self.session, self.history, self.profile, self.new_tutorial, self.ask_screen, self.find_screen,
                        self.progress_page, self.paths_page, self.badges_page, self.onboarding, self.privacy):
             self.stack.addWidget(screen)

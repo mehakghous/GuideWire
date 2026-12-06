@@ -21,7 +21,7 @@ from ..db import Database
 from ..discovery import DiscoveryResult, Suggestion, friendly_note, friendly_notes
 from ..pipeline import APPS
 from ..problems import plain
-from .bento import HeroTile, Tile, header, page_grid, tidy_list
+from .bento import HeroTile, Tile, header, page_grid, scroll_to_top, tidy_list
 from .workers import run_call
 
 FROM_WORDS = "(from my words)"
@@ -138,6 +138,7 @@ class CardList(QScrollArea):
 
 
 class FindScreen(QWidget):
+    scrolls_itself = True                       # the window's page stack adds it as it is (it has its own scroll area)
     back = pyqtSignal()
     make_steps = pyqtSignal(str, str)              # video url, application ("" when not known)
 
@@ -232,13 +233,17 @@ class FindScreen(QWidget):
         scroll.setObjectName("pageScroll")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)           # never cut off silently
         scroll.setWidget(content)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(scroll)
         self.scroll = scroll
         self.reset()
+
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        super().showEvent(event)
+        scroll_to_top(self.scroll)
 
     # ---- state
     def reset(self) -> None:

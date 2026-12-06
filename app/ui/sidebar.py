@@ -5,7 +5,7 @@ It only emits signals; MainWindow decides what each one opens. Colours come from
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout
+from PyQt6.QtWidgets import QFrame, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from .bento import soft_shadow
 
@@ -30,6 +30,19 @@ class Sidebar(QFrame):
         logo.setObjectName("sideLogo")
         box.addWidget(logo)
         box.addSpacing(22)
+        # the menu scrolls by itself when the window is short, so the Connection and Companion cards and the Log Out button always keep their room
+        menu = QWidget()
+        menu_box = QVBoxLayout(menu)
+        menu_box.setContentsMargins(0, 0, 0, 0)
+        menu_box.setSpacing(4)
+        nav_scroll = QScrollArea()
+        nav_scroll.setObjectName("navScroll")
+        nav_scroll.setWidgetResizable(True)
+        nav_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        nav_scroll.setMinimumHeight(110)
+        nav_scroll.setWidget(menu)
+        self.nav_scroll = nav_scroll
         self.buttons: dict[str, QPushButton] = {}
         for key, label in ITEMS:
             b = QPushButton(label)
@@ -37,9 +50,10 @@ class Sidebar(QFrame):
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.setProperty("on", False)
             b.clicked.connect(lambda _=False, k=key: self.chosen.emit(k))
-            box.addWidget(b)
+            menu_box.addWidget(b)
             self.buttons[key] = b
-        box.addStretch()
+        menu_box.addStretch()
+        box.addWidget(nav_scroll, 1)
         self.conn_card = QFrame()
         self.conn_card.setObjectName("connCard")
         ccbox = QVBoxLayout(self.conn_card)

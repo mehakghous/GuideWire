@@ -560,8 +560,8 @@ def ground_maya(ctx: GroundContext, ref: TargetRef) -> Grounded:
     return Grounded(ref.kind, VISIBLE, hit.rect, 0.95, (f"Maya reports the {hit.kind} '{hit.name}' here", _IN_WINDOW), hint_for(path, hit.name, hit.complete), matched=hit.name, complete=hit.complete, label=ref.label)
 
 
-MAYA_REGIONS = {"ChannelBox": "channelbox", "Outliner": "outliner", "TimeSlider": "timeslider", "RangeSlider": "rangeslider", "StatusLine": "statusline", "CommandLine": "commandline"}
-MAYA_PANE_NAMES = {"ChannelBox": "the Channel Box", "AttributeEditor": "the Attribute Editor", "Outliner": "the Outliner", "TimeSlider": "the Time Slider", "RangeSlider": "the Range Slider", "StatusLine": "the Status Line", "CommandLine": "the Command Line"}
+MAYA_REGIONS = {"Viewport": "viewport", "ChannelBox": "channelbox", "Outliner": "outliner", "TimeSlider": "timeslider", "RangeSlider": "rangeslider", "StatusLine": "statusline", "CommandLine": "commandline"}
+MAYA_PANE_NAMES = {"Viewport": "the 3D view", "ChannelBox": "the Channel Box", "AttributeEditor": "the Attribute Editor", "Outliner": "the Outliner", "TimeSlider": "the Time Slider", "RangeSlider": "the Range Slider", "StatusLine": "the Status Line", "CommandLine": "the Command Line"}
 _SHARED_COLUMN = {"ChannelBox": "It shares the right-hand column with the Attribute Editor: click its tab on the right edge.", "AttributeEditor": "It shares the right-hand column with the Channel Box: click its tab on the right edge."}
 
 
@@ -604,10 +604,10 @@ def _ground_maya_panel(ctx: GroundContext, ref: TargetRef) -> Grounded:
         return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the Attribute Editor here",), f"Use {hit.name} in the Attribute Editor.", matched=hit.name, complete=True, label=label)
     if ui.dialog(panel) is None:
         return Grounded("parm", NOT_OPEN, None, 0.0, (f"no open window is titled '{panel}'",), f"Open {panel} first.", label=label)
-    hit = ui.dialog_field(panel, label) or ui.dialog_button(panel, label)
+    hit = ui.dialog_field(panel, label) or ui.dialog_button(panel, label, ref.id)
     if hit is None:
         return Grounded("parm", NOT_FOUND, None, 0.0, (f"'{panel}' is open but has no control '{label}'",), f"Find {label} in {panel}.", label=label)
-    return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the open window '{panel}' here",), f"Use {hit.name} in {panel}.", matched=hit.name, complete=True, label=label)
+    return Grounded("parm", VISIBLE, hit.rect, 0.95, (f"Maya reports '{hit.name}' in the open window '{panel}' here",), (f"Use {hit.name} in {panel}." if len(hit.name) <= 40 else f"Use the highlighted button in {panel}."), matched=hit.name, complete=True, label=label)
 
 
 def _ground_maya_node(ctx: GroundContext, ref: TargetRef) -> Grounded:

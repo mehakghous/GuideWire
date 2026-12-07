@@ -206,10 +206,12 @@ def assess(step: Step, observed: dict, ground: Callable[[TargetRef], Gated], ent
         return StepState("acting", "Keep going" if done else what, how, None, None, False, prog, "", keys, other_way)
 
     ref = pending[0]
+    first = ref
     g = ground(ref)
     if not (g.ok and g.result.state == VISIBLE and g.result.rect is not None):
         for later in pending[1:]:                                # a later part that is a pop-up or menu choice and is already on screen means the earlier ones are done (the pop-up is up): point there. Other kinds are
-            if later.kind not in ("operator_panel", "menu", "context_menu"):      # not used: a Houdini parameter pane or a property label can be on screen long before the step has got to it
+            maya_select_first = later.kind == "parm" and ref.kind == "pane" and ref.id in ("Viewport", "Outliner")   # Maya: "select it in the 3D view / Outliner" can never be seen done, so it must not hide the open window's button after it
+            if later.kind not in ("operator_panel", "menu", "context_menu") and not maya_select_first:      # not used: a Houdini parameter pane or a property label can be on screen long before the step has got to it
                 continue
             g2 = ground(later)
             if g2.ok and g2.result.state == VISIBLE and g2.result.rect is not None and g2.result.complete:
@@ -217,6 +219,8 @@ def assess(step: Step, observed: dict, ground: Callable[[TargetRef], Gated], ent
     gr = g.result
     sc = _advice(step, ref, gr, observed)
     tail = f" Or press {sc} with the mouse over the 3D view." if sc else ""
+    if first is not ref and first.kind == "pane":
+        tail += f" (Do the {first.label} part of the step first.)"
     if not tail and ref.kind == "menu":                           # the step's own target is a menu and a key of the step opens it: say the key too
         k = key_alternatives.key_for_menu(step, ref.path or [ref.label], here)
         tail = f" Or press {k} with the mouse over the 3D view." if k else ""

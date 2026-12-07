@@ -140,7 +140,8 @@ def parse_written(text: str, version: str | None = None) -> ParseResult:
         neg = clause_negated(c)
         ops, resolved = ([], False) if neg else _pick_ops(c, mode)
         if not ops:
-            st = Step(id="s00", order=1, goal=c[0].upper() + c[1:], actions=[Action(verb="other")], confidence=0.3, support="unknown",
+            paths = [] if neg else user_menu_paths(c)       # "Add a cylinder: Add > Mesh > Cylinder": the path is what the screen guide points at, catalog or not
+            st = Step(id="s00", order=1, goal=c[0].upper() + c[1:], actions=[Action(verb="click", ui_element=paths[0]) if paths else Action(verb="other")], confidence=0.3, support="unknown",
                       provenance="user_text", source_refs=[f"user:clause {len(res.steps) + 1}"], evidence=[c],
                       flags=(["negated instruction: it says NOT to do something, so it is kept as written and not mapped to an operation"] if neg else
                              ["not in the Blender catalog: shortcuts, menu paths and expected state cannot be validated"])

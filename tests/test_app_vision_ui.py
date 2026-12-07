@@ -192,7 +192,7 @@ def test_the_small_guide_can_be_minimized_to_a_tab_and_opened_again_and_keeps_wh
     assert p is not None and p.width() <= 320 and not p.minimized
     p.set_content("GuideWire · step 3 of 18", "Go to Edit Mode", ["Press Tab"], "Click Edit Mode", ("Tab",))
     p.toggle_minimized()
-    assert p.minimized and p.body.isHidden() and p.height() <= 40 and p.header.text() == "GuideWire 3/18 ▸"
+    assert p.minimized and p.body.isHidden() and p.height() <= 40 and p.header.text() == "GuideWire 3 ▸"
     p.toggle_minimized()
     assert not p.minimized and not p.body.isHidden() and p.header.text() == "GuideWire · step 3 of 18"
     p.move(321, 123)
@@ -628,13 +628,11 @@ def test_the_small_guide_writes_where_and_what_to_do_now_and_keeps_how_you_can_t
     assert p.route.text() == "Where: Add > Armature" and not p.route.isHidden() and "Click Add" in p.hint.text()
     p.set_content("GuideWire · step 1 of 5", "Add a bone", ["Click Add.", "Choose Armature."], "Click Armature", route="Add > Armature", check=check)
     assert p.route.text() == "Where: Add > Armature" and p.hint.text() == "Click Armature"      # the route did not change while the step went on
-    assert not p.check_button.isHidden() and p.check_lines.isHidden() and "▾" in p.check_button.text() and "expected" in p.check_lines.text()
-    p._toggle_check()
-    assert not p.check_lines.isHidden() and "▴" in p.check_button.text()
+    assert p.check_button.isHidden() and not p.check_lines.isHidden() and "expected" in p.check_lines.text() and "How you can tell it worked" in p.check_lines.text()      # always shown, no button to open first
     p.set_content("GuideWire · step 1 of 5", "Add a bone", ["Click Add."], "Click Armature", route="Add > Armature", check=check)
-    assert not p.check_lines.isHidden()                                                         # opened once, stays open
+    assert not p.check_lines.isHidden()
     p.set_content("GuideWire · step 2 of 5", "Switch to Edit Mode", [], "", route="Switch to Edit Mode", check=[])
-    assert p.route.isHidden() and p.check_button.isHidden()                                     # nothing to say twice, nothing to check
+    assert p.route.isHidden() and p.check_lines.isHidden()                                      # nothing to say twice, nothing to check
     del qapp
 
 

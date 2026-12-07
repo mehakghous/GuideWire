@@ -271,3 +271,10 @@ def test_handoff_module_never_imports_the_caption_library_or_a_model():
 
 def test_find_urls_trims_punctuation():
     assert find_urls("see https://youtu.be/34FBeC9mktE, thanks.") == ["https://youtu.be/34FBeC9mktE"]
+
+
+def test_unnumbered_lines_are_separate_steps_and_a_menu_path_becomes_the_target():
+    from ingestion.text_steps import parse_written
+    steps = parse_written("Delete the default cube: hover over the viewport and press X.\nAdd a cylinder: Add > Mesh > Cylinder\nScale the cylinder along Z with S, Z, 3").steps
+    assert len(steps) == 3
+    assert steps[1].actions[0].ui_element == "Add > Mesh > Cylinder"

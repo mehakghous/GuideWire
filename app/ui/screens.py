@@ -1402,7 +1402,7 @@ class SessionScreen(QWidget):
         key = (self._video_step() and self._video_step().id, None if r is None else r[0])
         if r is not None and key != getattr(self, "_player_at", None):
             self._player_at = key
-            self.player.seek(r[0], play=False)      # every step waits paused on its picture; the learner presses play
+            self.player.seek(r[0], play=not plain_terms.points_at(self._video_step()))      # a step that only points at its target waits on that picture
 
     def watch_video(self) -> None:
         """Open the tutorial's video at the moment this step is shown in it (in the web browser; GuideWire only opens a normal web link)."""
